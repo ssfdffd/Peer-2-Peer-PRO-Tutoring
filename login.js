@@ -1,7 +1,9 @@
 const API_BASE = "https://damp-art-617fp2p-authentification-login.buhle-1ce.workers.dev";
 
 document.addEventListener('DOMContentLoaded', () => {
-  // Tab & Toggle Logic (Same as before)
+  console.log("🚀 Login page loaded");
+
+  // 1. Tab Switching
   document.querySelectorAll('.tab-btn').forEach(btn => {
     btn.addEventListener('click', () => {
       document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
@@ -11,6 +13,7 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   });
 
+  // 2. Login/Signup Toggle
   document.querySelectorAll('.toggle-btn').forEach(btn => {
     btn.addEventListener('click', () => {
       const parent = btn.closest('.tab-content');
@@ -24,19 +27,23 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   });
 
-  // Conditional Fields
+  // 3. Conditional Fields
   const empStatus = document.getElementById('empStatus');
   if (empStatus) empStatus.addEventListener('change', () => { document.getElementById('affiliatedSchoolGroup').style.display = empStatus.value === 'employed' ? 'block' : 'none'; });
+  
   const isSaCitizen = document.getElementById('isSaCitizen');
   if (isSaCitizen) isSaCitizen.addEventListener('change', () => { document.getElementById('saqaGroup').style.display = isSaCitizen.value === 'false' ? 'block' : 'none'; });
 
-  // Attach Listeners
+  // 4. Attach Form Listeners
   document.querySelectorAll('form[id$="LoginForm"]').forEach(form => form.addEventListener('submit', handleLogin));
   document.getElementById('studentSignupForm')?.addEventListener('submit', handleStudentSignup);
   document.getElementById('tutorSignupForm')?.addEventListener('submit', handleTutorSignup);
   document.getElementById('schoolSignupForm')?.addEventListener('submit', handleSchoolSignup);
 });
 
+// ============================================
+// SHARED HELPERS
+// ============================================
 function validatePassword(pwd) {
   const caps = (pwd.match(/[A-Z]/g) || []).length;
   const nums = (pwd.match(/\d/g) || []).length;
@@ -53,7 +60,7 @@ async function uploadFile(file) {
     const res = await fetch(`${API_BASE}/api/upload`, { method: "POST", body: formData });
     const data = await res.json();
     if (data.success) return data.fileName;
-    console.warn("⚠️ Upload failed for", file.name, "- Account will still be created.");
+    console.warn("⚠️ Upload failed for", file.name, "- Account will still be created without this file.");
     return null; 
   } catch (err) {
     console.error("❌ Upload error:", err);
@@ -72,6 +79,9 @@ window.handleLogout = async function () {
   window.location.href = 'login.html';
 };
 
+// ============================================
+// LOGIN HANDLER
+// ============================================
 async function handleLogin(e) {
   e.preventDefault();
   const form = e.target;
@@ -92,22 +102,47 @@ async function handleLogin(e) {
       sessionStorage.setItem('p2p_sessionId', result.sessionId);
       
       // ✅ Updated Redirect Map
-      const portalMap = { admin: 'admin-portal.html', tutor: 'tutor-portal.html', student: 'student-portal.html', school: 'school.html' };
+      const portalMap = { 
+        admin: 'admin-portal.html', 
+        tutor: 'tutor-portal.html', 
+        student: 'student-portal.html', 
+        school: 'school.html' 
+      };
       window.location.href = portalMap[result.role.toLowerCase()] || 'index.html';
-    } else { alert(`Login Failed: ${result.error || "Invalid credentials"}`); }
-  } catch (err) { alert(`Connection Error: ${err.message}`); }
-  finally { btn.disabled = false; btn.textContent = "Login"; }
+    } else { 
+      alert(`Login Failed: ${result.error || "Invalid credentials"}`); 
+    }
+  } catch (err) { 
+    alert(`Connection Error: ${err.message}`); 
+  } finally { 
+    btn.disabled = false; 
+    btn.textContent = "Login"; 
+  }
 }
 
+// ============================================
+// STUDENT SIGNUP
+// ============================================
 async function handleStudentSignup(e) {
   e.preventDefault();
   const form = e.target; const btn = form.querySelector('button[type="submit"]');
   const pwd = form.querySelector('#stuPwd').value; const pwdVerify = form.querySelector('#stuPwdVerify').value;
-  if (!validatePassword(pwd)) { document.getElementById('pwdError').textContent = "Invalid password format."; return; }
+  
+  if (!validatePassword(pwd)) { document.getElementById('pwdError').textContent = "Password must be >5 chars, 2+ capitals, 2+ numbers, 1+ special char."; return; }
   if (pwd !== pwdVerify) { document.getElementById('pwdError').textContent = "Passwords do not match."; return; }
+  document.getElementById('pwdError').textContent = "";
 
   const formData = new FormData(form);
-  const payload = { userType: 'student', firstName: formData.get('firstName'), lastName: formData.get('lastName'), age: formData.get('age'), phoneNumber: formData.get('phoneNumber'), schoolName: formData.get('schoolName'), grade: formData.get('grade'), email: formData.get('email'), password: pwd, guardianName: formData.get('guardianName'), guardianSurname: formData.get('guardianSurname'), guardianDob: formData.get('guardianDob'), guardianHouse: formData.get('guardianHouse'), guardianStreet: formData.get('guardianStreet'), guardianSuburb: formData.get('guardianSuburb'), guardianCity: formData.get('guardianCity'), guardianPostal: formData.get('guardianPostal'), agreeTerms: true, agreePopia: true, agreeCommercial: true };
+  const payload = { 
+    userType: 'student', 
+    firstName: formData.get('firstName'), lastName: formData.get('lastName'), age: formData.get('age'), 
+    phoneNumber: formData.get('phoneNumber'), schoolName: formData.get('schoolName'), grade: formData.get('grade'), 
+    email: formData.get('email'), password: pwd, 
+    guardianName: formData.get('guardianName'), guardianSurname: formData.get('guardianSurname'), guardianDob: formData.get('guardianDob'), 
+    guardianHouse: formData.get('guardianHouse'), guardianStreet: formData.get('guardianStreet'), guardianSuburb: formData.get('guardianSuburb'), 
+    guardianCity: formData.get('guardianCity'), guardianPostal: formData.get('guardianPostal'), 
+    agreeTerms: true, agreePopia: true, agreeCommercial: true 
+  };
 
   btn.disabled = true; btn.textContent = "Creating Account...";
   try {
@@ -119,11 +154,15 @@ async function handleStudentSignup(e) {
   finally { btn.disabled = false; btn.textContent = "Register Student"; }
 }
 
+// ============================================
+// TEACHER SIGNUP
+// ============================================
 async function handleTutorSignup(e) {
   e.preventDefault();
   const form = e.target; const btn = form.querySelector('button[type="submit"]');
   const formData = new FormData(form);
   const phone = formData.get('phoneNumber'); const emergPhone = formData.get('emergencyContactNumber');
+  
   if (phone === emergPhone) { alert("Emergency number cannot match your own."); return; }
   if (!validatePassword(formData.get('password'))) { alert("Invalid password format."); return; }
 
@@ -139,7 +178,18 @@ async function handleTutorSignup(e) {
     const docBank = await uploadFile(form.querySelector('[name="docBankProof"]').files[0]);
     const docSaqa = formData.get('isSaCitizen') === 'false' ? await uploadFile(form.querySelector('[name="docSaqaDbe"]').files[0]) : null;
 
-    const payload = { userType: 'tutor', firstName: formData.get('firstName'), lastName: formData.get('lastName'), age: formData.get('age'), phoneNumber: phone, email: formData.get('email'), password: formData.get('password'), idNumber: formData.get('idNumber'), employmentStatus: formData.get('employmentStatus'), affiliatedInstitution: formData.get('affiliatedInstitution'), addressHouse: formData.get('addressHouse'), addressStreet: formData.get('addressStreet'), addressSuburb: formData.get('addressSuburb'), addressCity: formData.get('addressCity'), addressPostal: formData.get('addressPostal'), emergencyContactName: formData.get('emergencyContactName'), emergencyContactNumber: emergPhone, isSaCitizen: formData.get('isSaCitizen') === 'true', docSace, docCv, docIdCopy, docPoliceClearance: docPolice, docMatric, docHighestQual: docHighest, docBankProof: docBank, docSaqaDbe: docSaqa, agreeTerms: true, agreeCommercial: true };
+    const payload = { 
+      userType: 'tutor', 
+      firstName: formData.get('firstName'), lastName: formData.get('lastName'), age: formData.get('age'), 
+      phoneNumber: phone, email: formData.get('email'), password: formData.get('password'), idNumber: formData.get('idNumber'), 
+      employmentStatus: formData.get('employmentStatus'), affiliatedInstitution: formData.get('affiliatedInstitution'), 
+      addressHouse: formData.get('addressHouse'), addressStreet: formData.get('addressStreet'), addressSuburb: formData.get('addressSuburb'), 
+      addressCity: formData.get('addressCity'), addressPostal: formData.get('addressPostal'), 
+      emergencyContactName: formData.get('emergencyContactName'), emergencyContactNumber: emergPhone, 
+      isSaCitizen: formData.get('isSaCitizen') === 'true', 
+      docSace, docCv, docIdCopy, docPoliceClearance: docPolice, docMatric, docHighestQual: docHighest, docBankProof: docBank, docSaqaDbe: docSaqa, 
+      agreeTerms: true, agreeCommercial: true 
+    };
 
     const res = await fetch(`${API_BASE}/api/signup`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
     const result = await res.json();
@@ -149,10 +199,14 @@ async function handleTutorSignup(e) {
   finally { btn.disabled = false; btn.textContent = "Register Teacher"; }
 }
 
+// ============================================
+// SCHOOL SIGNUP
+// ============================================
 async function handleSchoolSignup(e) {
   e.preventDefault();
   const form = e.target; const btn = form.querySelector('button[type="submit"]');
   const formData = new FormData(form);
+  
   if (!validatePassword(formData.get('password'))) { alert("Invalid password format."); return; }
 
   btn.disabled = true; btn.textContent = "Processing...";
@@ -162,7 +216,18 @@ async function handleSchoolSignup(e) {
     const docTax = await uploadFile(form.querySelector('[name="docSarsTax"]').files[0]);
     const phases = Array.from(form.querySelectorAll('[name="phases"]:checked')).map(cb => cb.value).join(',');
 
-    const payload = { userType: 'school', firstName: formData.get('firstName'), lastName: formData.get('lastName'), phoneNumber: formData.get('phoneNumber'), email: formData.get('email'), password: formData.get('password'), schoolName: formData.get('schoolName'), emisNumber: formData.get('emisNumber'), schoolType: formData.get('schoolType'), physicalAddress: formData.get('physicalAddress'), districtAddress: formData.get('districtAddress'), districtCode: formData.get('districtCode'), principalName: formData.get('principalName'), principalEmail: formData.get('principalEmail'), principalNumber: formData.get('principalNumber'), adminName: formData.get('firstName'), adminSurname: formData.get('lastName'), adminNumber: formData.get('phoneNumber'), adminEmail: formData.get('email'), academicPhases: phases, targetGrades: formData.get('targetGrades'), curriculum: formData.get('curriculum'), totalLearners: formData.get('totalLearners'), docPrincipalSace: docPrinSace, docProofRegistration: docReg, docSarsTax: docTax, agreeTerms: true, agreeCommercial: true };
+    const payload = { 
+      userType: 'school', 
+      firstName: formData.get('firstName'), lastName: formData.get('lastName'), phoneNumber: formData.get('phoneNumber'), 
+      email: formData.get('email'), password: formData.get('password'), 
+      schoolName: formData.get('schoolName'), emisNumber: formData.get('emisNumber'), schoolType: formData.get('schoolType'), 
+      physicalAddress: formData.get('physicalAddress'), districtAddress: formData.get('districtAddress'), districtCode: formData.get('districtCode'), 
+      principalName: formData.get('principalName'), principalEmail: formData.get('principalEmail'), principalNumber: formData.get('principalNumber'), 
+      adminName: formData.get('firstName'), adminSurname: formData.get('lastName'), adminNumber: formData.get('phoneNumber'), adminEmail: formData.get('email'), 
+      academicPhases: phases, targetGrades: formData.get('targetGrades'), curriculum: formData.get('curriculum'), totalLearners: formData.get('totalLearners'), 
+      docPrincipalSace: docPrinSace, docProofRegistration: docReg, docSarsTax: docTax, 
+      agreeTerms: true, agreeCommercial: true 
+    };
 
     const res = await fetch(`${API_BASE}/api/signup`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
     const result = await res.json();

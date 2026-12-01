@@ -16,14 +16,13 @@
   </nav>
 
   <div class="auth-container">
-    <!-- Main Role Tabs -->
     <div class="auth-tabs">
       <button class="tab-btn active" data-tab="student">Student</button>
       <button class="tab-btn" data-tab="tutor">Teacher</button>
       <button class="tab-btn" data-tab="school">School</button>
     </div>
 
-    <!-- STUDENT SECTION -->
+    <!-- STUDENT -->
     <div class="tab-content active" id="student-tab">
       <div class="auth-toggle">
         <button class="toggle-btn active" data-mode="login">Login</button>
@@ -32,8 +31,14 @@
       
       <form id="studentLoginForm" class="form-box active-form">
         <h2>Student Login</h2>
-        <div class="input-group"><label>Email Address</label><input type="email" name="email" required placeholder="you@example.com"></div>
-        <div class="input-group"><label>Password</label><input type="password" name="password" required placeholder="••••••••"></div>
+        <div class="input-group">
+          <label>Email Address</label>
+          <input type="email" name="email" required placeholder="you@example.com">
+        </div>
+        <div class="input-group">
+          <label>Password</label>
+          <input type="password" name="password" required placeholder="••••••••">
+        </div>
         <button type="submit" class="auth-btn login-btn">Login</button>
       </form>
 
@@ -74,7 +79,7 @@
 
         <label class="checkbox-label"><input type="checkbox" name="agreeTerms" required> I agree to the Terms & Conditions of use.</label>
         <label class="checkbox-label"><input type="checkbox" name="agreePopia" required> I agree to POPIA compliance and the processing of personal data.</label>
-        <label class="checkbox-label"><input type="checkbox" name="agreeCommercial" required> I consent to anonymized commercial data use for platform improvement.</label>
+        <label class="checkbox-label"><input type="checkbox" name="agreeCommercial" required> I consent to anonymized commercial data use.</label>
 
         <h3>Set Password</h3>
         <p class="pwd-hint">Must be >5 chars, 2+ capital letters, 2+ numbers, 1+ special character.</p>
@@ -88,7 +93,7 @@
       </form>
     </div>
 
-    <!-- TEACHER SECTION -->
+    <!-- TEACHER -->
     <div class="tab-content" id="tutor-tab">
       <div class="auth-toggle">
         <button class="toggle-btn active" data-mode="login">Login</button>
@@ -134,11 +139,11 @@
           <div class="input-group"><label>Postal Code</label><input type="text" name="addressPostal" required></div>
         </div>
 
-        <h3>Required Documents (Uploads)</h3>
+        <h3>Required Documents</h3>
         <div class="form-grid">
           <div class="input-group"><label>SACE Certificate</label><input type="file" name="docSace" accept=".pdf,.jpg,.png" required></div>
           <div class="input-group"><label>CV</label><input type="file" name="docCv" accept=".pdf,.doc,.docx" required></div>
-          <div class="input-group"><label>Certified ID Copy (< 6 months)</label><input type="file" name="docIdCopy" accept=".pdf,.jpg,.png" required></div>
+          <div class="input-group"><label>Certified ID Copy</label><input type="file" name="docIdCopy" accept=".pdf,.jpg,.png" required></div>
           <div class="input-group"><label>Police Clearance</label><input type="file" name="docPoliceClearance" accept=".pdf,.jpg,.png" required></div>
           <div class="input-group"><label>Matric Certificate</label><input type="file" name="docMatric" accept=".pdf,.jpg,.png" required></div>
           <div class="input-group"><label>Highest Qualification</label><input type="file" name="docHighestQual" accept=".pdf,.jpg,.png" required></div>
@@ -162,12 +167,12 @@
           <div class="input-group"><label>Contact Number</label><input type="tel" name="emergencyContactNumber" required></div>
         </div>
 
-        <label class="checkbox-label"><input type="checkbox" name="agreeTerms" required> I agree to the legal terms, conditions, and background check policies.</label>
+        <label class="checkbox-label"><input type="checkbox" name="agreeTerms" required> I agree to the legal terms and background check policies.</label>
         <button type="submit" class="auth-btn signup-btn">Register Teacher</button>
       </form>
     </div>
 
-    <!-- SCHOOL SECTION -->
+    <!-- SCHOOL -->
     <div class="tab-content" id="school-tab">
       <div class="auth-toggle">
         <button class="toggle-btn active" data-mode="login">Login</button>
@@ -227,18 +232,18 @@
           </div>
         </div>
         <div class="form-grid">
-          <div class="input-group"><label>Grades to Host (e.g., 8-12)</label><input type="text" name="targetGrades" required></div>
+          <div class="input-group"><label>Grades to Host</label><input type="text" name="targetGrades" required></div>
           <div class="input-group"><label>Curriculum Used</label><input type="text" name="curriculum" value="CAPS" required></div>
-          <div class="input-group"><label>Total Learners on Platform</label><input type="number" name="totalLearners" required></div>
+          <div class="input-group"><label>Total Learners</label><input type="number" name="totalLearners" required></div>
         </div>
 
         <h3>School Compliance Documents</h3>
         <div class="form-grid">
-          <div class="input-group"><label>Proof of Registration / Accreditation</label><input type="file" name="docProofRegistration" accept=".pdf,.jpg,.png" required></div>
-          <div class="input-group"><label>SARS Tax Clearance Certificate</label><input type="file" name="docSarsTax" accept=".pdf,.jpg,.png" required></div>
+          <div class="input-group"><label>Proof of Registration</label><input type="file" name="docProofRegistration" accept=".pdf,.jpg,.png" required></div>
+          <div class="input-group"><label>SARS Tax Clearance</label><input type="file" name="docSarsTax" accept=".pdf,.jpg,.png" required></div>
         </div>
 
-        <label class="checkbox-label"><input type="checkbox" name="agreeTerms" required> I agree to the legal terms, data processing, and institutional policies.</label>
+        <label class="checkbox-label"><input type="checkbox" name="agreeTerms" required> I agree to the legal terms and institutional policies.</label>
         <button type="submit" class="auth-btn signup-btn">Register School</button>
       </form>
     </div>

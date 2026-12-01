@@ -1,4 +1,3 @@
-// ⚠️ CHANGE THIS TO YOUR ACTUAL WORKER URL
 const API_BASE = "https://damp-art-617fp2p-authentification-login.buhle-1ce.workers.dev";
 
 console.log("🚀 Login page loaded, API_BASE:", API_BASE);
@@ -64,6 +63,9 @@ document.addEventListener('DOMContentLoaded', () => {
   document.getElementById('schoolSignupForm')?.addEventListener('submit', handleSchoolSignup);
 });
 
+// ============================================
+// SHARED HELPERS
+// ============================================
 function validatePassword(pwd) {
   const caps = (pwd.match(/[A-Z]/g) || []).length;
   const nums = (pwd.match(/\d/g) || []).length;
@@ -78,10 +80,7 @@ async function uploadFile(file) {
   formData.append("file", file);
   
   try {
-    const res = await fetch(`${API_BASE}/api/upload`, { 
-      method: "POST", 
-      body: formData 
-    });
+    const res = await fetch(`${API_BASE}/api/upload`, { method: "POST", body: formData });
     const data = await res.json();
     console.log("📥 Upload response:", data);
     if (data.success) return data.fileName;
@@ -92,6 +91,9 @@ async function uploadFile(file) {
   }
 }
 
+// ============================================
+// LOGIN HANDLER
+// ============================================
 async function handleLogin(e) {
   e.preventDefault();
   const form = e.target;
@@ -139,6 +141,9 @@ async function handleLogin(e) {
   }
 }
 
+// ============================================
+// STUDENT SIGNUP HANDLER
+// ============================================
 async function handleStudentSignup(e) {
   e.preventDefault();
   const form = e.target;
@@ -210,5 +215,178 @@ async function handleStudentSignup(e) {
   }
 }
 
-// Similar handlers for Teacher and School with console.log statements
-// [Include handleTutorSignup and handleSchoolSignup as shown in previous response]
+// ============================================
+// TEACHER SIGNUP HANDLER
+// ============================================
+async function handleTutorSignup(e) {
+  e.preventDefault();
+  const form = e.target;
+  const btn = form.querySelector('button[type="submit"]');
+  const formData = new FormData(form);
+  
+  const phone = formData.get('phoneNumber');
+  const emergPhone = formData.get('emergencyContactNumber');
+  const password = formData.get('password');
+  
+  if (phone === emergPhone) { 
+    alert("Emergency contact number cannot match your own phone number."); 
+    return; 
+  }
+  if (!validatePassword(password)) { 
+    alert("Password must be >5 chars, with 2+ capitals, 2+ numbers, and 1+ special character."); 
+    return; 
+  }
+
+  btn.disabled = true;
+  btn.textContent = "Uploading Documents & Registering...";
+
+  try {
+    // Upload files
+    const docSace = await uploadFile(form.querySelector('[name="docSace"]').files[0]);
+    const docCv = await uploadFile(form.querySelector('[name="docCv"]').files[0]);
+    const docIdCopy = await uploadFile(form.querySelector('[name="docIdCopy"]').files[0]);
+    const docPolice = await uploadFile(form.querySelector('[name="docPoliceClearance"]').files[0]);
+    const docMatric = await uploadFile(form.querySelector('[name="docMatric"]').files[0]);
+    const docHighest = await uploadFile(form.querySelector('[name="docHighestQual"]').files[0]);
+    const docBank = await uploadFile(form.querySelector('[name="docBankProof"]').files[0]);
+    const docSaqa = formData.get('isSaCitizen') === 'false' 
+      ? await uploadFile(form.querySelector('[name="docSaqaDbe"]').files[0]) 
+      : null;
+
+    const payload = {
+      userType: 'tutor',
+      firstName: formData.get('firstName'),
+      lastName: formData.get('lastName'),
+      age: formData.get('age'),
+      phoneNumber: phone,
+      email: formData.get('email'),
+      password: password,
+      idNumber: formData.get('idNumber'),
+      employmentStatus: formData.get('employmentStatus'),
+      affiliatedInstitution: formData.get('affiliatedInstitution'),
+      addressHouse: formData.get('addressHouse'),
+      addressStreet: formData.get('addressStreet'),
+      addressSuburb: formData.get('addressSuburb'),
+      addressCity: formData.get('addressCity'),
+      addressPostal: formData.get('addressPostal'),
+      emergencyContactName: formData.get('emergencyContactName'),
+      emergencyContactNumber: emergPhone,
+      isSaCitizen: formData.get('isSaCitizen') === 'true',
+      docSace, docCv, docIdCopy,
+      docPoliceClearance: docPolice,
+      docMatric,
+      docHighestQual: docHighest,
+      docBankProof: docBank,
+      docSaqaDbe: docSaqa,
+      agreeTerms: form.querySelector('[name="agreeTerms"]').checked,
+      agreeCommercial: true
+    };
+
+    console.log("📝 Teacher signup payload:", payload);
+
+    const res = await fetch(`${API_BASE}/api/signup`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    });
+    
+    const result = await res.json();
+    console.log("📝 Teacher signup response:", result);
+
+    if (result.success) {
+      alert(`✅ Success! Your Teacher ID is: ${result.uniqueId}. Awaiting admin approval.`);
+      window.location.href = 'login.html';
+    } else {
+      alert(`❌ Signup Failed: ${result.error}`);
+    }
+  } catch (err) {
+    console.error("❌ Teacher signup error:", err);
+    alert(`Error: ${err.message}`);
+  } finally {
+    btn.disabled = false;
+    btn.textContent = "Register Teacher";
+  }
+}
+
+// ============================================
+// SCHOOL SIGNUP HANDLER
+// ============================================
+async function handleSchoolSignup(e) {
+  e.preventDefault();
+  const form = e.target;
+  const btn = form.querySelector('button[type="submit"]');
+  const formData = new FormData(form);
+  const password = formData.get('password');
+  
+  if (!validatePassword(password)) { 
+    alert("Password must be >5 chars, with 2+ capitals, 2+ numbers, and 1+ special character."); 
+    return; 
+  }
+
+  btn.disabled = true;
+  btn.textContent = "Uploading Documents & Registering...";
+
+  try {
+    const docPrinSace = await uploadFile(form.querySelector('[name="docPrincipalSace"]').files[0]);
+    const docReg = await uploadFile(form.querySelector('[name="docProofRegistration"]').files[0]);
+    const docTax = await uploadFile(form.querySelector('[name="docSarsTax"]').files[0]);
+
+    const phases = Array.from(form.querySelectorAll('[name="phases"]:checked'))
+      .map(cb => cb.value).join(',');
+
+    const payload = {
+      userType: 'school',
+      firstName: formData.get('firstName'),
+      lastName: formData.get('lastName'),
+      phoneNumber: formData.get('phoneNumber'),
+      email: formData.get('email'),
+      password: password,
+      schoolName: formData.get('schoolName'),
+      emisNumber: formData.get('emisNumber'),
+      schoolType: formData.get('schoolType'),
+      physicalAddress: formData.get('physicalAddress'),
+      districtAddress: formData.get('districtAddress'),
+      districtCode: formData.get('districtCode'),
+      principalName: formData.get('principalName'),
+      principalEmail: formData.get('principalEmail'),
+      principalNumber: formData.get('principalNumber'),
+      adminName: formData.get('firstName'),
+      adminSurname: formData.get('lastName'),
+      adminNumber: formData.get('phoneNumber'),
+      adminEmail: formData.get('email'),
+      academicPhases: phases,
+      targetGrades: formData.get('targetGrades'),
+      curriculum: formData.get('curriculum'),
+      totalLearners: formData.get('totalLearners'),
+      docPrincipalSace: docPrinSace,
+      docProofRegistration: docReg,
+      docSarsTax: docTax,
+      agreeTerms: form.querySelector('[name="agreeTerms"]').checked,
+      agreeCommercial: true
+    };
+
+    console.log("📝 School signup payload:", payload);
+
+    const res = await fetch(`${API_BASE}/api/signup`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    });
+    
+    const result = await res.json();
+    console.log("📝 School signup response:", result);
+
+    if (result.success) {
+      alert(`✅ Success! Your School Code is: ${result.uniqueId}. Awaiting admin approval.`);
+      window.location.href = 'login.html';
+    } else {
+      alert(`❌ Signup Failed: ${result.error}`);
+    }
+  } catch (err) {
+    console.error("❌ School signup error:", err);
+    alert(`Error: ${err.message}`);
+  } finally {
+    btn.disabled = false;
+    btn.textContent = "Register School";
+  }
+}

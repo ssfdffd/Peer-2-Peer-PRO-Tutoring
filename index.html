@@ -7,7 +7,7 @@
   <meta name="description" content="Peer-2-Peer PRO - Empowering Students Through Peer-to-Peer Learning">
   <title>Peer-2-Peer PRO</title>
   <link rel="stylesheet" href="home.css">
-  <link rel="favicon" href="favicon.ico">
+  <link rel="icon" href="favicon.ico">
 </head>
 
 <body>
@@ -20,6 +20,7 @@
 
     <div class="nav-right">
       <a href="login.html" class="auth-btn login">Login</a>
+      <!-- ✅ Sign Up linked to the new registration page -->
       <a href="registration.html" class="auth-btn signup">Sign Up</a>
       <button class="menu-toggle" id="menuToggle" aria-label="Toggle Menu">☰</button>
     </div>
@@ -31,17 +32,19 @@
     <a href="javascript:void(0)" class="close-btn" id="closeBtn">×</a>
     <ul>
       <li><a href="index.html">Home</a></li>
-      <li><a href="login.html">Log In/ Sign Up</a></li>
+      <li><a href="login.html">Log In</a></li>
+      <!-- ✅ Separate Sign Up link on mobile -->
+      <li><a href="registration.html">Sign Up</a></li>
     </ul>
   </div>
-
-
 
   <!-- Hero Section -->
   <section class="hero">
     <div class="hero-content">
       <h1>Empowering Students Through Peer-to-Peer Learning</h1>
       <p>A smarter, more relatable way to learn.</p>
+      <!-- ✅ Hero CTA also routes to registration -->
+      <a href="registration.html" class="hero-cta">Get Started Free</a>
     </div>
   </section>
 
@@ -50,18 +53,38 @@
     <h2>What we offer</h2>
     <p>Join Peer-2-Peer Pro and become something bigger.</p>
     <div class="logos-track">
-      <!-- Add your logo images here -->
-      <img src="peer1.png" alt="Partner 1" class="logo-item" href="https://wa.me/27732792426">
-      <img src="peer2.png" alt="Partner 2" class="logo-item" href="https://wa.me/27732792426">
-      <img src="peer3.png" alt="Partner 3" class="logo-item" href="https://wa.me/27732792426">
-      <img src="peer3.png" alt="Partner 4" class="logo-item" href="https://wa.me/27732792426">
-      <img src="peer4.png" alt="Partner 5" class="logo-item" href="https://wa.me/27732792426">
+      <!-- ✅ Images wrapped in <a> so the links actually work -->
+      <a href="https://wa.me/27732792426" target="_blank" rel="noopener">
+        <img src="peer1.png" alt="Partner 1" class="logo-item">
+      </a>
+      <a href="https://wa.me/27732792426" target="_blank" rel="noopener">
+        <img src="peer2.png" alt="Partner 2" class="logo-item">
+      </a>
+      <a href="https://wa.me/27732792426" target="_blank" rel="noopener">
+        <img src="peer3.png" alt="Partner 3" class="logo-item">
+      </a>
+      <a href="https://wa.me/27732792426" target="_blank" rel="noopener">
+        <img src="peer3.png" alt="Partner 4" class="logo-item">
+      </a>
+      <a href="https://wa.me/27732792426" target="_blank" rel="noopener">
+        <img src="peer4.png" alt="Partner 5" class="logo-item">
+      </a>
       <!-- Duplicate for seamless scroll -->
-      <img src="peer1.png" alt="Partner 1" class="logo-item" href="https://wa.me/27732792426">
-      <img src="peer2.png" alt="Partner 2" class="logo-item" href="https://wa.me/27732792426">
-      <img src="peer3.png" alt="Partner 3" class="logo-item" href="https://wa.me/27732792426">
-      <img src="peer3.png" alt="Partner 4" class="logo-item" href="https://wa.me/27732792426">
-      <img src="peer4.png" alt="Partner 5" class="logo-item" href="https://wa.me/27732792426">
+      <a href="https://wa.me/27732792426" target="_blank" rel="noopener">
+        <img src="peer1.png" alt="Partner 1" class="logo-item">
+      </a>
+      <a href="https://wa.me/27732792426" target="_blank" rel="noopener">
+        <img src="peer2.png" alt="Partner 2" class="logo-item">
+      </a>
+      <a href="https://wa.me/27732792426" target="_blank" rel="noopener">
+        <img src="peer3.png" alt="Partner 3" class="logo-item">
+      </a>
+      <a href="https://wa.me/27732792426" target="_blank" rel="noopener">
+        <img src="peer3.png" alt="Partner 4" class="logo-item">
+      </a>
+      <a href="https://wa.me/27732792426" target="_blank" rel="noopener">
+        <img src="peer4.png" alt="Partner 5" class="logo-item">
+      </a>
     </div>
   </section>
 
@@ -70,11 +93,17 @@
     <div class="footer-inner">
       <div class="footer-box">
         <h4>Contact</h4>
-        <a href="mailto:hr@peer-2-peer.co.za">admin@peer-2-peer.co.za</a>
-        <a href="https://wa.me/27732792426">WhatsApp Us</a>
+        <a href="mailto:admin@peer-2-peer.co.za">admin@peer-2-peer.co.za</a>
+        <a href="https://wa.me/27732792426" target="_blank" rel="noopener">WhatsApp Us</a>
+      </div>
+      <div class="footer-box">
+        <h4>Join Us</h4>
+        <a href="registration.html">Student Sign Up</a>
+        <a href="registration.html#teacher">Teacher Sign Up</a>
+        <a href="registration.html#school">School Sign Up</a>
       </div>
       <p>© 2026 Peer-2-Peer PRO</p>
-      <p>Empowering Education Through Seamless Connection| All Rights Reserved.</p>
+      <p>Empowering Education Through Seamless Connection | All Rights Reserved.</p>
     </div>
   </footer>
 
@@ -85,14 +114,12 @@
     const closeBtn = document.getElementById('closeBtn');
     const menuOverlay = document.getElementById('menuOverlay');
 
-    // Open menu
     menuToggle.addEventListener('click', () => {
       sideNav.classList.add('active');
       menuOverlay.classList.add('active');
       document.body.style.overflow = 'hidden';
     });
 
-    // Close menu
     function closeMenu() {
       sideNav.classList.remove('active');
       menuOverlay.classList.remove('active');
@@ -102,14 +129,10 @@
     closeBtn.addEventListener('click', closeMenu);
     menuOverlay.addEventListener('click', closeMenu);
 
-    // Close on escape key
     document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape' && sideNav.classList.contains('active')) {
-        closeMenu();
-      }
+      if (e.key === 'Escape' && sideNav.classList.contains('active')) closeMenu();
     });
 
-    // Close when clicking nav links
     document.querySelectorAll('.side-nav a:not(.close-btn)').forEach(link => {
       link.addEventListener('click', closeMenu);
     });

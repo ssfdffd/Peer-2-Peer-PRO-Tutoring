@@ -1,5 +1,5 @@
 # ============================================
-# PEER-2-PEER PRO: Unified Auth + Registration Worker
+# PEER-2-PEER PRO: Auth + Registration Worker
 # ============================================
 name = "damp-art-617fp2p-authentification-login"
 main = "worker.js"
@@ -9,16 +9,20 @@ compatibility_date = "2024-04-01"
 directory = "./"
 binding = "ASSETS"
 
-# ✅ Auth Database (users, sessions, profiles, consents)
+# ✅ Runtime Variables
+[vars]
+API_URL = "https://peer-2-peer.co.za"
+
+# ✅ Bindings (matches Cloudflare Dashboard)
 [[d1_databases]]
 binding = "AUTH_DB"
 database_name = "peer_db"
 database_id = "f868485b-bba1-4158-b8f5-76b98fec8c79"
 
-# ✅ R2 Bucket (used for Registration document uploads)
 [[r2_buckets]]
 binding = "MY_BUCKET"
 bucket_name = "p2p-resources"
 
-[vars]
-API_URL = "https://peer-2-peer.co.za"
+[[r2_buckets]]
+binding = "AI_FILES"
+bucket_name = "ai-files"

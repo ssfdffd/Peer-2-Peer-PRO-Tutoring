@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Peer-2-Peer PRO | Create Account</title>
+<link rel="stylesheet" href="registration.css">
+</head>
+<body>
+
+<nav id="navbar">
+  <a href="index.html" class="logo"><span class="logo-mark">P</span>Peer-2-Peer<span>PRO</span></a>
+  <ul class="nav-right">
+    <li><a href="index.html">Home</a></li>
+    <li><a href="login.html">Sign In</a></li>
+    <li><a href="registration.html" class="nav-cta">Get Started</a></li>
+  </ul>
+</nav>
+
+<div class="page-head">
+  <a href="login.html" class="back-link">← Back to Login</a>
+  <div class="role-tabs" role="tablist">
+    <button class="role-tab active" data-role="student">🎓 Student</button>
+    <button class="role-tab" data-role="teacher">🧑‍🏫 Teacher</button>
+    <button class="role-tab" data-role="school">🏫 School</button>
+  </div>
+</div>
+
+<main class="split">
+
+  <!-- ============ STUDENT ============ -->
+  <section class="panel active" id="panel-student">
+    <div class="panel-inner">
+      <form class="card form-card" id="studentForm" novalidate>
+        <span class="eyebrow">Student Account</span>
+        <h2>Begin your learning journey</h2>
+        <p class="sub">A parent or guardian must confirm consent before a learner is registered.</p>
+
+        <h3 class="sec">Learner Details</h3>
+        <div class="grid2">
+          <div class="ig"><label>First Name *</label><input name="firstName" required></div>
+          <div class="ig"><label>Surname *</label><input name="lastName" required></div>
+          <div class="ig"><label>Age *</label><input name="age" type="number" min="3" max="25" required></div>
+          <div class="ig"><label>Phone Number *</label><input name="phone" type="tel" placeholder="082 123 4567" required></div>
+          <div class="ig"><label>Email *</label><input name="email" type="email" required></div>
+          <div class="ig"><label>Grade *</label>
+            <select name="grade" required>
+              <option value="">Select…</option>
+              <option>Grade R</option><option>Grade 1</option><option>Grade 2</option><option>Grade 3</option>
+              <option>Grade 4</option><option>Grade 5</option><option>Grade 6</option><option>Grade 7</option>
+              <option>Grade 8</option><option>Grade 9</option><option>Grade 10</option><option>Grade 11</option><option>Grade 12</option>
+            </select>
+          </div>
+          <div class="ig span2"><label>School Name *</label><input name="schoolName" required></div>
+        </div>
+
+        <h3 class="sec">Parent / Guardian</h3>
+        <div class="grid2">
+          <div class="ig"><label>Guardian Name *</label><input name="guardianFirstName" required></div>
+          <div class="ig"><label>Guardian Surname *</label><input name="guardianLastName" required></div>
+          <div class="ig span2"><label>Guardian Date of Birth *</label><input name="guardianDob" type="date" required></div>
+        </div>
+        <div class="tc-container">
+          <details id="guardianInfo">
+            <summary>📄 What you are agreeing to by allowing your learner to use Peer-2-Peer PRO (click to read)</summary>
+            <div class="tc-content">
+              <h4>1. Supervised Access</h4><p>You confirm you are the parent/legal guardian of this learner and authorise their use of the platform, including AI-generated study content.</p>
+              <h4>2. Data Protection (POPIA)</h4><p>Your learner's personal information is processed under the Protection of Personal Information Act. We collect only what is needed for learning analytics and account security.</p>
+              <h4>3. Safe Conduct</h4><p>You agree to monitor your learner's activity and accept the platform's code of conduct. Accounts may be suspended for misuse.</p>
+              <h4>4. Branding</h4><p>"Peer-2-Peer PRO" name and logo remain exclusive property of the platform.</p>
+            </div>
+          </details>
+          <label class="chk"><input type="checkbox" name="agreeGuardian"><span>I am the parent/guardian and I consent to this learner using Peer-2-Peer PRO.</span></label>
+        </div>
+
+        <h3 class="sec">Residential Address</h3>
+        <div class="grid2">
+          <div class="ig"><label>House Number *</label><input name="houseNumber" required></div>
+          <div class="ig"><label>Street Name *</label><input name="streetName" required></div>
+          <div class="ig"><label>Suburb *</label><input name="suburb" required></div>
+          <div class="ig"><label>City / Town *</label><input name="cityTown" required></div>
+          <div class="ig"><label>Postal Code *</label><input name="postalCode" inputmode="numeric" maxlength="4" required></div>
+        </div>
+
+        <h3 class="sec">Legal Consents</h3>
+        <label class="chk"><input type="checkbox" name="agreeTerms"><span>I agree to the Terms &amp; Conditions of use.</span></label>
+        <label class="chk"><input type="checkbox" name="agreePopia"><span>I agree to POPIA-compliant processing of personal information.</span></label>
+        <label class="chk"><input type="checkbox" name="agreePersonalData"><span>I agree to the use of personal data &amp; information as described.</span></label>
+
+        <h3 class="sec">Password</h3>
+        <div class="grid2">
+          <div class="ig"><label>Create Password *</label><input name="password" type="password" data-pwd required></div>
+          <div class="ig"><label>Verify Password *</label><input name="confirmPassword" type="password" required></div>
+        </div>
+        <ul class="pwd-rules" id="studentRules">
+          <li data-rule="len">More than 5 characters</li>
+          <li data-rule="upper">At least 2 capital letters</li>
+          <li data-rule="special">At least 1 special character (!@#$…)</li>
+          <li data-rule="digit">At least 2 numbers</li>
+          <li data-rule="match">Passwords match</li>
+        </ul>
+
+        <div class="err" id="studentErr"></div>
+        <button class="btn primary" type="submit">Create Student Account</button>
+        <p class="foot-note">Already have an account? <a href="login.html">Sign in</a></p>
+      </form>
+
+      <aside class="card info-card">
+        <h3>Why students choose Peer-2-Peer PRO</h3>
+        <ul class="ticks">
+          <li><b>AI study quizzes</b> — CAPS-aligned questions for your grade &amp; topic</li>
+          <li><b>Verified by your school</b> — accounts linked to real SA schools</li>
+          <li><b>Safe community</b> — peer support, guardian-approved</li>
+          <li><b>Learn anywhere</b> — works on phone, tablet or laptop</li>
+        </ul>
+        <div class="stats">
+          <div><b>Grades R–12</b><span>CAPS coverage</span></div>
+          <div><b>POPIA</b><span>Compliant</span></div>
+          <div><b>ST-Code</b><span>Your learner ID</span></div>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- ============ TEACHER ============ -->
+  <section class="panel" id="panel-teacher">
+    <div class="panel-inner">
+      <form class="card form-card" id="teacherForm" novalidate>
+        <span class="eyebrow">Educator Account</span>
+        <h2>Share your expertise with the world</h2>
+        <p class="sub">Tutor accounts are activated after admin verification of your documents.</p>
+
+        <h3 class="sec">Personal Details</h3>
+        <div class="grid2">
+          <div class="ig"><label>First Name *</label><input name="firstName" required></div>
+          <div class="ig"><label>Surname *</label><input name="lastName" required></div>
+          <div class="ig"><label>Age *</label><input name="age" type="number" min="18" max="75" required></div>
+          <div class="ig"><label>Phone *</label><input name="phone" type="tel" required></div>
+          <div class="ig span2"><label>Email *</label><input name="email" type="email" required></div>
+          <div class="ig span2"><label>SA ID Number *</label><input name="idNumber" inputmode="numeric" maxlength="10" placeholder="10-digit ID"></div>
+          <div class="ig"><label>Citizenship *</label>
+            <select name="citizenship" id="citizenship" required>
+              <option value="">Select…</option><option value="sa">South African Citizen</option><option value="foreign">Foreign National</option>
+            </select>
+          </div>
+          <div class="ig"><label>Employment Status *</label>
+            <select name="employmentStatus" id="employmentStatus" required>
+              <option value="">Select…</option><option value="employed">Employed</option><option value="unemployed">Not Employed</option>
+            </select>
+          </div>
+          <div class="ig span2 hidden" id="institutionWrap"><label>School / Institution (if employed) *</label><input name="institution"></div>
+        </div>
+
+        <h3 class="sec">Residential Address</h3>
+        <div class="grid2">
+          <div class="ig"><label>House Number *</label><input name="houseNumber" required></div>
+          <div class="ig"><label>Street Name *</label><input name="streetName" required></div>
+          <div class="ig"><label>Suburb *</label><input name="suburb" required></div>
+          <div class="ig"><label>City / Town *</label><input name="cityTown" required></div>
+          <div class="ig"><label>Postal Code *</label><input name="postalCode" inputmode="numeric" maxlength="4" required></div>
+        </div>
+
+        <h3 class="sec">Required Documents</h3>
+        <p class="hint">PDF, JPG or PNG · max 10 MB each · certified ID copy must not be older than 6 months.</p>
+        <div class="grid2">
+          <div class="ig"><label>SACE Certificate *</label><input type="file" name="file_sace" accept=".pdf,.jpg,.jpeg,.png" class="file-input" required></div>
+          <div class="ig"><label>CV *</label><input type="file" name="file_cv" accept=".pdf,.jpg,.jpeg,.png" class="file-input" required></div>
+          <div class="ig"><label>Certified ID Copy *</label><input type="file" name="file_certified_id" accept=".pdf,.jpg,.jpeg,.png" class="file-input" required></div>
+          <div class="ig"><label>Police Clearance *</label><input type="file" name="file_police_clearance" accept=".pdf,.jpg,.jpeg,.png" class="file-input" required></div>
+          <div class="ig"><label>Matric Certificate *</label><input type="file" name="file_matric" accept=".pdf,.jpg,.jpeg,.png" class="file-input" required></div>
+          <div class="ig"><label>Highest Qualification *</label><input type="file" name="file_highest_qualification" accept=".pdf,.jpg,.jpeg,.png" class="file-input" required></div>
+          <div class="ig"><label>Proof of Bank Account *</label><input type="file" name="file_bank_proof" accept=".pdf,.jpg,.jpeg,.png" class="file-input" required></div>
+          <div class="ig hidden" id="saqaWrap"><label>SAQA / DBE Evaluation *</label><input type="file" name="file_saqa_dbe" accept=".pdf,.jpg,.jpeg,.png" class="file-input"></div>
+        </div>
+
+        <h3 class="sec">Emergency Contact</h3>
+        <div class="grid2">
+          <div class="ig"><label>Contact Name *</label><input name="emergencyName" required></div>
+          <div class="ig"><label>Contact Number *</label><input name="emergencyNumber" type="tel" required></div>
+        </div>
+        <p class="hint">The emergency number must be a valid phone number and must <b>not</b> match your own number.</p>
+
+        <h3 class="sec">Legal &amp; Password</h3>
+        <label class="chk"><input type="checkbox" name="agreeTerms"><span>I agree to the Terms &amp; Conditions and legal use agreement for educators.</span></label>
+        <div class="grid2">
+          <div class="ig"><label>Create Password *</label><input name="password" type="password" data-pwd required></div>
+          <div class="ig"><label>Verify Password *</label><input name="confirmPassword" type="password" required></div>
+        </div>
+        <ul class="pwd-rules" id="teacherRules">
+          <li data-rule="len">More than 5 characters</li><li data-rule="upper">At least 2 capital letters</li>
+          <li data-rule="special">At least 1 special character</li><li data-rule="digit">At least 2 numbers</li>
+          <li data-rule="match">Passwords match</li>
+        </ul>
+
+        <div class="err" id="teacherErr"></div>
+        <button class="btn primary" type="submit">Apply as Educator</button>
+      </form>
+
+      <aside class="card info-card">
+        <h3>The educator advantage</h3>
+        <ul class="ticks">
+          <li><b>Verified profiles</b> — SACE &amp; qualification checks</li>
+          <li><b>Studio-grade tools</b> — build CAPS quizzes with AI in seconds</li>
+          <li><b>Reach learners</b> — beyond your classroom walls</li>
+          <li><b>POPIA-safe</b> — data handled to SA law</li>
+        </ul>
+        <div class="stats">
+          <div><b>TR-Code</b><span>Your educator ID</span></div>
+          <div><b>SACE</b><span>Aligned</span></div>
+          <div><b>4.8★</b><span>Educator rating</span></div>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- ============ SCHOOL ============ -->
+  <section class="panel" id="panel-school">
+    <div class="panel-inner">
+      <form class="card form-card" id="schoolForm" novalidate>
+        <span class="eyebrow">Enterprise · School</span>
+        <h2>Empower your entire institution</h2>
+        <p class="sub">Certified learning management for schools of any size.</p>
+
+        <h3 class="sec">Institution Details</h3>
+        <div class="grid2">
+          <div class="ig"><label>School Name *</label><input name="schoolName" required></div>
+          <div class="ig"><label>EMIS Number *</label><input name="emisNumber" inputmode="numeric" maxlength="8" required></div>
+          <div class="ig"><label>School Type *</label>
+            <select name="schoolType" required><option value="">Select…</option><option value="public">Public</option><option value="independent">Independent (Private)</option></select>
+          </div>
+          <div class="ig"><label>District Code *</label><input name="districtCode" required></div>
+          <div class="ig span2"><label>Physical Address *</label><textarea name="physicalAddress" rows="2" required></textarea></div>
+          <div class="ig span2"><label>District Address *</label><textarea name="districtAddress" rows="2" required></textarea></div>
+        </div>
+
+        <h3 class="sec">Principal</h3>
+        <div class="grid2">
+          <div class="ig"><label>Principal Name *</label><input name="principalName" required></div>
+          <div class="ig"><label>Principal Email *</label><input name="principalEmail" type="email" required></div>
+          <div class="ig"><label>Principal Number *</label><input name="principalPhone" type="tel" required></div>
+        </div>
+
+        <h3 class="sec">School Administrator (Applicant)</h3>
+        <div class="grid2">
+          <div class="ig"><label>Name *</label><input name="adminFirstName" required></div>
+          <div class="ig"><label>Surname *</label><input name="adminLastName" required></div>
+          <div class="ig"><label>Phone *</label><input name="adminPhone" type="tel" required></div>
+          <div class="ig"><label>Email *</label><input name="adminEmail" type="email" required></div>
+        </div>
+
+        <h3 class="sec">Academic Phases (SA Curriculum)</h3>
+        <div class="chips">
+          <label class="chip"><input type="checkbox" name="phases" value="foundation"> Foundation (R–3)</label>
+          <label class="chip"><input type="checkbox" name="phases" value="intermediate"> Intermediate (4–6)</label>
+          <label class="chip"><input type="checkbox" name="phases" value="senior"> Senior (7–9)</label>
+          <label class="chip"><input type="checkbox" name="phases" value="fet"> FET (10–12)</label>
+        </div>
+
+        <h3 class="sec">Grades to Host</h3>
+        <div class="chips">
+          <label class="chip"><input type="checkbox" name="grades" value="R"> R</label>
+          <label class="chip"><input type="checkbox" name="grades" value="1"> 1</label>
+          <label class="chip"><input type="checkbox" name="grades" value="2"> 2</label>
+          <label class="chip"><input type="checkbox" name="grades" value="3"> 3</label>
+          <label class="chip"><input type="checkbox" name="grades" value="4"> 4</label>
+          <label class="chip"><input type="checkbox" name="grades" value="5"> 5</label>
+          <label class="chip"><input type="checkbox" name="grades" value="6"> 6</label>
+          <label class="chip"><input type="checkbox" name="grades" value="7"> 7</label>
+          <label class="chip"><input type="checkbox" name="grades" value="8"> 8</label>
+          <label class="chip"><input type="checkbox" name="grades" value="9"> 9</label>
+          <label class="chip"><input type="checkbox" name="grades" value="10"> 10</label>
+          <label class="chip"><input type="checkbox" name="grades" value="11"> 11</label>
+          <label class="chip"><input type="checkbox" name="grades" value="12"> 12</label>
+        </div>
+
+        <h3 class="sec">Curriculum &amp; Learners</h3>
+        <div class="grid2">
+          <div class="ig"><label>Curriculum Used *</label>
+            <select name="curriculum" required><option value="">Select…</option><option>CAPS</option><option>IEB</option><option>Cambridge</option><option>Other</option></select>
+          </div>
+          <div class="ig"><label>Total Learners on Platform *</label><input name="totalLearners" type="number" min="1" required></div>
+        </div>
+
+        <h3 class="sec">Required Documents</h3>
+        <div class="grid2">
+          <div class="ig"><label>Principal's SACE Document *</label><input type="file" name="file_principal_sace" accept=".pdf,.jpg,.jpeg,.png" class="file-input" required></div>
+          <div class="ig"><label>Proof of Registration / Accreditation *</label><input type="file" name="file_proof_of_registration" accept=".pdf,.jpg,.jpeg,.png" class="file-input" required></div>
+          <div class="ig"><label>SARS Tax Clearance Certificate *</label><input type="file" name="file_sars_tax" accept=".pdf,.jpg,.jpeg,.png" class="file-input" required></div>
+        </div>
+
+        <h3 class="sec">Legal &amp; Password</h3>
+        <label class="chk"><input type="checkbox" name="agreeTerms"><span>I agree to the institutional Terms &amp; Conditions and POPIA data policy.</span></label>
+        <div class="grid2">
+          <div class="ig"><label>Create Password *</label><input name="password" type="password" data-pwd required></div>
+          <div class="ig"><label>Verify Password *</label><input name="confirmPassword" type="password" required></div>
+        </div>
+        <ul class="pwd-rules" id="schoolRules">
+          <li data-rule="len">More than 5 characters</li><li data-rule="upper">At least 2 capital letters</li>
+          <li data-rule="special">At least 1 special character</li><li data-rule="digit">At least 2 numbers</li>
+          <li data-rule="match">Passwords match</li>
+        </ul>
+
+        <div class="err" id="schoolErr"></div>
+        <button class="btn primary" type="submit">Request Institutional Account</button>
+      </form>
+
+      <aside class="card info-card">
+        <h3>Built for institutions</h3>
+        <ul class="ticks">
+          <li><b>Centralised admin</b> — manage all learners from one portal</li>
+          <li><b>Institutional analytics</b> — school-wide performance insights</li>
+          <li><b>Unique SC-Code</b> — your school's identity on the network</li>
+          <li><b>Upcoming</b> — online classes, learning games, document vault</li>
+        </ul>
+        <div class="stats">
+          <div><b>800+</b><span>Ready for SA schools</span></div>
+          <div><b>SC-Code</b><span>Instant issuance</span></div>
+          <div><b>99.9%</b><span>Uptime target</span></div>
+        </div>
+      </aside>
+    </div>
+  </section>
+</main>
+
+<!-- Success overlay -->
+<div class="modal-backdrop hidden" id="successModal">
+  <div class="card success-card">
+    <div class="success-icon">✓</div>
+    <h2 id="successTitle">Account Created!</h2>
+    <p id="successMsg"></p>
+    <div class="code-box">Your code: <b id="successCode"></b></div>
+    <a href="login.html" class="btn primary">Go to Login</a>
+  </div>
+</div>
+
+<script src="registration.js"></script>
+</body>
+</html>

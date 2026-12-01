@@ -32,14 +32,8 @@
       
       <form id="studentLoginForm" class="form-box active-form">
         <h2>Student Login</h2>
-        <div class="input-group">
-          <label>Email Address</label>
-          <input type="email" name="email" required placeholder="you@example.com">
-        </div>
-        <div class="input-group">
-          <label>Password</label>
-          <input type="password" name="password" required placeholder="••••••••">
-        </div>
+        <div class="input-group"><label>Email Address</label><input type="email" name="email" required placeholder="you@example.com"></div>
+        <div class="input-group"><label>Password</label><input type="password" name="password" required placeholder="••••••••"></div>
         <button type="submit" class="auth-btn login-btn">Login</button>
       </form>
 
@@ -107,7 +101,7 @@
         <button type="submit" class="auth-btn login-btn">Login</button>
       </form>
 
-      <form id="tutorSignupForm" class="form-box" enctype="multipart/form-data">
+      <form id="tutorSignupForm" class="form-box">
         <h2>Teacher Registration</h2>
         <div class="form-grid">
           <div class="input-group"><label>First Name</label><input type="text" name="firstName" required></div>
@@ -117,6 +111,7 @@
         </div>
         <div class="input-group"><label>Email Address</label><input type="email" name="email" required></div>
         <div class="input-group"><label>ID Number</label><input type="text" name="idNumber" required></div>
+        <div class="input-group"><label>Create Password</label><input type="password" name="password" required></div>
         
         <div class="input-group">
           <label>Employment Status</label>
@@ -125,7 +120,7 @@
             <option value="not_employed">Not Employed</option>
           </select>
         </div>
-        <div class="input-group" id="affiliatedSchoolGroup">
+        <div class="input-group" id="affiliatedSchoolGroup" style="display:none;">
           <label>School / Institution Affiliated With</label>
           <input type="text" name="affiliatedInstitution">
         </div>
@@ -185,7 +180,7 @@
         <button type="submit" class="auth-btn login-btn">Login</button>
       </form>
 
-      <form id="schoolSignupForm" class="form-box" enctype="multipart/form-data">
+      <form id="schoolSignupForm" class="form-box">
         <h2>School Registration</h2>
         <div class="form-grid">
           <div class="input-group"><label>School Name</label><input type="text" name="schoolName" required></div>
@@ -214,11 +209,12 @@
 
         <h3>Applying School Admin</h3>
         <div class="form-grid">
-          <div class="input-group"><label>Admin Name</label><input type="text" name="adminName" required></div>
-          <div class="input-group"><label>Admin Surname</label><input type="text" name="adminSurname" required></div>
-          <div class="input-group"><label>Admin Number</label><input type="tel" name="adminNumber" required></div>
-          <div class="input-group"><label>Admin Email</label><input type="email" name="adminEmail" required></div>
+          <div class="input-group"><label>Admin First Name</label><input type="text" name="firstName" required></div>
+          <div class="input-group"><label>Admin Surname</label><input type="text" name="lastName" required></div>
+          <div class="input-group"><label>Admin Number</label><input type="tel" name="phoneNumber" required></div>
+          <div class="input-group"><label>Admin Email</label><input type="email" name="email" required></div>
         </div>
+        <div class="input-group"><label>Create Admin Password</label><input type="password" name="password" required></div>
 
         <h3>Academic Profile</h3>
         <div class="input-group">

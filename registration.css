@@ -20,7 +20,6 @@ body { font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; background
 
 .auth-container { flex: 1; max-width: 900px; margin: 40px auto; padding: 0 20px; width: 100%; }
 
-/* Tabs */
 .auth-tabs { display: flex; gap: 10px; margin-bottom: 20px; border-bottom: 2px solid #ddd; }
 .tab-btn { flex: 1; padding: 15px; background: none; border: none; font-size: 1.1rem; font-weight: 700; color: #666; cursor: pointer; transition: var(--transition); border-bottom: 3px solid transparent; }
 .tab-btn.active { color: var(--navy-bg); border-bottom-color: var(--pro-green); }

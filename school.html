@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>School Portal | Peer-2-Peer PRO</title>
+    <link rel="stylesheet" href="login.css">
+    <style>
+        .portal-container { max-width: 800px; margin: 50px auto; padding: 40px; background: white; border-radius: 15px; box-shadow: 0 5px 25px rgba(0,0,0,0.08); text-align: center; }
+        .portal-container h1 { color: var(--navy-bg); margin-bottom: 10px; }
+        .role-badge { background: var(--sky-blue); color: var(--navy-bg); padding: 5px 15px; border-radius: 20px; font-weight: bold; display: inline-block; margin-bottom: 20px; }
+        .unique-id { font-size: 1.2rem; color: #555; margin-bottom: 30px; background: #f4f7f9; padding: 15px; border-radius: 10px; }
+        .logout-btn { background: var(--navy-bg); color: white; border: none; padding: 12px 30px; border-radius: 50px; font-weight: bold; cursor: pointer; font-size: 1rem; }
+        .logout-btn:hover { background: var(--pro-green); color: var(--navy-bg); }
+    </style>
+</head>
+<body>
+    <nav id="navbar">
+        <a href="index.html" class="logo">Peer-2-Peer<span>PRO</span></a>
+        <ul class="nav-right"><li><a href="#" onclick="handleLogout()">Logout</a></li></ul>
+    </nav>
+    <div class="portal-container">
+        <h1>Welcome, <span id="schoolName">School Admin</span>!</h1>
+        <div class="role-badge">School Administration Portal</div>
+        <div class="unique-id">Your School Code: <strong id="schoolId">Loading...</strong></div>
+        <p>Your school dashboard is currently under construction. Features like learner management, teacher approvals, and curriculum hosting will appear here soon.</p>
+        <button class="logout-btn" onclick="handleLogout()">Logout</button>
+    </div>
+    <script src="login.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const role = sessionStorage.getItem('p2p_role');
+            if (role !== 'school') { alert('Access denied.'); window.location.href = 'login.html'; }
+            document.getElementById('schoolName').textContent = sessionStorage.getItem('p2p_name') || 'School Admin';
+            document.getElementById('schoolId').textContent = sessionStorage.getItem('p2p_uniqueId') || 'N/A';
+        });
+    </script>
+</body>
+</html>

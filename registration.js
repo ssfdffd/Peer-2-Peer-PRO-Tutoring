@@ -1,5 +1,5 @@
 /* ⚠️ PASTE YOUR NEW WORKER URL HERE AFTER DEPLOY (Step 7) */
-const REG_API_BASE = "https://p2p-registration.YOUR-SUBDOMAIN.workers.dev";
+const REG_API_BASE = "https://p2p-registration.buhle-1ce.workers.dev";
 
 /* ---------- Tabs ---------- */
 const tabs = document.querySelectorAll('.role-tab');

@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Forgot Password | Peer-2-Peer PRO</title>
+  <link rel="stylesheet" href="login.css">
+</head>
+<body>
+  <nav id="navbar">
+    <a href="index.html" class="logo">Peer-2-Peer<span>PRO</span></a>
+    <ul class="nav-right"><li><a href="login.html">Back to Login</a></li></ul>
+  </nav>
+
+  <div class="auth-container" style="max-width: 500px;">
+    <div class="tab-content active" style="border-radius: 15px;">
+      <h2 style="text-align: center; color: var(--navy-bg);">Reset Your Password</h2>
+      <p style="text-align: center; color: #666; margin-bottom: 30px;">Enter your registered email address or phone number, and we will send you instructions to reset your password.</p>
+      
+      <form id="forgotPasswordForm">
+        <div class="input-group">
+          <label>Email Address or Phone Number</label>
+          <input type="text" name="identifier" required placeholder="Enter email or phone number">
+        </div>
+        <button type="submit" class="auth-btn signup-btn">Send Reset Instructions</button>
+      </form>
+      
+      <p style="text-align: center; margin-top: 20px; font-size: 0.9rem;">
+        Remember your password? <a href="login.html" style="color: var(--pro-green); font-weight: bold;">Login here</a>
+      </p>
+    </div>
+  </div>
+
+  <!-- Reuse the custom notification modal -->
+  <div id="customNotification" class="notification-overlay">
+    <div class="notification-box">
+      <div class="notification-icon" id="notifIcon">📧</div>
+      <h3 id="notifTitle">Check your inbox!</h3>
+      <p id="notifMessage">If an account exists with those details, a reset link has been sent.</p>
+      <button class="notif-btn" onclick="window.location.href='login.html'">Return to Login</button>
+    </div>
+  </div>
+
+  <script>
+    document.getElementById('forgotPasswordForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      // In a real app, this would call an API endpoint. For now, we show the success UI.
+      const overlay = document.getElementById('customNotification');
+      overlay.classList.add('active');
+    });
+  </script>
+</body>
+</html>

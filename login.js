@@ -1,6 +1,5 @@
 const API_BASE = "https://damp-art-617fp2p-authentification-login.buhle-1ce.workers.dev";
 const MAX_FILE_BYTES = 10 * 1024 * 1024;
-
 document.addEventListener('DOMContentLoaded', () => {
   // Tab & Toggle Logic
   document.querySelectorAll('.tab-btn').forEach(btn => {

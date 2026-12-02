@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en"> 
+<html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -32,13 +32,14 @@
       <form id="studentLoginForm" class="form-box active-form">
         <h2>Student Login</h2>
         <div class="input-group">
-          <label>Email Address</label>
-          <input type="email" name="email" required placeholder="you@example.com">
+          <label>Email or Phone Number</label>
+          <input type="text" name="loginIdentifier" required placeholder="Enter email or phone number">
         </div>
         <div class="input-group">
           <label>Password</label>
           <input type="password" name="password" required placeholder="••••••••">
         </div>
+        <div class="forgot-link"><a href="forgot-password.html">Forgot Password?</a></div>
         <button type="submit" class="auth-btn login-btn">Login</button>
       </form>
 
@@ -69,17 +70,12 @@
         </div>
 
         <div class="tc-container">
-          <details>
-            <summary>📜 Platform Use Agreement (Click to Read)</summary>
-            <div class="tc-content">
-              <p>By allowing your child to use Peer-2-Peer PRO, you agree that they will use the platform strictly for educational purposes. You acknowledge that the platform tracks learning progress and may use anonymized data to improve educational outcomes.</p>
-            </div>
-          </details>
+          <details><summary>📜 Platform Use Agreement (Click to Read)</summary><div class="tc-content"><p>By allowing your child to use Peer-2-Peer PRO, you agree that they will use the platform strictly for educational purposes.</p></div></details>
         </div>
 
-        <label class="checkbox-label"><input type="checkbox" name="agreeTerms" required> I agree to the Terms & Conditions of use.</label>
-        <label class="checkbox-label"><input type="checkbox" name="agreePopia" required> I agree to POPIA compliance and the processing of personal data.</label>
-        <label class="checkbox-label"><input type="checkbox" name="agreeCommercial" required> I consent to anonymized commercial data use.</label>
+        <label class="checkbox-label"><input type="checkbox" name="agreeTerms" required> I agree to the Terms & Conditions.</label>
+        <label class="checkbox-label"><input type="checkbox" name="agreePopia" required> I agree to POPIA compliance.</label>
+        <label class="checkbox-label"><input type="checkbox" name="agreeCommercial" required> I consent to anonymized data use.</label>
 
         <h3>Set Password</h3>
         <p class="pwd-hint">Must be >5 chars, 2+ capital letters, 2+ numbers, 1+ special character.</p>
@@ -88,7 +84,6 @@
           <div class="input-group"><label>Verify Password</label><input type="password" id="stuPwdVerify" name="passwordVerify" required></div>
         </div>
         <p id="pwdError" class="error-msg"></p>
-
         <button type="submit" class="auth-btn signup-btn">Register Student</button>
       </form>
     </div>
@@ -101,8 +96,9 @@
       </div>
       <form id="tutorLoginForm" class="form-box active-form">
         <h2>Teacher Login</h2>
-        <div class="input-group"><label>Email Address</label><input type="email" name="email" required></div>
-        <div class="input-group"><label>Password</label><input type="password" name="password" required></div>
+        <div class="input-group"><label>Email or Phone Number</label><input type="text" name="loginIdentifier" required placeholder="Enter email or phone number"></div>
+        <div class="input-group"><label>Password</label><input type="password" name="password" required placeholder="••••••••"></div>
+        <div class="forgot-link"><a href="forgot-password.html">Forgot Password?</a></div>
         <button type="submit" class="auth-btn login-btn">Login</button>
       </form>
 
@@ -118,17 +114,8 @@
         <div class="input-group"><label>ID Number</label><input type="text" name="idNumber" required></div>
         <div class="input-group"><label>Create Password</label><input type="password" name="password" required></div>
         
-        <div class="input-group">
-          <label>Employment Status</label>
-          <select name="employmentStatus" id="empStatus" required>
-            <option value="employed">Employed</option>
-            <option value="not_employed">Not Employed</option>
-          </select>
-        </div>
-        <div class="input-group" id="affiliatedSchoolGroup" style="display:none;">
-          <label>School / Institution Affiliated With</label>
-          <input type="text" name="affiliatedInstitution">
-        </div>
+        <div class="input-group"><label>Employment Status</label><select name="employmentStatus" id="empStatus" required><option value="employed">Employed</option><option value="not_employed">Not Employed</option></select></div>
+        <div class="input-group" id="affiliatedSchoolGroup" style="display:none;"><label>School / Institution</label><input type="text" name="affiliatedInstitution"></div>
 
         <h3>Address</h3>
         <div class="form-grid">
@@ -148,17 +135,8 @@
           <div class="input-group"><label>Matric Certificate</label><input type="file" name="docMatric" accept=".pdf,.jpg,.png" required></div>
           <div class="input-group"><label>Highest Qualification</label><input type="file" name="docHighestQual" accept=".pdf,.jpg,.png" required></div>
           <div class="input-group"><label>Proof of Bank Account</label><input type="file" name="docBankProof" accept=".pdf,.jpg,.png" required></div>
-          <div class="input-group">
-            <label>Are you a SA Citizen?</label>
-            <select name="isSaCitizen" id="isSaCitizen" required>
-              <option value="true">Yes</option>
-              <option value="false">No</option>
-            </select>
-          </div>
-          <div class="input-group" id="saqaGroup" style="display:none;">
-            <label>SAQA / DBE Evaluation</label>
-            <input type="file" name="docSaqaDbe" accept=".pdf,.jpg,.png">
-          </div>
+          <div class="input-group"><label>Are you a SA Citizen?</label><select name="isSaCitizen" id="isSaCitizen" required><option value="true">Yes</option><option value="false">No</option></select></div>
+          <div class="input-group" id="saqaGroup" style="display:none;"><label>SAQA / DBE Evaluation</label><input type="file" name="docSaqaDbe" accept=".pdf,.jpg,.png"></div>
         </div>
 
         <h3>Emergency Contact</h3>
@@ -180,8 +158,9 @@
       </div>
       <form id="schoolLoginForm" class="form-box active-form">
         <h2>School Admin Login</h2>
-        <div class="input-group"><label>Email Address</label><input type="email" name="email" required></div>
-        <div class="input-group"><label>Password</label><input type="password" name="password" required></div>
+        <div class="input-group"><label>Email or Phone Number</label><input type="text" name="loginIdentifier" required placeholder="Enter email or phone number"></div>
+        <div class="input-group"><label>Password</label><input type="password" name="password" required placeholder="••••••••"></div>
+        <div class="forgot-link"><a href="forgot-password.html">Forgot Password?</a></div>
         <button type="submit" class="auth-btn login-btn">Login</button>
       </form>
 
@@ -190,13 +169,7 @@
         <div class="form-grid">
           <div class="input-group"><label>School Name</label><input type="text" name="schoolName" required></div>
           <div class="input-group"><label>EMIS Number</label><input type="text" name="emisNumber" required></div>
-          <div class="input-group">
-            <label>School Type</label>
-            <select name="schoolType" required>
-              <option value="public">Public</option>
-              <option value="independent">Independent / Private</option>
-            </select>
-          </div>
+          <div class="input-group"><label>School Type</label><select name="schoolType" required><option value="public">Public</option><option value="independent">Independent / Private</option></select></div>
           <div class="input-group"><label>District Code</label><input type="text" name="districtCode" required></div>
         </div>
         <div class="form-grid">
@@ -246,6 +219,16 @@
         <label class="checkbox-label"><input type="checkbox" name="agreeTerms" required> I agree to the legal terms and institutional policies.</label>
         <button type="submit" class="auth-btn signup-btn">Register School</button>
       </form>
+    </div>
+  </div>
+
+  <!-- ✅ CUSTOM NOTIFICATION MODAL -->
+  <div id="customNotification" class="notification-overlay">
+    <div class="notification-box">
+      <div class="notification-icon" id="notifIcon">✅</div>
+      <h3 id="notifTitle">Success!</h3>
+      <p id="notifMessage">Your account has been created.</p>
+      <button class="notif-btn" onclick="closeNotification()">Continue</button>
     </div>
   </div>
 

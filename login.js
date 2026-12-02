@@ -42,8 +42,39 @@ document.addEventListener('DOMContentLoaded', () => {
 });
 
 // ============================================
-// SHARED HELPERS
+// SHARED HELPERS & NOTIFICATIONS
 // ============================================
+
+// ✅ Custom Beautiful Notification Modal
+window.showNotification = function(message, type = 'success', title = '') {
+  const overlay = document.getElementById('customNotification');
+  const box = overlay.querySelector('.notification-box');
+  const icon = document.getElementById('notifIcon');
+  const titleEl = document.getElementById('notifTitle');
+  const msgEl = document.getElementById('notifMessage');
+
+  box.className = 'notification-box'; // Reset classes
+  if (type === 'pending') { 
+    box.classList.add('pending'); 
+    icon.textContent = '⏳'; 
+    titleEl.textContent = title || 'Pending Approval'; 
+  } else if (type === 'error') { 
+    box.classList.add('error'); 
+    icon.textContent = '❌'; 
+    titleEl.textContent = title || 'Error'; 
+  } else { 
+    icon.textContent = '✅'; 
+    titleEl.textContent = title || 'Success!'; 
+  }
+
+  msgEl.textContent = message;
+  overlay.classList.add('active');
+};
+
+window.closeNotification = function() {
+  document.getElementById('customNotification').classList.remove('active');
+};
+
 function validatePassword(pwd) {
   const caps = (pwd.match(/[A-Z]/g) || []).length;
   const nums = (pwd.match(/\d/g) || []).length;
@@ -51,7 +82,6 @@ function validatePassword(pwd) {
   return caps >= 2 && nums >= 2 && special && pwd.length >= 6;
 }
 
-// ✅ FIXED: Uploads no longer block account creation if they fail
 async function uploadFile(file) {
   if (!file) return null;
   try {
@@ -60,15 +90,13 @@ async function uploadFile(file) {
     const res = await fetch(`${API_BASE}/api/upload`, { method: "POST", body: formData });
     const data = await res.json();
     if (data.success) return data.fileName;
-    console.warn("⚠️ Upload failed for", file.name, "- Account will still be created without this file.");
     return null; 
   } catch (err) {
-    console.error("❌ Upload error:", err);
+    console.error("Upload error:", err);
     return null;
   }
 }
 
-// Global Logout Function for Portals
 window.handleLogout = async function () {
   const email = sessionStorage.getItem('p2p_email');
   const sessionId = sessionStorage.getItem('p2p_sessionId');
@@ -80,28 +108,31 @@ window.handleLogout = async function () {
 };
 
 // ============================================
-// LOGIN HANDLER
+// LOGIN HANDLER (Email OR Phone)
 // ============================================
 async function handleLogin(e) {
   e.preventDefault();
   const form = e.target;
   const btn = form.querySelector('button[type="submit"]');
-  const email = form.querySelector('input[name="email"]').value.trim();
+  const identifier = form.querySelector('input[name="loginIdentifier"]').value.trim();
   const password = form.querySelector('input[name="password"]').value;
 
   btn.disabled = true; btn.textContent = "Authenticating...";
   try {
-    const response = await fetch(`${API_BASE}/api/login`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email, password }) });
+    const response = await fetch(`${API_BASE}/api/login`, { 
+      method: 'POST', 
+      headers: { 'Content-Type': 'application/json' }, 
+      body: JSON.stringify({ identifier, password }) 
+    });
     const result = await response.json();
 
     if (response.ok && result.success) {
-      sessionStorage.setItem('p2p_email', email);
+      sessionStorage.setItem('p2p_email', result.email);
       sessionStorage.setItem('p2p_name', result.name);
       sessionStorage.setItem('p2p_role', result.role);
-      sessionStorage.setItem('p2p_uniqueId', result.uniqueId); // ✅ Store Unique ID
+      sessionStorage.setItem('p2p_uniqueId', result.uniqueId);
       sessionStorage.setItem('p2p_sessionId', result.sessionId);
       
-      // ✅ Updated Redirect Map
       const portalMap = { 
         admin: 'admin-portal.html', 
         tutor: 'tutor-portal.html', 
@@ -110,10 +141,14 @@ async function handleLogin(e) {
       };
       window.location.href = portalMap[result.role.toLowerCase()] || 'index.html';
     } else { 
-      alert(`Login Failed: ${result.error || "Invalid credentials"}`); 
+      if (response.status === 403) {
+        showNotification(result.error || "Your account is pending admin approval.", 'pending', 'Awaiting Approval');
+      } else {
+        showNotification(result.error || "Invalid credentials. Please try again.", 'error', 'Login Failed');
+      }
     }
   } catch (err) { 
-    alert(`Connection Error: ${err.message}`); 
+    showNotification(`Connection Error: ${err.message}`, 'error', 'Network Error'); 
   } finally { 
     btn.disabled = false; 
     btn.textContent = "Login"; 
@@ -148,9 +183,10 @@ async function handleStudentSignup(e) {
   try {
     const res = await fetch(`${API_BASE}/api/signup`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
     const result = await res.json();
-    if (result.success) { alert(`✅ Success! Student ID: ${result.uniqueId}`); window.location.href = 'login.html'; }
-    else { alert(`❌ Failed: ${result.error}`); }
-  } catch (err) { alert(`Error: ${err.message}`); }
+    if (result.success) { 
+      showNotification(`Your account has been created successfully! Your unique Student Number is: ${result.uniqueId}. Please save this number.`, 'success', 'Account Created!'); 
+    } else { showNotification(result.error, 'error', 'Signup Failed'); }
+  } catch (err) { showNotification(err.message, 'error', 'Error'); }
   finally { btn.disabled = false; btn.textContent = "Register Student"; }
 }
 
@@ -163,12 +199,11 @@ async function handleTutorSignup(e) {
   const formData = new FormData(form);
   const phone = formData.get('phoneNumber'); const emergPhone = formData.get('emergencyContactNumber');
   
-  if (phone === emergPhone) { alert("Emergency number cannot match your own."); return; }
-  if (!validatePassword(formData.get('password'))) { alert("Invalid password format."); return; }
+  if (phone === emergPhone) { showNotification("Emergency number cannot match your own.", 'error', 'Validation Error'); return; }
+  if (!validatePassword(formData.get('password'))) { showNotification("Invalid password format.", 'error', 'Validation Error'); return; }
 
   btn.disabled = true; btn.textContent = "Processing...";
   try {
-    // Uploads are now safe and won't stop the process if they fail
     const docSace = await uploadFile(form.querySelector('[name="docSace"]').files[0]);
     const docCv = await uploadFile(form.querySelector('[name="docCv"]').files[0]);
     const docIdCopy = await uploadFile(form.querySelector('[name="docIdCopy"]').files[0]);
@@ -193,9 +228,10 @@ async function handleTutorSignup(e) {
 
     const res = await fetch(`${API_BASE}/api/signup`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
     const result = await res.json();
-    if (result.success) { alert(`✅ Success! Teacher ID: ${result.uniqueId}. Awaiting approval.`); window.location.href = 'login.html'; }
-    else { alert(`❌ Failed: ${result.error}`); }
-  } catch (err) { alert(`Error: ${err.message}`); }
+    if (result.success) { 
+      showNotification(`Registration successful! Your unique Teacher ID is: ${result.uniqueId}. An administrator will review your documents and approve your account shortly.`, 'pending', 'Awaiting Admin Approval'); 
+    } else { showNotification(result.error, 'error', 'Signup Failed'); }
+  } catch (err) { showNotification(err.message, 'error', 'Error'); }
   finally { btn.disabled = false; btn.textContent = "Register Teacher"; }
 }
 
@@ -207,7 +243,7 @@ async function handleSchoolSignup(e) {
   const form = e.target; const btn = form.querySelector('button[type="submit"]');
   const formData = new FormData(form);
   
-  if (!validatePassword(formData.get('password'))) { alert("Invalid password format."); return; }
+  if (!validatePassword(formData.get('password'))) { showNotification("Invalid password format.", 'error', 'Validation Error'); return; }
 
   btn.disabled = true; btn.textContent = "Processing...";
   try {
@@ -231,8 +267,9 @@ async function handleSchoolSignup(e) {
 
     const res = await fetch(`${API_BASE}/api/signup`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
     const result = await res.json();
-    if (result.success) { alert(`✅ Success! School Code: ${result.uniqueId}. Awaiting approval.`); window.location.href = 'login.html'; }
-    else { alert(`❌ Failed: ${result.error}`); }
-  } catch (err) { alert(`Error: ${err.message}`); }
+    if (result.success) { 
+      showNotification(`Registration successful! Your unique School Code is: ${result.uniqueId}. An administrator will review your documents and approve your account shortly.`, 'pending', 'Awaiting Admin Approval'); 
+    } else { showNotification(result.error, 'error', 'Signup Failed'); }
+  } catch (err) { showNotification(err.message, 'error', 'Error'); }
   finally { btn.disabled = false; btn.textContent = "Register School"; }
 }

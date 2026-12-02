@@ -9,7 +9,68 @@
   --transition: all 0.3s ease;
 }
 * { margin: 0; padding: 0; box-sizing: border-box; }
+/* Forgot Password Link */
+.forgot-link {
+  text-align: right;
+  margin-top: -10px;
+  margin-bottom: 20px;
+}
+.forgot-link a {
+  color: var(--sky-blue);
+  font-size: 0.9rem;
+  text-decoration: none;
+  font-weight: 600;
+}
+.forgot-link a:hover { color: var(--pro-green); text-decoration: underline; }
 
+/* ✅ Custom Notification Modal Styles */
+.notification-overlay {
+  display: none;
+  position: fixed;
+  top: 0; left: 0; width: 100%; height: 100%;
+  background: rgba(0, 0, 51, 0.7); /* Navy background with opacity */
+  z-index: 9999;
+  justify-content: center;
+  align-items: center;
+  backdrop-filter: blur(4px);
+}
+
+.notification-overlay.active { display: flex; animation: fadeIn 0.3s ease; }
+
+.notification-box {
+  background: white;
+  padding: 40px;
+  border-radius: 20px;
+  text-align: center;
+  max-width: 450px;
+  width: 90%;
+  box-shadow: 0 15px 40px rgba(0,0,0,0.3);
+  border-top: 6px solid var(--pro-green);
+  animation: slideUp 0.4s ease;
+}
+
+@keyframes slideUp { from { transform: translateY(30px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+
+.notification-icon { font-size: 3.5rem; margin-bottom: 15px; }
+.notification-box h3 { color: var(--navy-bg); font-size: 1.6rem; margin-bottom: 15px; }
+.notification-box p { color: #555; font-size: 1.05rem; line-height: 1.6; margin-bottom: 25px; }
+
+.notif-btn {
+  background: var(--navy-bg);
+  color: white;
+  border: none;
+  padding: 12px 35px;
+  border-radius: 50px;
+  font-size: 1rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+.notif-btn:hover { background: var(--pro-green); color: var(--navy-bg); transform: translateY(-2px); }
+
+/* Specific colors for different notification types */
+.notification-box.pending { border-top-color: var(--sky-blue); }
+.notification-box.error { border-top-color: #e74c3c; }
 body {
   font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
   background: linear-gradient(135deg, #f4f7f9 0%, #e8f4f8 100%);

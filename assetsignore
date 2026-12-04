@@ -1,0 +1,8 @@
+worker.js
+wrangler.toml
+schema-migration.sql
+.assetsignore
+node_modules
+.wrangler
+.git
+.dev.vars

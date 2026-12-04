@@ -44,6 +44,8 @@
   text-align: center;
   max-width: 450px;
   width: 90%;
+  max-height: 90vh;
+  overflow-y: auto;
   box-shadow: 0 15px 40px rgba(0,0,0,0.3);
   border-top: 6px solid var(--pro-green);
   animation: slideUp 0.4s ease;
@@ -55,12 +57,56 @@
 .notification-box h3 { color: var(--navy-bg); font-size: 1.6rem; margin-bottom: 15px; }
 .notification-box p { color: #555; font-size: 1.05rem; line-height: 1.6; margin-bottom: 25px; }
 
+/* ✅ ID card shown in the pop-up after registration */
+.notif-id {
+  display: none;
+  background: var(--bg-light);
+  border: 2px dashed var(--pro-green);
+  border-radius: 14px;
+  padding: 18px 15px;
+  margin-bottom: 25px;
+}
+.notif-id.show { display: block; }
+.notification-box.pending .notif-id { border-color: var(--sky-blue); }
+.notif-id-label {
+  display: block;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: #666;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  margin-bottom: 6px;
+}
+.notif-id-value {
+  display: block;
+  font-size: 2rem;
+  font-weight: 800;
+  color: var(--navy-bg);
+  letter-spacing: 3px;
+  word-break: break-all;
+  margin-bottom: 12px;
+}
+.notif-copy {
+  background: var(--white);
+  color: var(--navy-bg);
+  border: 2px solid var(--navy-bg);
+  padding: 6px 18px;
+  border-radius: 50px;
+  font-family: inherit;
+  font-size: 0.85rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+.notif-copy:hover { background: var(--navy-bg); color: var(--white); }
+
 .notif-btn {
   background: var(--navy-bg);
   color: white;
   border: none;
   padding: 12px 35px;
   border-radius: 50px;
+  font-family: inherit;
   font-size: 1rem;
   font-weight: 700;
   cursor: pointer;

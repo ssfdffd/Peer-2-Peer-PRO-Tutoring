@@ -12,6 +12,13 @@ binding = "ASSETS"
 # ✅ Runtime Variables
 [vars]
 API_URL = "https://peer-2-peer.co.za"
+# Used to build the "Log in" and password-reset links inside emails
+SITE_URL = "https://peer-2-peer.co.za"
+# Admin login email AND where new-registration notifications are sent
+ADMIN_EMAIL = "admin@peer-2-peer.co.za"
+# Sender for all emails. Must be an address on a domain VERIFIED in Resend
+# (Resend dashboard > Domains). Until then Resend only delivers to your own account email.
+FROM_EMAIL = "Peer-2-Peer PRO <no-reply@peer-2-peer.co.za>"
 
 # ✅ Bindings (matches Cloudflare Dashboard)
 [[d1_databases]]
@@ -26,3 +33,13 @@ bucket_name = "p2p-resources"
 [[r2_buckets]]
 binding = "AI_FILES"
 bucket_name = "ai-files"
+
+# ✅ Lets `npx wrangler tail` / the dashboard show console.error lines (e.g. Resend failures)
+[observability]
+enabled = true
+
+# ============================================
+# SECRETS (never put these in this file). Set once with:
+#   npx wrangler secret put RESEND_API_KEY
+#   npx wrangler secret put ADMIN_PASSWORD
+# ============================================

@@ -1,7 +1,6 @@
 // Peer-2-Peer PRO login and registration frontend.
 // Set API_BASE to the public URL assigned to your Cloudflare Worker.
 const API_BASE = "https://auth.peer-2-peer.co.za";
-
 document.addEventListener("DOMContentLoaded", () => {
   document.querySelectorAll(".tab-btn").forEach(button => {
     button.addEventListener("click", () => {

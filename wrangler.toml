@@ -20,7 +20,7 @@ bucket_name = "p2p-resources"
 
 
 [observability]
-enabled = true
+enabled = false
 
 # Set secrets separately; never put their values in this file:
 # npx wrangler secret put RESEND_API_KEY

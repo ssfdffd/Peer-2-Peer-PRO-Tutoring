@@ -1,57 +1,368 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Live Classroom | Peer-2-Peer</title>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
-    <link rel="stylesheet" href="live-lesson.css">
-</head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Live Lessons | Peer-2-Peer PRO</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --navy:#000033; --green:#32cd32; --sky:#7fdff0; --white:#fff;
+  --bg1:#0a0a3e; --bg2:#1a0a5e; --accent:#ff6b9d;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{
+  font-family:'Inter',sans-serif;
+  background:linear-gradient(135deg,var(--bg1) 0%,var(--bg2) 50%,#0f0f4a 100%);
+  color:var(--white);min-height:100vh;overflow-x:hidden;
+}
 
+/* Navbar */
+.glass-nav{
+  position:sticky;top:0;z-index:100;
+  background:rgba(0,0,51,0.85);backdrop-filter:blur(20px);
+  border-bottom:2px solid var(--green);
+  padding:15px 30px;display:flex;justify-content:space-between;align-items:center;
+}
+.logo-glow{font-family:'Fredoka',sans-serif;font-size:1.5rem;font-weight:700;color:var(--white);text-shadow:0 0 20px rgba(50,205,50,0.5);}
+.logo-glow .premium{color:var(--green);}
+.back-btn{
+  background:transparent;border:1px solid rgba(255,255,255,0.2);color:var(--white);
+  padding:8px 16px;border-radius:50px;cursor:pointer;text-decoration:none;
+  display:flex;align-items:center;gap:8px;transition:all .3s;
+}
+.back-btn:hover{background:var(--green);color:var(--navy);border-color:var(--green);}
+
+/* Main Split Layout */
+.split-container{
+  max-width:1200px;margin:60px auto;padding:0 20px;
+  display:grid;grid-template-columns:1fr 1fr;gap:40px;
+}
+@media(max-width:768px){.split-container{grid-template-columns:1fr;}}
+
+.split-card{
+  background:rgba(255,255,255,0.05);backdrop-filter:blur(15px);
+  border:1px solid rgba(255,255,255,0.1);border-radius:24px;
+  padding:50px 30px;text-align:center;cursor:pointer;
+  transition:all .4s ease;position:relative;overflow:hidden;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  min-height:400px;
+}
+.split-card:hover{
+  transform:translateY(-10px);
+  border-color:var(--green);
+  box-shadow:0 20px 50px rgba(50,205,50,0.2);
+}
+.split-card.school{border-top:4px solid var(--green);}
+.split-card.private{border-top:4px solid var(--sky);}
+
+.card-icon{
+  font-size:5rem;margin-bottom:25px;
+  background:linear-gradient(135deg,var(--green),var(--sky));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+  filter:drop-shadow(0 10px 20px rgba(0,0,0,0.3));
+}
+.split-card h2{
+  font-family:'Fredoka',sans-serif;font-size:2rem;margin-bottom:15px;
+}
+.split-card p{
+  color:rgba(255,255,255,0.7);font-size:1.1rem;line-height:1.6;
+}
+.enter-btn{
+  margin-top:30px;padding:12px 30px;border-radius:50px;border:none;
+  font-weight:700;font-size:1rem;cursor:pointer;transition:all .3s;
+  display:inline-flex;align-items:center;gap:10px;
+}
+.school .enter-btn{background:var(--green);color:var(--navy);}
+.private .enter-btn{background:var(--sky);color:var(--navy);}
+.enter-btn:hover{transform:scale(1.05);}
+
+/* Modals */
+.modal-overlay{
+  display:none;position:fixed;top:0;left:0;width:100%;height:100%;
+  background:rgba(0,0,0,0.8);backdrop-filter:blur(8px);
+  z-index:1000;justify-content:center;align-items:center;padding:20px;
+}
+.modal-overlay.active{display:flex;animation:fadeIn .3s;}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+
+.modal-content{
+  background:linear-gradient(135deg,#1a1a5e,#0a0a3e);
+  border:2px solid var(--green);border-radius:24px;
+  padding:40px;max-width:600px;width:100%;max-height:90vh;overflow-y:auto;
+  box-shadow:0 25px 80px rgba(0,0,0,0.5);
+  animation:slideUp .4s;
+}
+@keyframes slideUp{from{transform:translateY(50px);opacity:0}to{transform:translateY(0);opacity:1}}
+
+.modal-header{
+  display:flex;justify-content:space-between;align-items:center;
+  margin-bottom:30px;border-bottom:1px solid rgba(255,255,255,0.1);padding-bottom:15px;
+}
+.modal-header h2{font-family:'Fredoka',sans-serif;color:var(--green);font-size:1.8rem;}
+.close-modal{background:none;border:none;color:var(--white);font-size:1.5rem;cursor:pointer;}
+
+/* Forms */
+.form-group{margin-bottom:20px;text-align:left;}
+.form-group label{display:block;margin-bottom:8px;font-weight:600;color:var(--sky);font-size:.9rem;}
+.form-group input{
+  width:100%;padding:14px;border-radius:12px;
+  background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.1);
+  color:var(--white);font-size:1rem;transition:all .3s;
+}
+.form-group input:focus{outline:none;border-color:var(--green);background:rgba(255,255,255,0.1);}
+
+/* Info Box for Student ID */
+.info-box{
+  background:rgba(127,223,240,0.1);border-left:4px solid var(--sky);
+  padding:12px;border-radius:8px;margin-bottom:20px;
+  display:flex;align-items:center;gap:12px;font-size:.9rem;color:var(--sky);
+}
+.info-box i{font-size:1.2rem;}
+
+/* Results Area */
+.results-area{margin-top:30px;display:none;}
+.results-area.active{display:block;}
+.class-category{margin-bottom:25px;}
+.class-category h3{
+  font-family:'Fredoka',sans-serif;color:var(--white);margin-bottom:15px;
+  display:flex;align-items:center;gap:10px;
+}
+.class-card{
+  background:rgba(255,255,255,0.05);border-radius:12px;padding:15px;
+  margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;
+  border-left:4px solid var(--green);
+}
+.class-card.recorded{border-left-color:var(--accent);}
+.class-card.upcoming{border-left-color:var(--sky);}
+.class-info h4{margin-bottom:5px;font-size:1.1rem;}
+.class-info p{font-size:.85rem;color:rgba(255,255,255,0.6);}
+.join-btn{
+  background:var(--green);color:var(--navy);border:none;
+  padding:8px 16px;border-radius:20px;font-weight:700;cursor:pointer;
+}
+.join-btn:hover{background:var(--white);}
+
+/* Loading Spinner */
+.loader{
+  border:4px solid rgba(255,255,255,0.1);border-left-color:var(--green);
+  border-radius:50%;width:40px;height:40px;animation:spin 1s linear infinite;
+  margin:20px auto;display:none;
+}
+@keyframes spin{0%{transform:rotate(0deg)}100%{transform:rotate(360deg)}}
+</style>
+</head>
 <body>
 
-    <div class="classroom-container">
-        <header class="class-header">
-            <div class="live-indicator">
-                <span class="dot"></span>
-                <span id="statusText">Checking Class Status...</span>
-            </div>
-            <button onclick="window.location.href='student-portal.html'" class="btn-exit">Exit Class</button>
-        </header>
+<nav class="glass-nav">
+  <div class="logo-glow">Peer-2-Peer <span class="premium">PRO</span></div>
+  <a href="student-portal.html" class="back-btn"><i class="fas fa-arrow-left"></i> Back to Portal</a>
+</nav>
 
-        <div class="class-layout">
-            <div class="video-main">
-                <div id="placeholder" class="video-placeholder">
-                    <i class="fas fa-chalkboard-teacher"></i>
-                    <h3>The lesson hasn't started yet.</h3>
-                    <p>Stay on this page; the link will appear here automatically when the tutor goes live.</p>
-                </div>
-                <div id="liveFrameContainer" class="frame-container" style="display: none;">
-                    <iframe src="https://" allow="camera; microphone; fullscreen; display-capture">
-                    </iframe>
+<div class="split-container">
+  <!-- Left: Private/Personalised -->
+  <div class="split-card private" onclick="openModal('privateModal')">
+    <i class="fas fa-user-graduate card-icon"></i>
+    <h2>Private / Personalised</h2>
+    <p>Have a specific class code from your private tutor? Enter it here to join your session instantly.</p>
+    <button class="enter-btn">Enter Class Code <i class="fas fa-arrow-right"></i></button>
+  </div>
 
-                </div>
-            </div>
+  <!-- Right: School-based -->
+  <div class="split-card school" onclick="openModal('schoolModal')">
+    <i class="fas fa-school card-icon"></i>
+    <h2>School-Based Classes</h2>
+    <p>Find live lessons hosted by your school. Filter by your teacher and school code to see what's happening now.</p>
+    <button class="enter-btn">Find School Class <i class="fas fa-arrow-right"></i></button>
+  </div>
+</div>
 
-            <aside class="class-sidebar">
-                <h3>Class Info</h3>
-                <div class="info-card">
-                    <p><strong>Topic:</strong> <span id="classTopic">Daily Live Session</span></p>
-                    <p><strong>Tutor:</strong> <span id="classTutor">Assigned Peer</span></p>
-                </div>
-
-                <div class="announcement-box">
-                    <h4>Announcements</h4>
-                    <ul id="announcementList">
-                        <li>Welcome to the class!</li>
-                    </ul>
-                </div>
-            </aside>
-        </div>
+<!-- ==================== SCHOOL MODAL ==================== -->
+<div class="modal-overlay" id="schoolModal">
+  <div class="modal-content">
+    <div class="modal-header">
+      <h2><i class="fas fa-school"></i> School Class Lookup</h2>
+      <button class="close-modal" onclick="closeModal('schoolModal')"><i class="fas fa-times"></i></button>
     </div>
 
-    <script src="live-lesson.js"></script>
-</body>
+    <div class="info-box">
+      <i class="fas fa-info-circle"></i>
+      <div>
+        <strong>Where is my Student Number?</strong><br>
+        Your Student Number starts with <strong>ST</strong> and can be found at the top of your Student Portal dashboard.
+      </div>
+    </div>
 
+    <div class="form-group">
+      <label>Student Number</label>
+      <input type="text" id="schoolStudentId" placeholder="e.g. ST1234">
+    </div>
+    <div class="form-group">
+      <label>School Code</label>
+      <input type="text" id="schoolCode" placeholder="e.g. SCPE45">
+    </div>
+    <div class="form-group">
+      <label>Teacher Surname</label>
+      <input type="text" id="teacherSurname" placeholder="e.g. Smith">
+    </div>
+
+    <button class="enter-btn" style="width:100%;justify-content:center;background:var(--green);color:var(--navy);" onclick="searchSchoolClasses()">
+      <i class="fas fa-search"></i> Search Classes
+    </button>
+
+    <div class="loader" id="schoolLoader"></div>
+    <div class="results-area" id="schoolResults"></div>
+  </div>
+</div>
+
+<!-- ==================== PRIVATE MODAL ==================== -->
+<div class="modal-overlay" id="privateModal">
+  <div class="modal-content">
+    <div class="modal-header">
+      <h2><i class="fas fa-user-graduate"></i> Private Class Lookup</h2>
+      <button class="close-modal" onclick="closeModal('privateModal')"><i class="fas fa-times"></i></button>
+    </div>
+
+    <div class="form-group">
+      <label>Class Code</label>
+      <input type="text" id="privateClassCode" placeholder="Enter the 6-digit code provided by your tutor">
+    </div>
+
+    <button class="enter-btn" style="width:100%;justify-content:center;background:var(--sky);color:var(--navy);" onclick="searchPrivateClasses()">
+      <i class="fas fa-search"></i> Find Class
+    </button>
+
+    <div class="loader" id="privateLoader"></div>
+    <div class="results-area" id="privateResults"></div>
+  </div>
+</div>
+
+<script>
+// Modal Logic
+function openModal(id) {
+  document.getElementById(id).classList.add('active');
+  // Reset results when opening
+  document.getElementById(id).querySelector('.results-area').classList.remove('active');
+  document.getElementById(id).querySelector('.results-area').innerHTML = '';
+}
+function closeModal(id) {
+  document.getElementById(id).classList.remove('active');
+}
+
+// Close on outside click
+window.onclick = function(event) {
+  if (event.target.classList.contains('modal-overlay')) {
+    event.target.classList.remove('active');
+  }
+}
+
+// ==================== MOCK DATA (Simulating Justin's API) ====================
+// In production, replace this with a fetch() call to your Worker endpoint
+const mockDatabase = [
+  { type: 'live', title: 'Grade 2 Mathematics - Addition', teacher: 'Smith', school: 'SCPE45', time: 'Now', code: 'LIVE01' },
+  { type: 'upcoming', title: 'Grade 1 English - Phonics', teacher: 'Smith', school: 'SCPE45', time: 'Tomorrow 09:00', code: 'UP02' },
+  { type: 'recorded', title: 'Grade 2 Life Skills - Animals', teacher: 'Jones', school: 'SCPE45', time: 'Yesterday', code: 'REC03' },
+  { type: 'live', title: 'Private Tutoring - Math Help', teacher: 'Private', school: 'N/A', time: 'Now', code: 'PRIV99' }
+];
+
+function simulateApiCall(data, loaderId, resultsId, renderFunction) {
+  const loader = document.getElementById(loaderId);
+  const results = document.getElementById(resultsId);
+  
+  loader.style.display = 'block';
+  results.classList.remove('active');
+  results.innerHTML = '';
+
+  // Simulate network delay
+  setTimeout(() => {
+    loader.style.display = 'none';
+    const html = renderFunction(data);
+    if(html) {
+      results.innerHTML = html;
+      results.classList.add('active');
+    } else {
+      results.innerHTML = '<p style="text-align:center;color:var(--accent);">No classes found matching your criteria.</p>';
+      results.classList.add('active');
+    }
+  }, 1500);
+}
+
+// ==================== SCHOOL SEARCH LOGIC ====================
+function searchSchoolClasses() {
+  const studentId = document.getElementById('schoolStudentId').value.trim();
+  const schoolCode = document.getElementById('schoolCode').value.trim().toUpperCase();
+  const teacher = document.getElementById('teacherSurname').value.trim().toLowerCase();
+
+  if(!studentId || !schoolCode || !teacher) {
+    alert("Please fill in all fields to search.");
+    return;
+  }
+
+  // Filter logic (Simulating backend filtering)
+  const filtered = mockDatabase.filter(c => 
+    c.school === schoolCode && 
+    c.teacher.toLowerCase() === teacher &&
+    c.type !== 'private' // Ensure we only show school classes
+  );
+
+  const renderHtml = (data) => {
+    if(data.length === 0) return null;
+    
+    let html = '';
+    const live = data.filter(c => c.type === 'live');
+    const upcoming = data.filter(c => c.type === 'upcoming');
+    const recorded = data.filter(c => c.type === 'recorded');
+
+    if(live.length) html += createCategory('Live Now 🔴', live);
+    if(upcoming.length) html += createCategory('Upcoming 📅', upcoming);
+    if(recorded.length) html += createCategory('Recorded 📼', recorded);
+    
+    return html;
+  };
+
+  simulateApiCall(filtered, 'schoolLoader', 'schoolResults', renderHtml);
+}
+
+// ==================== PRIVATE SEARCH LOGIC ====================
+function searchPrivateClasses() {
+  const code = document.getElementById('privateClassCode').value.trim().toUpperCase();
+
+  if(!code) {
+    alert("Please enter a class code.");
+    return;
+  }
+
+  // Filter logic
+  const filtered = mockDatabase.filter(c => c.code === code);
+
+  const renderHtml = (data) => {
+    if(data.length === 0) return null;
+    return createCategory('Class Found', data);
+  };
+
+  simulateApiCall(filtered, 'privateLoader', 'privateResults', renderHtml);
+}
+
+// Helper to build HTML for class lists
+function createCategory(title, classes) {
+  let html = `<div class="class-category"><h3>${title}</h3>`;
+  classes.forEach(c => {
+    const btnText = c.type === 'recorded' ? 'Watch' : 'Join';
+    const cardClass = c.type === 'recorded' ? 'recorded' : (c.type === 'upcoming' ? 'upcoming' : '');
+    html += `
+      <div class="class-card ${cardClass}">
+        <div class="class-info">
+          <h4>${c.title}</h4>
+          <p><i class="fas fa-user"></i> ${c.teacher} • <i class="fas fa-clock"></i> ${c.time}</p>
+        </div>
+        <button class="join-btn">${btnText}</button>
+      </div>
+    `;
+  });
+  html += `</div>`;
+  return html;
+}
+</script>
+</body>
 </html>

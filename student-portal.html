@@ -1,277 +1,1096 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <title>Student Portal | Peer-2-Peer PRO</title>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="student.css">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Student Portal | Peer-2-Peer PRO</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --navy:#000033; --green:#32cd32; --sky:#7fdff0; --white:#fff;
+  --bg1:#0a0a3e; --bg2:#1a0a5e; --accent:#ff6b9d; --gold:#ffd700;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{
+  font-family:'Inter',sans-serif;
+  background:linear-gradient(135deg,var(--bg1) 0%,var(--bg2) 50%,#0f0f4a 100%);
+  color:var(--white);min-height:100vh;overflow-x:hidden;position:relative;
+}
+
+/* ============ ANIMATED BACKGROUND ============ */
+#bgCanvas{position:fixed;top:0;left:0;width:100%;height:100%;z-index:0;pointer-events:none}
+.bg-gradient{
+  position:fixed;top:0;left:0;width:100%;height:100%;z-index:0;
+  background:radial-gradient(ellipse at 20% 50%,rgba(50,205,50,0.15) 0%,transparent 50%),
+             radial-gradient(ellipse at 80% 20%,rgba(127,223,240,0.15) 0%,transparent 50%),
+             radial-gradient(ellipse at 50% 80%,rgba(255,107,157,0.1) 0%,transparent 50%);
+  animation:bgPulse 15s ease-in-out infinite;
+}
+@keyframes bgPulse{0%,100%{opacity:.7}50%{opacity:1}}
+
+.floating-symbols{position:fixed;top:0;left:0;width:100%;height:100%;z-index:1;pointer-events:none;overflow:hidden}
+.symbol{
+  position:absolute;font-size:2rem;opacity:.15;
+  animation:floatUp linear infinite;
+  filter:drop-shadow(0 0 8px rgba(255,255,255,0.3));
+}
+@keyframes floatUp{
+  0%{transform:translateY(110vh) rotate(0deg);opacity:0}
+  10%{opacity:.2}
+  90%{opacity:.2}
+  100%{transform:translateY(-10vh) rotate(360deg);opacity:0}
+}
+
+/* ============ NAVBAR ============ */
+.glass-nav{
+  position:sticky;top:0;z-index:100;
+  background:rgba(0,0,51,0.85);backdrop-filter:blur(20px);
+  border-bottom:2px solid var(--green);
+  box-shadow:0 4px 30px rgba(50,205,50,0.2);
+}
+.nav-container{
+  max-width:1400px;margin:0 auto;padding:15px 30px;
+  display:flex;justify-content:space-between;align-items:center;gap:20px;
+}
+.logo-container{display:flex;align-items:center;gap:12px}
+.logo-glow{
+  font-family:'Fredoka',sans-serif;font-size:1.5rem;font-weight:700;
+  color:var(--white);text-shadow:0 0 20px rgba(50,205,50,0.5);
+}
+.logo-glow .premium{color:var(--green);margin-left:4px}
+.nav-right{display:flex;align-items:center;gap:20px}
+.user-profile{
+  display:flex;align-items:center;gap:12px;
+  background:rgba(255,255,255,0.08);padding:8px 16px;border-radius:50px;
+  border:1px solid rgba(50,205,50,0.3);
+}
+.avatar-small{
+  width:40px;height:40px;border-radius:50%;
+  background:linear-gradient(135deg,var(--green),var(--sky));
+  display:flex;align-items:center;justify-content:center;
+  font-weight:700;color:var(--navy);font-size:1.1rem;
+  box-shadow:0 0 15px rgba(50,205,50,0.5);
+}
+.user-info{display:flex;flex-direction:column}
+.user-info span:first-child{font-weight:600;font-size:.95rem}
+.user-role{font-size:.75rem;color:var(--sky);text-transform:uppercase;letter-spacing:1px}
+.logout-minimal{
+  background:transparent;border:1px solid rgba(255,255,255,0.2);
+  color:var(--white);padding:8px 16px;border-radius:50px;cursor:pointer;
+  display:flex;align-items:center;gap:8px;font-size:.9rem;transition:all .3s;
+}
+.logout-minimal:hover{background:var(--green);color:var(--navy);border-color:var(--green)}
+.mobile-menu-toggle{display:none;font-size:1.5rem;cursor:pointer;color:var(--white)}
+
+/* ============ HERO ============ */
+.hero-section{
+  position:relative;z-index:2;padding:50px 30px 30px;
+  max-width:1400px;margin:0 auto;
+}
+.hero-container{
+  background:rgba(255,255,255,0.05);backdrop-filter:blur(20px);
+  border:1px solid rgba(50,205,50,0.3);border-radius:24px;
+  padding:40px;display:flex;justify-content:space-between;align-items:center;gap:40px;
+  box-shadow:0 20px 60px rgba(0,0,0,0.3);
+}
+.hero-content{flex:1}
+.hero-title{
+  font-family:'Fredoka',sans-serif;font-size:2.8rem;font-weight:700;
+  margin-bottom:15px;line-height:1.2;
+}
+.hero-highlight{
+  background:linear-gradient(135deg,var(--green),var(--sky));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+  background-clip:text;
+}
+.hero-subtitle{font-size:1.1rem;color:rgba(255,255,255,0.8);margin-bottom:25px;line-height:1.6}
+.student-info-card{
+  display:flex;gap:15px;flex-wrap:wrap;margin-bottom:25px;
+}
+.info-chip{
+  background:rgba(50,205,50,0.15);border:1px solid rgba(50,205,50,0.4);
+  padding:10px 18px;border-radius:50px;font-size:.9rem;
+  display:flex;align-items:center;gap:8px;
+}
+.info-chip i{color:var(--green)}
+.info-chip strong{color:var(--white)}
+.hero-cta{
+  background:linear-gradient(135deg,var(--green),#28a428);
+  color:var(--navy);border:none;padding:16px 32px;border-radius:50px;
+  font-size:1.05rem;font-weight:700;cursor:pointer;
+  display:inline-flex;align-items:center;gap:10px;
+  transition:all .3s;box-shadow:0 10px 30px rgba(50,205,50,0.4);
+}
+.hero-cta:hover{transform:translateY(-3px);box-shadow:0 15px 40px rgba(50,205,50,0.6)}
+.hero-visual{
+  flex-shrink:0;width:280px;height:280px;position:relative;
+}
+.hero-emoji{
+  position:absolute;font-size:4rem;
+  animation:heroFloat 4s ease-in-out infinite;
+  filter:drop-shadow(0 10px 20px rgba(0,0,0,0.3));
+}
+.hero-emoji:nth-child(1){top:10%;left:10%;animation-delay:0s}
+.hero-emoji:nth-child(2){top:50%;right:5%;animation-delay:1s}
+.hero-emoji:nth-child(3){bottom:10%;left:30%;animation-delay:2s}
+@keyframes heroFloat{0%,100%{transform:translateY(0) rotate(0deg)}50%{transform:translateY(-20px) rotate(10deg)}}
+
+/* ============ MAIN ============ */
+.main-panel{position:relative;z-index:2;max-width:1400px;margin:0 auto;padding:20px 30px 60px}
+.section-header{
+  display:flex;align-items:center;gap:15px;margin-bottom:30px;
+  padding-bottom:15px;border-bottom:2px solid rgba(50,205,50,0.3);
+}
+.section-icon{
+  width:50px;height:50px;border-radius:12px;
+  background:linear-gradient(135deg,var(--green),var(--sky));
+  display:flex;align-items:center;justify-content:center;
+  font-size:1.5rem;color:var(--navy);
+  box-shadow:0 5px 20px rgba(50,205,50,0.4);
+}
+.section-title h2{font-family:'Fredoka',sans-serif;font-size:1.8rem}
+.section-description{color:rgba(255,255,255,0.7);margin-top:5px}
+
+.features-grid{
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));
+  gap:25px;margin-bottom:50px;
+}
+.feature-card{
+  background:rgba(255,255,255,0.05);backdrop-filter:blur(10px);
+  border:1px solid rgba(255,255,255,0.1);border-radius:20px;
+  padding:30px;cursor:pointer;transition:all .4s;
+  position:relative;overflow:hidden;
+}
+.feature-card::before{
+  content:'';position:absolute;top:0;left:-100%;width:100%;height:100%;
+  background:linear-gradient(90deg,transparent,rgba(50,205,50,0.1),transparent);
+  transition:left .6s;
+}
+.feature-card:hover::before{left:100%}
+.feature-card:hover{
+  transform:translateY(-8px);
+  border-color:var(--green);
+  box-shadow:0 20px 40px rgba(50,205,50,0.2);
+}
+.feature-icon-wrapper{position:relative;margin-bottom:20px}
+.feature-icon{
+  width:70px;height:70px;border-radius:16px;
+  background:linear-gradient(135deg,var(--green),var(--sky));
+  display:flex;align-items:center;justify-content:center;
+  font-size:1.8rem;color:var(--navy);
+  box-shadow:0 10px 25px rgba(50,205,50,0.3);
+}
+.feature-badge{
+  position:absolute;top:-5px;right:-5px;
+  background:var(--accent);color:var(--white);
+  padding:4px 10px;border-radius:20px;font-size:.7rem;font-weight:700;
+  text-transform:uppercase;
+}
+.feature-badge.live{background:#ff4757}
+.feature-badge.new{background:var(--green);color:var(--navy)}
+.feature-content h3{font-family:'Fredoka',sans-serif;font-size:1.3rem;margin-bottom:10px}
+.feature-content p{color:rgba(255,255,255,0.7);font-size:.95rem;line-height:1.5}
+.feature-cta{
+  display:flex;align-items:center;gap:8px;margin-top:20px;
+  color:var(--green);font-weight:600;font-size:.95rem;
+}
+
+/* ============ MODAL ============ */
+.modal-overlay{
+  display:none;position:fixed;top:0;left:0;width:100%;height:100%;
+  background:rgba(0,0,51,0.85);backdrop-filter:blur(10px);
+  z-index:1000;justify-content:center;align-items:center;
+  padding:20px;overflow-y:auto;
+}
+.modal-overlay.active{display:flex;animation:fadeIn .3s}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+.modal{
+  background:linear-gradient(135deg,#1a1a5e,#0a0a3e);
+  border:2px solid var(--green);border-radius:24px;
+  padding:40px;max-width:700px;width:100%;max-height:90vh;overflow-y:auto;
+  box-shadow:0 25px 80px rgba(50,205,50,0.3);
+  animation:slideUp .4s;
+}
+@keyframes slideUp{from{transform:translateY(30px);opacity:0}to{transform:translateY(0);opacity:1}}
+.modal-header{
+  display:flex;justify-content:space-between;align-items:center;
+  margin-bottom:25px;padding-bottom:15px;border-bottom:2px solid rgba(50,205,50,0.3);
+}
+.modal-header h2{font-family:'Fredoka',sans-serif;font-size:1.8rem;color:var(--green)}
+.modal-close{
+  background:transparent;border:none;color:var(--white);
+  font-size:1.5rem;cursor:pointer;transition:color .3s;
+}
+.modal-close:hover{color:var(--accent)}
+
+/* Form Elements */
+.form-group{margin-bottom:20px}
+.form-group label{display:block;margin-bottom:8px;font-weight:600;color:var(--sky)}
+.form-group input,.form-group select,.form-group textarea{
+  width:100%;padding:12px 16px;border-radius:12px;
+  background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.15);
+  color:var(--white);font-size:1rem;transition:all .3s;
+}
+.form-group input:focus,.form-group select:focus,.form-group textarea:focus{
+  outline:none;border-color:var(--green);background:rgba(255,255,255,0.12);
+}
+.btn-primary{
+  background:linear-gradient(135deg,var(--green),#28a428);
+  color:var(--navy);border:none;padding:12px 28px;border-radius:50px;
+  font-weight:700;cursor:pointer;transition:all .3s;font-size:1rem;
+}
+.btn-primary:hover{transform:translateY(-2px);box-shadow:0 10px 25px rgba(50,205,50,0.4)}
+.btn-secondary{
+  background:transparent;color:var(--white);
+  border:1px solid rgba(255,255,255,0.3);padding:10px 20px;border-radius:50px;
+  cursor:pointer;transition:all .3s;
+}
+.btn-secondary:hover{background:rgba(255,255,255,0.1)}
+
+/* Live Class */
+.code-input{
+  display:flex;gap:10px;justify-content:center;margin:30px 0;
+}
+.code-input input{
+  width:60px;height:70px;text-align:center;font-size:2rem;font-weight:700;
+  background:rgba(255,255,255,0.1);border:2px solid rgba(50,205,50,0.4);
+  border-radius:12px;color:var(--white);text-transform:uppercase;
+}
+.code-input input:focus{outline:none;border-color:var(--green);box-shadow:0 0 20px rgba(50,205,50,0.4)}
+
+/* Timer */
+.timer-display{
+  font-family:'Fredoka',sans-serif;font-size:6rem;font-weight:700;
+  text-align:center;color:var(--green);
+  text-shadow:0 0 30px rgba(50,205,50,0.5);
+  margin:30px 0;
+}
+.timer-controls{display:flex;gap:15px;justify-content:center;flex-wrap:wrap}
+
+/* Flashcard */
+.flashcard-container{perspective:1000px;margin:30px 0}
+.flashcard{
+  width:100%;height:300px;position:relative;
+  transform-style:preserve-3d;transition:transform .6s;cursor:pointer;
+}
+.flashcard.flipped{transform:rotateY(180deg)}
+.flashcard-face{
+  position:absolute;width:100%;height:100%;backface-visibility:hidden;
+  border-radius:20px;padding:30px;display:flex;flex-direction:column;
+  justify-content:center;align-items:center;text-align:center;
+  font-size:1.5rem;font-weight:600;
+}
+.flashcard-front{
+  background:linear-gradient(135deg,var(--green),var(--sky));
+  color:var(--navy);
+}
+.flashcard-back{
+  background:linear-gradient(135deg,var(--sky),var(--green));
+  color:var(--navy);transform:rotateY(180deg);
+}
+.flashcard-nav{display:flex;justify-content:space-between;align-items:center;margin-top:20px}
+
+/* Whiteboard */
+#whiteboardCanvas{
+  width:100%;height:400px;background:var(--white);
+  border-radius:16px;cursor:crosshair;touch-action:none;
+}
+.whiteboard-tools{display:flex;gap:10px;margin-bottom:15px;flex-wrap:wrap;align-items:center}
+.color-btn{
+  width:35px;height:35px;border-radius:50%;border:3px solid transparent;
+  cursor:pointer;transition:all .3s;
+}
+.color-btn.active{border-color:var(--white);transform:scale(1.2)}
+.size-slider{flex:1;min-width:100px}
+
+/* Notes */
+.notes-list{max-height:400px;overflow-y:auto;margin-bottom:20px}
+.note-item{
+  background:rgba(255,255,255,0.08);border-left:4px solid var(--green);
+  padding:15px;border-radius:10px;margin-bottom:10px;
+}
+.note-item h4{color:var(--green);margin-bottom:5px}
+.note-item .note-date{font-size:.8rem;color:rgba(255,255,255,0.6);margin-bottom:8px}
+.note-item p{color:rgba(255,255,255,0.9);line-height:1.5}
+
+/* Planner */
+.task-item{
+  display:flex;align-items:center;gap:15px;
+  background:rgba(255,255,255,0.08);padding:15px;border-radius:12px;
+  margin-bottom:10px;transition:all .3s;
+}
+.task-item:hover{background:rgba(255,255,255,0.12)}
+.task-item.completed{opacity:.6;text-decoration:line-through}
+.task-checkbox{
+  width:24px;height:24px;border-radius:50%;
+  border:2px solid var(--green);cursor:pointer;
+  display:flex;align-items:center;justify-content:center;
+  transition:all .3s;flex-shrink:0;
+}
+.task-checkbox.checked{background:var(--green)}
+.task-checkbox.checked::after{content:'✓';color:var(--navy);font-weight:700}
+.task-content{flex:1}
+.task-content h4{margin-bottom:4px}
+.task-content small{color:rgba(255,255,255,0.6)}
+
+/* Schedule */
+.schedule-grid{display:grid;gap:10px}
+.schedule-item{
+  display:grid;grid-template-columns:100px 1fr auto;gap:15px;
+  background:rgba(255,255,255,0.08);padding:15px;border-radius:12px;
+  align-items:center;
+}
+.schedule-day{font-weight:700;color:var(--green)}
+.schedule-subject{font-weight:600}
+.schedule-time{color:var(--sky);font-size:.9rem}
+
+/* Resources */
+.resource-card{
+  background:rgba(255,255,255,0.08);border-radius:12px;padding:20px;
+  margin-bottom:15px;display:flex;justify-content:space-between;align-items:center;
+  transition:all .3s;
+}
+.resource-card:hover{background:rgba(255,255,255,0.12);transform:translateX(5px)}
+.resource-info h4{color:var(--green);margin-bottom:5px}
+.resource-info small{color:rgba(255,255,255,0.6)}
+.resource-download{
+  background:var(--green);color:var(--navy);border:none;
+  padding:8px 16px;border-radius:50px;cursor:pointer;font-weight:600;
+}
+
+/* Responsive */
+@media(max-width:768px){
+  .nav-container{padding:12px 20px}
+  .logo-glow{font-size:1.2rem}
+  .user-info{display:none}
+  .mobile-menu-toggle{display:block}
+  .hero-container{flex-direction:column;padding:25px;text-align:center}
+  .hero-title{font-size:2rem}
+  .hero-visual{width:200px;height:200px}
+  .hero-emoji{font-size:3rem}
+  .main-panel{padding:20px}
+  .features-grid{grid-template-columns:1fr}
+  .modal{padding:25px}
+  .timer-display{font-size:4rem}
+  .schedule-item{grid-template-columns:1fr;gap:5px}
+}
+
+/* Scrollbar */
+::-webkit-scrollbar{width:8px}
+::-webkit-scrollbar-track{background:rgba(0,0,0,0.2)}
+::-webkit-scrollbar-thumb{background:var(--green);border-radius:4px}
+</style>
 </head>
-
 <body>
-    <nav class="glass-nav">
-        <div class="nav-container">
-            <div class="logo-container">
-                <img src="favicon.ico" alt="Logo" style="width:32px; height:32px; border-radius:8px;">
-                <span class="logo-glow">Peer-2-Peer <span class="premium">PRO</span></span>
-            </div>
-            <div class="nav-right">
-                <div class="user-profile">
-                    <div class="avatar-small" id="studentAvatar">S</div>
-                    <div class="user-info">
-                        <span id="studentNameDisplay">Loading...</span>
-                        <span class="user-role">Learner</span>
-                    </div>
-                </div>
-                <button class="logout-minimal" onclick="logout()">
-                    <i class="fas fa-sign-out-alt"></i>
-                    <span>Logout</span>
-                </button>
-            </div>
-            <div class="mobile-menu-toggle" onclick="toggleMobileMenu()">
-                <i class="fas fa-bars"></i>
-            </div>
+
+<div class="bg-gradient"></div>
+<div class="floating-symbols" id="floatingSymbols"></div>
+<canvas id="bgCanvas"></canvas>
+
+<!-- NAVBAR -->
+<nav class="glass-nav">
+  <div class="nav-container">
+    <div class="logo-container">
+      <div style="width:36px;height:36px;border-radius:10px;background:linear-gradient(135deg,var(--green),var(--sky));display:flex;align-items:center;justify-content:center;font-weight:800;color:var(--navy)">P2P</div>
+      <span class="logo-glow">Peer-2-Peer <span class="premium">PRO</span></span>
+    </div>
+    <div class="nav-right">
+      <div class="user-profile">
+        <div class="avatar-small" id="studentAvatar">S</div>
+        <div class="user-info">
+          <span id="studentNameDisplay">Loading...</span>
+          <span class="user-role" id="studentGradeDisplay">Grade 1</span>
         </div>
-        <div class="mobile-menu" id="mobileMenu">
-            <div class="mobile-user">
-                <div class="mobile-avatar" id="mobileAvatar">S</div>
-                <div class="mobile-user-info">
-                    <span class="mobile-user-name" id="mobileStudentName">Loading...</span>
-                    <span class="mobile-user-role">Learner</span>
-                </div>
-            </div>
-            <a href="student-portal.html" class="nav-link active"><i class="fas fa-home"></i> Dashboard</a>
-            <a href="student-view.html" class="nav-link"><i class="fas fa-video"></i> Live Classes</a>
-            <a href="resources.html" class="nav-link"><i class="fas fa-book"></i> Resources Library</a>
-            <a href="forum.html" class="nav-link"><i class="fas fa-comments"></i> Student Forum</a>
-            <a href="booking.html" class="nav-link"><i class="fas fa-calendar"></i> Book Tutoring</a>
-            <a href="progress-tracker.html" class="nav-link"><i class="fas fa-chart-line"></i> My Progress</a>
-            <a href="#" class="nav-link" onclick="logout()"><i class="fas fa-sign-out-alt"></i> Logout</a>
+      </div>
+      <button class="logout-minimal" onclick="logout()">
+        <i class="fas fa-sign-out-alt"></i><span>Logout</span>
+      </button>
+    </div>
+    <div class="mobile-menu-toggle" onclick="toggleMobileMenu()"><i class="fas fa-bars"></i></div>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero-section">
+  <div class="hero-container">
+    <div class="hero-content">
+      <h1 class="hero-title">
+        Welcome back, <span class="hero-highlight" id="dynamicName">Student!</span> 🎉
+      </h1>
+      <p class="hero-subtitle">
+        Your magical learning adventure starts here! Explore fun classes, play with flashcards, and become a learning superstar! ⭐
+      </p>
+      <div class="student-info-card">
+        <div class="info-chip"><i class="fas fa-id-card"></i> ID: <strong id="studentIdDisplay">ST0000</strong></div>
+        <div class="info-chip"><i class="fas fa-school"></i> School: <strong id="studentSchoolDisplay">My School</strong></div>
+        <div class="info-chip"><i class="fas fa-graduation-cap"></i> Grade: <strong id="studentGradeChip">1</strong></div>
+      </div>
+      <button class="hero-cta" onclick="scrollToFeatures()">
+        <span>Start My Adventure</span><i class="fas fa-rocket"></i>
+      </button>
+    </div>
+    <div class="hero-visual">
+      <div class="hero-emoji">📚</div>
+      <div class="hero-emoji">🚀</div>
+      <div class="hero-emoji">⭐</div>
+    </div>
+  </div>
+</section>
+
+<!-- MAIN -->
+<main class="main-panel">
+
+  <!-- LEARNING CORE -->
+  <section class="features-section">
+    <div class="section-header">
+      <div class="section-icon"><i class="fas fa-graduation-cap"></i></div>
+      <div>
+        <h2>Learning Core</h2>
+        <p class="section-description">Your gateway to knowledge and fun!</p>
+      </div>
+    </div>
+    <div class="features-grid">
+      <div class="feature-card" onclick="openModal('liveClassModal')">
+        <div class="feature-icon-wrapper">
+          <div class="feature-icon"><i class="fas fa-video"></i></div>
+          <span class="feature-badge live">LIVE</span>
         </div>
-    </nav>
-
-    <section class="hero-section">
-        <div class="hero-container">
-            <div class="hero-content">
-                <h1 class="hero-title">
-                    Welcome back, <span class="hero-highlight" id="dynamicName">Student!</span>
-                </h1>
-                <p class="hero-subtitle">
-                    Your personalized learning hub awaits. Join live sessions, explore resources,
-                    and collaborate with peers in real-time.
-                </p>
-                <button class="hero-cta" onclick="scrollToFeatures()">
-                    <span>Start Learning Journey</span>
-                    <i class="fas fa-arrow-right"></i>
-                </button>
-            </div>
-            <div class="hero-visual">
-                <div class="floating-elements">
-                    <div class="floating-element element-1"><i class="fas fa-graduation-cap"></i></div>
-                    <div class="floating-element element-2"><i class="fas fa-rocket"></i></div>
-                    <div class="floating-element element-3"><i class="fas fa-brain"></i></div>
-                    <div class="floating-element element-4"><i class="fas fa-chart-line"></i></div>
-                </div>
-            </div>
+        <div class="feature-content">
+          <h3>Live Classes</h3>
+          <p>Join real-time lessons with your teacher. Enter your class code to start!</p>
         </div>
-    </section>
-
-    <main class="main-panel">
-        <div class="features-container">
-            <section class="features-section">
-                <div class="section-header">
-                    <div class="section-title">
-                        <div class="section-icon"><i class="fas fa-graduation-cap"></i></div>
-                        <h2>Learning Core</h2>
-                    </div>
-                    <p class="section-description">Your gateway to knowledge and growth</p>
-                </div>
-                <div class="features-grid">
-                    <div class="feature-card" onclick="openLiveClasses()">
-                        <div class="feature-icon-wrapper">
-                            <div class="feature-icon"><i class="fas fa-video"></i></div>
-                            <span class="feature-badge live">Live</span>
-                        </div>
-                        <div class="feature-content">
-                            <h3>Live Interactive Classes</h3>
-                            <p>Join real-time sessions with expert tutors and peers. Participate in discussions and get
-                                instant feedback.</p>
-                        </div>
-                        <div class="feature-cta"><span>Join Classroom</span><i class="fas fa-arrow-right"></i></div>
-                    </div>
-                    <div class="feature-card" onclick="openStudyMaterials()">
-                        <div class="feature-icon-wrapper">
-                            <div class="feature-icon"><i class="fas fa-book-open"></i></div>
-                            <span class="feature-badge new">New</span>
-                        </div>
-                        <div class="feature-content">
-                            <h3>Study Materials Library</h3>
-                            <p>Access comprehensive notes, past papers, worksheets, and video tutorials curated by
-                                experts.</p>
-                        </div>
-                        <div class="feature-cta"><span>Browse Library</span><i class="fas fa-arrow-right"></i></div>
-                    </div>
-                    <div class="feature-card" onclick="openForum()">
-                        <div class="feature-icon-wrapper">
-                            <div class="feature-icon"><i class="fas fa-comments"></i></div>
-                        </div>
-                        <div class="feature-content">
-                            <h3>Student Forum</h3>
-                            <p>Connect with peers, ask questions, and share knowledge in grade-specific discussions.</p>
-                        </div>
-                        <div class="feature-cta"><span>Join Forum</span><i class="fas fa-arrow-right"></i></div>
-                    </div>
-                </div>
-            </section>
-
-            <section class="features-section">
-                <div class="section-header">
-                    <div class="section-title">
-                        <div class="section-icon"><i class="fas fa-tools"></i></div>
-                        <h2>Tools & Progress</h2>
-                    </div>
-                    <p class="section-description">Track your learning journey and achieve goals</p>
-                </div>
-                <div class="features-grid">
-                    <div class="feature-card" onclick="openTutoringRequests()">
-                        <div class="feature-icon-wrapper">
-                            <div class="feature-icon"><i class="fas fa-chalkboard-teacher"></i></div>
-                        </div>
-                        <div class="feature-content">
-                            <h3>Book Tutoring Sessions</h3>
-                            <p>Schedule one-on-one sessions with qualified tutors for personalized help.</p>
-                        </div>
-                        <div class="feature-cta"><span>Book Session</span><i class="fas fa-arrow-right"></i></div>
-                    </div>
-                    <div class="feature-card" onclick="openPracticeTests()">
-                        <div class="feature-icon-wrapper">
-                            <div class="feature-icon"><i class="fas fa-pencil-alt"></i></div>
-                        </div>
-                        <div class="feature-content">
-                            <h3>Practice Questions</h3>
-                            <p>Test your knowledge with grade-specific quizzes and get detailed explanations.</p>
-                        </div>
-                        <div class="feature-cta"><span>View Dashboard</span><i class="fas fa-arrow-right"></i></div>
-                    </div>
-                    <div class="feature-card" onclick="openStudyGroups()">
-                        <div class="feature-icon-wrapper">
-                            <div class="feature-icon"><i class="fas fa-calendar-alt"></i></div>
-                        </div>
-                        <div class="feature-content">
-                            <h3>Study Planner</h3>
-                            <p>Organize your study schedule, set reminders, and track assignment deadlines.</p>
-                        </div>
-                        <div class="feature-cta"><span>Open Planner</span><i class="fas fa-arrow-right"></i></div>
-                    </div>
-                </div>
-            </section>
+        <div class="feature-cta"><span>Join Class</span><i class="fas fa-arrow-right"></i></div>
+      </div>
+      <div class="feature-card" onclick="openModal('resourcesModal')">
+        <div class="feature-icon-wrapper">
+          <div class="feature-icon"><i class="fas fa-book-open"></i></div>
+          <span class="feature-badge new">NEW</span>
         </div>
+        <div class="feature-content">
+          <h3>Academic Resources</h3>
+          <p>Find fun worksheets, stories, and videos for your grade and subject.</p>
+        </div>
+        <div class="feature-cta"><span>Browse Library</span><i class="fas fa-arrow-right"></i></div>
+      </div>
+      <div class="feature-card" onclick="openModal('flashcardModal')">
+        <div class="feature-icon-wrapper">
+          <div class="feature-icon"><i class="fas fa-clone"></i></div>
+        </div>
+        <div class="feature-content">
+          <h3>Flashcards</h3>
+          <p>Flip cards to learn new words, numbers, and facts. Tap to flip!</p>
+        </div>
+        <div class="feature-cta"><span>Start Learning</span><i class="fas fa-arrow-right"></i></div>
+      </div>
+    </div>
+  </section>
 
-        <section class="activity-section">
-            <div class="activity-container">
-                <h3><i class="fas fa-history"></i> Your Learning Journey</h3>
-                <div class="activity-grid">
-                    <div class="activity-item">
-                        <div class="activity-icon"><i class="fas fa-play-circle"></i></div>
-                        <div class="activity-content">
-                            <h4 class="activity-title">Ready to start?</h4>
-                            <p class="activity-time">Begin your first session</p>
-                        </div>
-                    </div>
-                    <div class="activity-item">
-                        <div class="activity-icon"><i class="fas fa-book"></i></div>
-                        <div class="activity-content">
-                            <h4 class="activity-title">Explore resources</h4>
-                            <p class="activity-time">Discover study materials</p>
-                        </div>
-                    </div>
-                    <div class="activity-item">
-                        <div class="activity-icon"><i class="fas fa-users"></i></div>
-                        <div class="activity-content">
-                            <h4 class="activity-title">Join the community</h4>
-                            <p class="activity-time">Connect with peers</p>
-                        </div>
-                    </div>
-                    <div class="activity-item">
-                        <div class="activity-icon"><i class="fas fa-chart-simple"></i></div>
-                        <div class="activity-content">
-                            <h4 class="activity-title">Track progress</h4>
-                            <p class="activity-time">Monitor your growth</p>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </section>
-    </main>
+  <!-- STUDY TOOLS -->
+  <section class="features-section">
+    <div class="section-header">
+      <div class="section-icon"><i class="fas fa-tools"></i></div>
+      <div>
+        <h2>Study Tools</h2>
+        <p class="section-description">Super tools to help you learn better</p>
+      </div>
+    </div>
+    <div class="features-grid">
+      <div class="feature-card" onclick="openModal('timerModal')">
+        <div class="feature-icon-wrapper">
+          <div class="feature-icon"><i class="fas fa-clock"></i></div>
+        </div>
+        <div class="feature-content">
+          <h3>Study Timer</h3>
+          <p>Focus for 25 minutes, then take a fun break. Beat the clock!</p>
+        </div>
+        <div class="feature-cta"><span>Start Timer</span><i class="fas fa-arrow-right"></i></div>
+      </div>
+      <div class="feature-card" onclick="openModal('plannerModal')">
+        <div class="feature-icon-wrapper">
+          <div class="feature-icon"><i class="fas fa-clipboard-list"></i></div>
+        </div>
+        <div class="feature-content">
+          <h3>Study Planner</h3>
+          <p>Make a to-do list and check off tasks as you complete them!</p>
+        </div>
+        <div class="feature-cta"><span>Open Planner</span><i class="fas fa-arrow-right"></i></div>
+      </div>
+      <div class="feature-card" onclick="openModal('scheduleModal')">
+        <div class="feature-icon-wrapper">
+          <div class="feature-icon"><i class="fas fa-calendar-alt"></i></div>
+        </div>
+        <div class="feature-content">
+          <h3>Class Schedule</h3>
+          <p>See when your classes are so you never miss a lesson!</p>
+        </div>
+        <div class="feature-cta"><span>View Schedule</span><i class="fas fa-arrow-right"></i></div>
+      </div>
+      <div class="feature-card" onclick="openModal('notesModal')">
+        <div class="feature-icon-wrapper">
+          <div class="feature-icon"><i class="fas fa-sticky-note"></i></div>
+        </div>
+        <div class="feature-content">
+          <h3>Note Taker</h3>
+          <p>Write down important things you learn. Save them forever!</p>
+        </div>
+        <div class="feature-cta"><span>Take Notes</span><i class="fas fa-arrow-right"></i></div>
+      </div>
+      <div class="feature-card" onclick="openModal('whiteboardModal')">
+        <div class="feature-icon-wrapper">
+          <div class="feature-icon"><i class="fas fa-chalkboard"></i></div>
+        </div>
+        <div class="feature-content">
+          <h3>Whiteboard</h3>
+          <p>Draw, write, and solve problems on your own digital board!</p>
+        </div>
+        <div class="feature-cta"><span>Open Board</span><i class="fas fa-arrow-right"></i></div>
+      </div>
+      <div class="feature-card" onclick="openModal('achievementsModal')">
+        <div class="feature-icon-wrapper">
+          <div class="feature-icon"><i class="fas fa-trophy"></i></div>
+          <span class="feature-badge new">FUN</span>
+        </div>
+        <div class="feature-content">
+          <h3>Achievements</h3>
+          <p>Earn badges and stars as you learn. Collect them all!</p>
+        </div>
+        <div class="feature-cta"><span>View Badges</span><i class="fas fa-arrow-right"></i></div>
+      </div>
+    </div>
+  </section>
 
-    <script>
-        function toggleMobileMenu() {
-            const menu = document.getElementById('mobileMenu');
-            const icon = document.querySelector('.mobile-menu-toggle i');
-            menu.classList.toggle('active');
-            if (menu.classList.contains('active')) {
-                icon.classList.remove('fa-bars');
-                icon.classList.add('fa-times');
-                document.body.style.overflow = 'hidden';
-            } else {
-                icon.classList.remove('fa-times');
-                icon.classList.add('fa-bars');
-                document.body.style.overflow = '';
-            }
-        }
+</main>
 
-        document.addEventListener('click', function (e) {
-            const menu = document.getElementById('mobileMenu');
-            const toggle = document.querySelector('.mobile-menu-toggle');
-            if (menu && menu.classList.contains('active') && toggle && !menu.contains(e.target) && !toggle.contains(e.target)) {
-                menu.classList.remove('active');
-                const icon = document.querySelector('.mobile-menu-toggle i');
-                if (icon) { icon.classList.remove('fa-times'); icon.classList.add('fa-bars'); }
-                document.body.style.overflow = '';
-            }
-        });
+<!-- ============ MODALS ============ -->
 
-        document.addEventListener('DOMContentLoaded', function () {
-            const studentName = sessionStorage.getItem('p2p_name') || 'Student';
-            const studentGrade = sessionStorage.getItem('p2p_grade') || 'Learner';
-            document.getElementById('mobileStudentName') && (document.getElementById('mobileStudentName').textContent = studentName);
-            document.getElementById('mobileAvatar') && (document.getElementById('mobileAvatar').textContent = studentName.charAt(0).toUpperCase());
-            document.getElementById('studentNameDisplay') && (document.getElementById('studentNameDisplay').textContent = studentName);
-            document.getElementById('studentAvatar') && (document.getElementById('studentAvatar').textContent = studentName.charAt(0).toUpperCase());
-            const dynamicSpan = document.getElementById('dynamicName');
-            if (dynamicSpan) dynamicSpan.textContent = studentName;
-            document.querySelectorAll('.user-role, .mobile-user-role').forEach(el => el.textContent = studentGrade);
-        });
+<!-- Live Class Modal -->
+<div class="modal-overlay" id="liveClassModal">
+  <div class="modal">
+    <div class="modal-header">
+      <h2><i class="fas fa-video"></i> Join Live Class</h2>
+      <button class="modal-close" onclick="closeModal('liveClassModal')"><i class="fas fa-times"></i></button>
+    </div>
+    <p style="text-align:center;margin-bottom:20px;color:rgba(255,255,255,0.8)">
+      Ask your teacher for the 6-letter class code and enter it below!
+    </p>
+    <div class="code-input">
+      <input type="text" maxlength="1" class="code-char">
+      <input type="text" maxlength="1" class="code-char">
+      <input type="text" maxlength="1" class="code-char">
+      <input type="text" maxlength="1" class="code-char">
+      <input type="text" maxlength="1" class="code-char">
+      <input type="text" maxlength="1" class="code-char">
+    </div>
+    <div style="text-align:center">
+      <button class="btn-primary" onclick="joinClass()">
+        <i class="fas fa-door-open"></i> Join Class
+      </button>
+    </div>
+    <div id="joinResult" style="margin-top:20px;text-align:center"></div>
+  </div>
+</div>
 
-        function scrollToFeatures() {
-            const features = document.querySelector('.features-section');
-            if (features) {
-                features.scrollIntoView({ behavior: 'smooth', block: 'start' });
-            }
-        }
+<!-- Resources Modal -->
+<div class="modal-overlay" id="resourcesModal">
+  <div class="modal">
+    <div class="modal-header">
+      <h2><i class="fas fa-book-open"></i> Academic Resources</h2>
+      <button class="modal-close" onclick="closeModal('resourcesModal')"><i class="fas fa-times"></i></button>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:15px;margin-bottom:25px">
+      <div class="form-group">
+        <label>Grade</label>
+        <select id="resGrade"><option>Grade 1</option><option>Grade 2</option></select>
+      </div>
+      <div class="form-group">
+        <label>Subject</label>
+        <select id="resSubject">
+          <option>Mathematics</option><option>English</option>
+          <option>Life Skills</option><option>Home Language</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Topic</label>
+        <input type="text" id="resTopic" placeholder="e.g. Addition, Reading">
+      </div>
+      <div class="form-group">
+        <label>School</label>
+        <input type="text" id="resSchool" placeholder="Search by school name">
+      </div>
+    </div>
+    <button class="btn-primary" onclick="searchResources()" style="width:100%;margin-bottom:20px">
+      <i class="fas fa-search"></i> Search Resources
+    </button>
+    <div id="resourcesList"></div>
+  </div>
+</div>
 
-        function logout() { sessionStorage.clear(); window.location.href = 'index.html'; }
-        function openLiveClasses() { window.location.href = 'student-view.html'; }
-        function openStudyMaterials() { window.location.href = 'resources.html'; }
-        function openForum() { window.location.href = 'forum.html'; }
-        function openTutoringRequests() { window.location.href = 'booking.html'; }
-        function openPracticeTests() { window.location.href = 'quiz.html'; }
-        function openStudyGroups() { window.location.href = 'progress-tracker.html'; }
+<!-- Flashcard Modal -->
+<div class="modal-overlay" id="flashcardModal">
+  <div class="modal">
+    <div class="modal-header">
+      <h2><i class="fas fa-clone"></i> Flashcards</h2>
+      <button class="modal-close" onclick="closeModal('flashcardModal')"><i class="fas fa-times"></i></button>
+    </div>
+    <div class="form-group">
+      <label>Choose a Deck</label>
+      <select id="flashcardDeck" onchange="loadFlashcards()">
+        <option value="math">Math - Addition (Grade 1)</option>
+        <option value="alphabet">Alphabet (Grade 1)</option>
+        <option value="animals">Fun Animals (Grade 2)</option>
+      </select>
+    </div>
+    <div class="flashcard-container">
+      <div class="flashcard" id="flashcard" onclick="flipCard()">
+        <div class="flashcard-face flashcard-front">
+          <div style="font-size:1rem;margin-bottom:10px;opacity:.8">Question</div>
+          <div id="flashcardFront">Loading...</div>
+        </div>
+        <div class="flashcard-face flashcard-back">
+          <div style="font-size:1rem;margin-bottom:10px;opacity:.8">Answer</div>
+          <div id="flashcardBack">Loading...</div>
+        </div>
+      </div>
+    </div>
+    <div class="flashcard-nav">
+      <button class="btn-secondary" onclick="prevCard()"><i class="fas fa-arrow-left"></i> Previous</button>
+      <span id="cardCounter" style="color:var(--sky)">1 / 5</span>
+      <button class="btn-secondary" onclick="nextCard()">Next <i class="fas fa-arrow-right"></i></button>
+    </div>
+  </div>
+</div>
 
-        window.addEventListener('resize', function () {
-            if (window.innerWidth > 768) {
-                const menu = document.getElementById('mobileMenu');
-                if (menu && menu.classList.contains('active')) {
-                    menu.classList.remove('active');
-                    const icon = document.querySelector('.mobile-menu-toggle i');
-                    if (icon) { icon.classList.remove('fa-times'); icon.classList.add('fa-bars'); }
-                    document.body.style.overflow = '';
-                }
-            }
-        });
-    </script>
+<!-- Timer Modal -->
+<div class="modal-overlay" id="timerModal">
+  <div class="modal">
+    <div class="modal-header">
+      <h2><i class="fas fa-clock"></i> Study Timer</h2>
+      <button class="modal-close" onclick="closeModal('timerModal')"><i class="fas fa-times"></i></button>
+    </div>
+    <div style="text-align:center">
+      <p style="margin-bottom:20px;color:rgba(255,255,255,0.8)">Focus time! Stay on task and earn a star! ⭐</p>
+      <div class="timer-display" id="timerDisplay">25:00</div>
+      <div class="timer-controls">
+        <button class="btn-primary" onclick="startTimer()"><i class="fas fa-play"></i> Start</button>
+        <button class="btn-secondary" onclick="pauseTimer()"><i class="fas fa-pause"></i> Pause</button>
+        <button class="btn-secondary" onclick="resetTimer()"><i class="fas fa-redo"></i> Reset</button>
+      </div>
+      <div style="margin-top:30px;display:flex;gap:10px;justify-content:center;flex-wrap:wrap">
+        <button class="btn-secondary" onclick="setTimer(5)">5 min</button>
+        <button class="btn-secondary" onclick="setTimer(15)">15 min</button>
+        <button class="btn-secondary" onclick="setTimer(25)">25 min</button>
+        <button class="btn-secondary" onclick="setTimer(45)">45 min</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Planner Modal -->
+<div class="modal-overlay" id="plannerModal">
+  <div class="modal">
+    <div class="modal-header">
+      <h2><i class="fas fa-clipboard-list"></i> Study Planner</h2>
+      <button class="modal-close" onclick="closeModal('plannerModal')"><i class="fas fa-times"></i></button>
+    </div>
+    <div style="display:flex;gap:10px;margin-bottom:20px">
+      <input type="text" id="newTask" placeholder="What do you need to do?" style="flex:1;padding:12px;border-radius:12px;background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.15);color:var(--white)">
+      <button class="btn-primary" onclick="addTask()"><i class="fas fa-plus"></i> Add</button>
+    </div>
+    <div class="notes-list" id="taskList"></div>
+  </div>
+</div>
+
+<!-- Schedule Modal -->
+<div class="modal-overlay" id="scheduleModal">
+  <div class="modal">
+    <div class="modal-header">
+      <h2><i class="fas fa-calendar-alt"></i> Class Schedule</h2>
+      <button class="modal-close" onclick="closeModal('scheduleModal')"><i class="fas fa-times"></i></button>
+    </div>
+    <div class="schedule-grid" id="scheduleList"></div>
+  </div>
+</div>
+
+<!-- Notes Modal -->
+<div class="modal-overlay" id="notesModal">
+  <div class="modal">
+    <div class="modal-header">
+      <h2><i class="fas fa-sticky-note"></i> My Notes</h2>
+      <button class="modal-close" onclick="closeModal('notesModal')"><i class="fas fa-times"></i></button>
+    </div>
+    <div class="form-group">
+      <label>Note Title</label>
+      <input type="text" id="noteTitle" placeholder="e.g. Math Lesson - Addition">
+    </div>
+    <div class="form-group">
+      <label>Your Notes</label>
+      <textarea id="noteContent" rows="5" placeholder="Write what you learned today..."></textarea>
+    </div>
+    <button class="btn-primary" onclick="saveNote()" style="width:100%;margin-bottom:20px">
+      <i class="fas fa-save"></i> Save Note
+    </button>
+    <div class="notes-list" id="notesList"></div>
+  </div>
+</div>
+
+<!-- Whiteboard Modal -->
+<div class="modal-overlay" id="whiteboardModal">
+  <div class="modal">
+    <div class="modal-header">
+      <h2><i class="fas fa-chalkboard"></i> Whiteboard</h2>
+      <button class="modal-close" onclick="closeModal('whiteboardModal')"><i class="fas fa-times"></i></button>
+    </div>
+    <div class="whiteboard-tools">
+      <div class="color-btn active" style="background:#000" onclick="setColor('#000',this)"></div>
+      <div class="color-btn" style="background:#e74c3c" onclick="setColor('#e74c3c',this)"></div>
+      <div class="color-btn" style="background:#3498db" onclick="setColor('#3498db',this)"></div>
+      <div class="color-btn" style="background:#2ecc71" onclick="setColor('#2ecc71',this)"></div>
+      <div class="color-btn" style="background:#f39c12" onclick="setColor('#f39c12',this)"></div>
+      <div class="color-btn" style="background:#9b59b6" onclick="setColor('#9b59b6',this)"></div>
+      <input type="range" class="size-slider" id="brushSize" min="2" max="30" value="5">
+      <button class="btn-secondary" onclick="clearCanvas()"><i class="fas fa-trash"></i> Clear</button>
+      <button class="btn-secondary" onclick="saveCanvas()"><i class="fas fa-download"></i> Save</button>
+    </div>
+    <canvas id="whiteboardCanvas" width="700" height="400"></canvas>
+  </div>
+</div>
+
+<!-- Achievements Modal -->
+<div class="modal-overlay" id="achievementsModal">
+  <div class="modal">
+    <div class="modal-header">
+      <h2><i class="fas fa-trophy"></i> My Achievements</h2>
+      <button class="modal-close" onclick="closeModal('achievementsModal')"><i class="fas fa-times"></i></button>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:15px">
+      <div class="feature-card" style="text-align:center">
+        <div style="font-size:3rem;margin-bottom:10px">🌟</div>
+        <h4 style="color:var(--green);margin-bottom:5px">First Login</h4>
+        <small style="color:rgba(255,255,255,0.6)">Welcome to P2P!</small>
+      </div>
+      <div class="feature-card" style="text-align:center">
+        <div style="font-size:3rem;margin-bottom:10px">📚</div>
+        <h4 style="color:var(--green);margin-bottom:5px">Bookworm</h4>
+        <small style="color:rgba(255,255,255,0.6)">Read 5 resources</small>
+      </div>
+      <div class="feature-card" style="text-align:center">
+        <div style="font-size:3rem;margin-bottom:10px">⏰</div>
+        <h4 style="color:var(--green);margin-bottom:5px">Time Master</h4>
+        <small style="color:rgba(255,255,255,0.6)">Complete a timer</small>
+      </div>
+      <div class="feature-card" style="text-align:center;opacity:.4">
+        <div style="font-size:3rem;margin-bottom:10px">🎨</div>
+        <h4 style="margin-bottom:5px">Artist</h4>
+        <small>Create art on whiteboard</small>
+      </div>
+      <div class="feature-card" style="text-align:center;opacity:.4">
+        <div style="font-size:3rem;margin-bottom:10px">🧠</div>
+        <h4 style="margin-bottom:5px">Brainiac</h4>
+        <small>Complete 10 flashcards</small>
+      </div>
+      <div class="feature-card" style="text-align:center;opacity:.4">
+        <div style="font-size:3rem;margin-bottom:10px">🏆</div>
+        <h4 style="margin-bottom:5px">Champion</h4>
+        <small>Finish a full week</small>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ============ ANIMATED BACKGROUND ============
+const canvas = document.getElementById('bgCanvas');
+const ctx = canvas.getContext('2d');
+let width, height, mouse = {x:0,y:0}, particles = [];
+const symbols = ['⭐','🚀','📚','✏️','🎓','🏆','📐','🔬','💡','🎨','🌟','📖','🖊️','🎯','🔢','🅰️'];
+
+function resize(){width=canvas.width=window.innerWidth;height=canvas.height=window.innerHeight}
+resize();
+window.addEventListener('resize',resize);
+window.addEventListener('mousemove',e=>{mouse.x=e.clientX;mouse.y=e.clientY});
+
+class Particle{
+  constructor(){
+    this.x=Math.random()*width;this.y=Math.random()*height;
+    this.size=Math.random()*20+15;
+    this.speedX=(Math.random()-.5)*.5;this.speedY=(Math.random()-.5)*.5;
+    this.symbol=symbols[Math.floor(Math.random()*symbols.length)];
+    this.opacity=Math.random()*.3+.1;
+    this.rotation=Math.random()*Math.PI*2;
+    this.rotationSpeed=(Math.random()-.5)*.02;
+  }
+  update(){
+    const dx=mouse.x-this.x,dy=mouse.y-this.y;
+    const dist=Math.sqrt(dx*dx+dy*dy);
+    if(dist<150){this.x-=dx*.02;this.y-=dy*.02}
+    this.x+=this.speedX;this.y+=this.speedY;
+    this.rotation+=this.rotationSpeed;
+    if(this.x<0)this.x=width;if(this.x>width)this.x=0;
+    if(this.y<0)this.y=height;if(this.y>height)this.y=0;
+  }
+  draw(){
+    ctx.save();
+    ctx.translate(this.x,this.y);
+    ctx.rotate(this.rotation);
+    ctx.globalAlpha=this.opacity;
+    ctx.font=this.size+'px Arial';
+    ctx.textAlign='center';ctx.textBaseline='middle';
+    ctx.fillText(this.symbol,0,0);
+    ctx.restore();
+  }
+}
+for(let i=0;i<40;i++)particles.push(new Particle());
+function animateBg(){
+  ctx.clearRect(0,0,width,height);
+  particles.forEach(p=>{p.update();p.draw()});
+  requestAnimationFrame(animateBg);
+}
+animateBg();
+
+// Floating CSS symbols
+const floatContainer=document.getElementById('floatingSymbols');
+for(let i=0;i<20;i++){
+  const s=document.createElement('div');
+  s.className='symbol';
+  s.textContent=symbols[Math.floor(Math.random()*symbols.length)];
+  s.style.left=Math.random()*100+'%';
+  s.style.animationDuration=(Math.random()*20+15)+'s';
+  s.style.animationDelay=Math.random()*20+'s';
+  s.style.fontSize=(Math.random()*2+1)+'rem';
+  floatContainer.appendChild(s);
+}
+
+// ============ STUDENT INFO ============
+document.addEventListener('DOMContentLoaded',()=>{
+  const name=sessionStorage.getItem('p2p_name')||'Student';
+  const id=sessionStorage.getItem('p2p_uniqueId')||'ST0000';
+  const grade=sessionStorage.getItem('p2p_grade')||'1';
+  const school=sessionStorage.getItem('p2p_school')||'My School';
+  
+  document.getElementById('studentNameDisplay').textContent=name;
+  document.getElementById('dynamicName').textContent=name+'!';
+  document.getElementById('studentAvatar').textContent=name.charAt(0).toUpperCase();
+  document.getElementById('studentIdDisplay').textContent=id;
+  document.getElementById('studentSchoolDisplay').textContent=school;
+  document.getElementById('studentGradeDisplay').textContent='Grade '+grade;
+  document.getElementById('studentGradeChip').textContent=grade;
+  
+  loadTasks();loadNotes();loadSchedule();loadFlashcards();
+});
+
+// ============ MODALS ============
+function openModal(id){document.getElementById(id).classList.add('active')}
+function closeModal(id){document.getElementById(id).classList.remove('active')}
+document.querySelectorAll('.modal-overlay').forEach(m=>{
+  m.addEventListener('click',e=>{if(e.target===m)m.classList.remove('active')});
+});
+
+// ============ LIVE CLASS ============
+document.querySelectorAll('.code-char').forEach((input,i,arr)=>{
+  input.addEventListener('input',e=>{
+    e.target.value=e.target.value.toUpperCase();
+    if(e.target.value&&i<arr.length-1)arr[i+1].focus();
+  });
+  input.addEventListener('keydown',e=>{
+    if(e.key==='Backspace'&&!e.target.value&&i>0)arr[i-1].focus();
+  });
+});
+function joinClass(){
+  const code=Array.from(document.querySelectorAll('.code-char')).map(i=>i.value).join('');
+  const result=document.getElementById('joinResult');
+  if(code.length<6){result.innerHTML='<p style="color:#ff4757">Please enter all 6 characters!</p>';return}
+  result.innerHTML='<p style="color:var(--green)"><i class="fas fa-check-circle"></i> Joining class '+code+'... Please wait!</p>';
+  setTimeout(()=>{alert('🎉 Welcome to class '+code+'! (Demo mode - live streaming coming soon!)')},1500);
+}
+
+// ============ RESOURCES ============
+const mockResources=[
+  {title:'Counting 1-20 Worksheet',subject:'Mathematics',grade:'Grade 1',type:'PDF'},
+  {title:'ABC Tracing Practice',subject:'English',grade:'Grade 1',type:'PDF'},
+  {title:'Addition with Pictures',subject:'Mathematics',grade:'Grade 1',type:'Video'},
+  {title:'My Family Story',subject:'Home Language',grade:'Grade 2',type:'PDF'},
+  {title:'Shapes and Colors',subject:'Life Skills',grade:'Grade 1',type:'Interactive'},
+  {title:'Simple Subtraction',subject:'Mathematics',grade:'Grade 2',type:'PDF'},
+  {title:'Reading Short Words',subject:'English',grade:'Grade 2',type:'Video'},
+  {title:'Animals Around Us',subject:'Life Skills',grade:'Grade 2',type:'PDF'}
+];
+function searchResources(){
+  const grade=document.getElementById('resGrade').value;
+  const subject=document.getElementById('resSubject').value;
+  const topic=document.getElementById('resTopic').value.toLowerCase();
+  const school=document.getElementById('resSchool').value.toLowerCase();
+  const filtered=mockResources.filter(r=>
+    r.grade===grade&&r.subject===subject&&
+    (!topic||r.title.toLowerCase().includes(topic))&&
+    (!school||school.includes('school'))
+  );
+  const list=document.getElementById('resourcesList');
+  if(filtered.length===0){list.innerHTML='<p style="text-align:center;color:rgba(255,255,255,0.6);padding:20px">No resources found. Try different filters!</p>';return}
+  list.innerHTML=filtered.map(r=>`
+    <div class="resource-card">
+      <div class="resource-info">
+        <h4>${r.title}</h4>
+        <small>${r.subject} • ${r.grade} • ${r.type}</small>
+      </div>
+      <button class="resource-download"><i class="fas fa-download"></i> Open</button>
+    </div>
+  `).join('');
+}
+
+// ============ FLASHCARDS ============
+const flashcardDecks={
+  math:[{q:'2 + 3 = ?',a:'5'},{q:'5 + 4 = ?',a:'9'},{q:'7 - 2 = ?',a:'5'},{q:'3 + 6 = ?',a:'9'},{q:'10 - 5 = ?',a:'5'}],
+  alphabet:[{q:'What comes after A?',a:'B'},{q:'First letter of "Cat"?',a:'C'},{q:'Vowel in "Dog"?',a:'O'},{q:'Letter after M?',a:'N'},{q:'Last letter of alphabet?',a:'Z'}],
+  animals:[{q:'Which animal says "Moo"?',a:'Cow'},{q:'Biggest land animal?',a:'Elephant'},{q:'Animal with a trunk?',a:'Elephant'},{q:'King of the jungle?',a:'Lion'},{q:'Animal that flies and says "Tweet"?',a:'Bird'}]
+};
+let currentDeck='math',currentCard=0;
+function loadFlashcards(){
+  currentDeck=document.getElementById('flashcardDeck').value;
+  currentCard=0;updateCard();
+}
+function updateCard(){
+  const deck=flashcardDecks[currentDeck];
+  document.getElementById('flashcardFront').textContent=deck[currentCard].q;
+  document.getElementById('flashcardBack').textContent=deck[currentCard].a;
+  document.getElementById('cardCounter').textContent=(currentCard+1)+' / '+deck.length;
+  document.getElementById('flashcard').classList.remove('flipped');
+}
+function flipCard(){document.getElementById('flashcard').classList.toggle('flipped')}
+function nextCard(){const deck=flashcardDecks[currentDeck];currentCard=(currentCard+1)%deck.length;updateCard()}
+function prevCard(){const deck=flashcardDecks[currentDeck];currentCard=(currentCard-1+deck.length)%deck.length;updateCard()}
+
+// ============ TIMER ============
+let timerInterval,timerSeconds=25*60,timerRunning=false;
+function updateTimerDisplay(){
+  const m=Math.floor(timerSeconds/60),s=timerSeconds%60;
+  document.getElementById('timerDisplay').textContent=
+    String(m).padStart(2,'0')+':'+String(s).padStart(2,'0');
+}
+function startTimer(){
+  if(timerRunning)return;timerRunning=true;
+  timerInterval=setInterval(()=>{
+    if(timerSeconds>0){timerSeconds--;updateTimerDisplay()}
+    else{clearInterval(timerInterval);timerRunning=false;alert('🎉 Great job! Time for a break! You earned a star! ⭐')}
+  },1000);
+}
+function pauseTimer(){clearInterval(timerInterval);timerRunning=false}
+function resetTimer(){clearInterval(timerInterval);timerRunning=false;timerSeconds=25*60;updateTimerDisplay()}
+function setTimer(min){clearInterval(timerInterval);timerRunning=false;timerSeconds=min*60;updateTimerDisplay()}
+
+// ============ PLANNER ============
+let tasks=JSON.parse(localStorage.getItem('p2p_tasks')||'[]');
+function loadTasks(){
+  const list=document.getElementById('taskList');
+  if(tasks.length===0){list.innerHTML='<p style="text-align:center;color:rgba(255,255,255,0.6)">No tasks yet. Add your first one!</p>';return}
+  list.innerHTML=tasks.map((t,i)=>`
+    <div class="task-item ${t.done?'completed':''}">
+      <div class="task-checkbox ${t.done?'checked':''}" onclick="toggleTask(${i})"></div>
+      <div class="task-content"><h4>${t.text}</h4><small>${t.date}</small></div>
+      <button class="btn-secondary" onclick="deleteTask(${i})" style="padding:6px 12px"><i class="fas fa-trash"></i></button>
+    </div>
+  `).join('');
+}
+function addTask(){
+  const input=document.getElementById('newTask');
+  if(!input.value.trim())return;
+  tasks.push({text:input.value,date:new Date().toLocaleDateString(),done:false});
+  localStorage.setItem('p2p_tasks',JSON.stringify(tasks));
+  input.value='';loadTasks();
+}
+function toggleTask(i){tasks[i].done=!tasks[i].done;localStorage.setItem('p2p_tasks',JSON.stringify(tasks));loadTasks()}
+function deleteTask(i){tasks.splice(i,1);localStorage.setItem('p2p_tasks',JSON.stringify(tasks));loadTasks()}
+
+// ============ SCHEDULE ============
+function loadSchedule(){
+  const schedule=[
+    {day:'Monday',subject:'Mathematics',time:'09:00 - 10:00'},
+    {day:'Monday',subject:'English',time:'10:30 - 11:30'},
+    {day:'Tuesday',subject:'Life Skills',time:'09:00 - 10:00'},
+    {day:'Tuesday',subject:'Mathematics',time:'11:00 - 12:00'},
+    {day:'Wednesday',subject:'English',time:'09:00 - 10:30'},
+    {day:'Wednesday',subject:'Home Language',time:'11:00 - 12:00'},
+    {day:'Thursday',subject:'Mathematics',time:'09:00 - 10:00'},
+    {day:'Thursday',subject:'Life Skills',time:'10:30 - 11:30'},
+    {day:'Friday',subject:'English',time:'09:00 - 10:00'},
+    {day:'Friday',subject:'Fun Friday!',time:'10:30 - 12:00'}
+  ];
+  document.getElementById('scheduleList').innerHTML=schedule.map(s=>`
+    <div class="schedule-item">
+      <div class="schedule-day">${s.day}</div>
+      <div class="schedule-subject">${s.subject}</div>
+      <div class="schedule-time"><i class="fas fa-clock"></i> ${s.time}</div>
+    </div>
+  `).join('');
+}
+
+// ============ NOTES ============
+let notes=JSON.parse(localStorage.getItem('p2p_notes')||'[]');
+function loadNotes(){
+  const list=document.getElementById('notesList');
+  if(notes.length===0){list.innerHTML='<p style="text-align:center;color:rgba(255,255,255,0.6)">No notes yet. Start writing!</p>';return}
+  list.innerHTML=notes.map((n,i)=>`
+    <div class="note-item">
+      <h4>${n.title}</h4>
+      <div class="note-date">${n.date}</div>
+      <p>${n.content}</p>
+      <button class="btn-secondary" onclick="deleteNote(${i})" style="margin-top:10px;padding:5px 12px;font-size:.8rem"><i class="fas fa-trash"></i> Delete</button>
+    </div>
+  `).join('');
+}
+function saveNote(){
+  const title=document.getElementById('noteTitle').value.trim();
+  const content=document.getElementById('noteContent').value.trim();
+  if(!title||!content){alert('Please fill in both title and content!');return}
+  notes.unshift({title,content,date:new Date().toLocaleString()});
+  localStorage.setItem('p2p_notes',JSON.stringify(notes));
+  document.getElementById('noteTitle').value='';
+  document.getElementById('noteContent').value='';
+  loadNotes();alert('✅ Note saved!');
+}
+function deleteNote(i){notes.splice(i,1);localStorage.setItem('p2p_notes',JSON.stringify(notes));loadNotes()}
+
+// ============ WHITEBOARD ============
+const wbCanvas=document.getElementById('whiteboardCanvas');
+const wbCtx=wbCanvas.getContext('2d');
+let drawing=false,currentColor='#000',lastX=0,lastY=0;
+function resizeCanvas(){
+  const rect=wbCanvas.getBoundingClientRect();
+  wbCanvas.width=rect.width;wbCanvas.height=400;
+  wbCtx.fillStyle='#fff';wbCtx.fillRect(0,0,wbCanvas.width,wbCanvas.height);
+}
+setTimeout(resizeCanvas,100);
+wbCanvas.addEventListener('mousedown',e=>{drawing=true;[lastX,lastY]=[e.offsetX,e.offsetY]});
+wbCanvas.addEventListener('mousemove',e=>{
+  if(!drawing)return;
+  wbCtx.strokeStyle=currentColor;wbCtx.lineWidth=document.getElementById('brushSize').value;
+  wbCtx.lineCap='round';wbCtx.beginPath();
+  wbCtx.moveTo(lastX,lastY);wbCtx.lineTo(e.offsetX,e.offsetY);wbCtx.stroke();
+  [lastX,lastY]=[e.offsetX,e.offsetY];
+});
+wbCanvas.addEventListener('mouseup',()=>drawing=false);
+wbCanvas.addEventListener('mouseout',()=>drawing=false);
+wbCanvas.addEventListener('touchstart',e=>{e.preventDefault();const t=e.touches[0],r=wbCanvas.getBoundingClientRect();drawing=true;lastX=t.clientX-r.left;lastY=t.clientY-r.top});
+wbCanvas.addEventListener('touchmove',e=>{
+  e.preventDefault();if(!drawing)return;
+  const t=e.touches[0],r=wbCanvas.getBoundingClientRect();
+  wbCtx.strokeStyle=currentColor;wbCtx.lineWidth=document.getElementById('brushSize').value;
+  wbCtx.lineCap='round';wbCtx.beginPath();
+  wbCtx.moveTo(lastX,lastY);wbCtx.lineTo(t.clientX-r.left,t.clientY-r.top);wbCtx.stroke();
+  lastX=t.clientX-r.left;lastY=t.clientY-r.top;
+});
+wbCanvas.addEventListener('touchend',()=>drawing=false);
+function setColor(c,btn){currentColor=c;document.querySelectorAll('.color-btn').forEach(b=>b.classList.remove('active'));btn.classList.add('active')}
+function clearCanvas(){wbCtx.fillStyle='#fff';wbCtx.fillRect(0,0,wbCanvas.width,wbCanvas.height)}
+function saveCanvas(){const link=document.createElement('a');link.download='my-drawing.png';link.href=wbCanvas.toDataURL();link.click()}
+
+// ============ UTILS ============
+function scrollToFeatures(){document.querySelector('.features-section').scrollIntoView({behavior:'smooth'})}
+function logout(){sessionStorage.clear();window.location.href='login.html'}
+function toggleMobileMenu(){
+  const menu=document.getElementById('mobileMenu');
+  menu.classList.toggle('active');
+}
+</script>
 </body>
-
 </html>

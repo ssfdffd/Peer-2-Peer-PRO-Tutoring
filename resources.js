@@ -1,550 +1,262 @@
-// 1. CONFIGURATION & STATE
-const API_URL = "https://lucky-mud-57bd.buhle-1ce.workers.dev";
+// Peer-2-Peer PRO | Student Resources Library (view + download only)
+const API_BASE = "https://lucky-mud-57bd.buhle-1ce.workers.dev"; // your resources worker URL
+
 let allResources = [];
+let filtered = [];
 let currentPage = 1;
-const itemsPerPage = 25; // CHANGED FROM 6 TO 25
-let currentFilters = {
-    search: '',
-    subject: 'all',
-    grade: 'all',
-    role: 'all',
-    docType: 'all',
-    date: ''
-};
+const itemsPerPage = 12;
 
-// 2. INITIALIZATION
+const $ = id => document.getElementById(id);
+
 document.addEventListener('DOMContentLoaded', () => {
-    loadLibrary();
-    initEventListeners();
-
-    // Set today's date as default
-    document.getElementById('docDate').valueAsDate = new Date();
+  $('currentYear').textContent = new Date().getFullYear();
+  initBackground();
+  initListeners();
+  loadFilters();
+  loadLibrary();
 });
 
-// 3. EVENT LISTENERS
-function initEventListeners() {
-    // File input listener
-    const fileInput = document.getElementById('fileInput');
-    if (fileInput) {
-        fileInput.addEventListener('change', function () {
-            updateFileName(this);
-        });
-    }
-
-    // Modal close logic
-    const closeBtn = document.querySelector('.close-modal');
-    if (closeBtn) {
-        closeBtn.onclick = closeModal;
-    }
-
-    // Filter listeners
-    document.getElementById('searchInput')?.addEventListener('input', debounce(filterDocuments, 300));
-    document.getElementById('subjectFilter')?.addEventListener('change', filterDocuments);
-    document.getElementById('gradeFilter')?.addEventListener('change', filterDocuments);
-    document.getElementById('uploaderRoleFilter')?.addEventListener('change', filterDocuments);
-    document.getElementById('docTypeFilter')?.addEventListener('change', filterDocuments);
-    document.getElementById('dateFilter')?.addEventListener('change', filterDocuments);
-
-    // Pagination buttons
-    document.getElementById('prevPage')?.addEventListener('click', () => changePage(-1));
-    document.getElementById('nextPage')?.addEventListener('click', () => changePage(1));
+/* ---------- Background animation ---------- */
+function initBackground(){
+  const canvas=$('bgCanvas'), ctx=canvas.getContext('2d');
+  let w,h,mouse={x:0,y:0},parts=[];
+  const syms=['📚','✏️','🎓','📐','🔬','💡','🌟','📖','🔢','🅰️','🏆','🚀'];
+  const resize=()=>{w=canvas.width=innerWidth;h=canvas.height=innerHeight};
+  resize(); addEventListener('resize',resize);
+  addEventListener('mousemove',e=>{mouse.x=e.clientX;mouse.y=e.clientY});
+  class P{constructor(){this.x=Math.random()*w;this.y=Math.random()*h;this.s=Math.random()*20+15;
+    this.vx=(Math.random()-.5)*.5;this.vy=(Math.random()-.5)*.5;this.sym=syms[Math.random()*syms.length|0];
+    this.o=Math.random()*.25+.08;this.r=Math.random()*6.28;this.rs=(Math.random()-.5)*.02}
+    update(){const dx=mouse.x-this.x,dy=mouse.y-this.y,d=Math.hypot(dx,dy);
+      if(d<140){this.x-=dx*.02;this.y-=dy*.02}this.x+=this.vx;this.y+=this.vy;this.r+=this.rs;
+      if(this.x<0)this.x=w;if(this.x>w)this.x=0;if(this.y<0)this.y=h;if(this.y>h)this.y=0}
+    draw(){ctx.save();ctx.translate(this.x,this.y);ctx.rotate(this.r);ctx.globalAlpha=this.o;
+      ctx.font=this.s+'px Arial';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(this.sym,0,0);ctx.restore()}}
+  for(let i=0;i<35;i++)parts.push(new P());
+  (function loop(){ctx.clearRect(0,0,w,h);parts.forEach(p=>{p.update();p.draw()});requestAnimationFrame(loop)})();
+  const fc=$('floatingSymbols');
+  for(let i=0;i<14;i++){const s=document.createElement('div');s.className='symbol';
+    s.textContent=syms[Math.random()*syms.length|0];s.style.left=Math.random()*100+'%';
+    s.style.animationDuration=(Math.random()*20+15)+'s';s.style.animationDelay=Math.random()*20+'s';
+    s.style.fontSize=(Math.random()*2+1)+'rem';fc.appendChild(s)}
 }
 
-// 4. FETCH DATA FROM WORKER
-async function loadLibrary() {
-    const grid = document.getElementById('fileGrid');
-    grid.innerHTML = `
-    <div class="loading-container">
-      <div class="spinner"></div>
-      <p>Accessing Cloud Library...</p>
-    </div>
-  `;
-
-    try {
-        const response = await fetch(`${API_URL}/api/resources`);
-        const data = await response.json();
-
-        allResources = Array.isArray(data) ? data : (data.results || []);
-
-        // Ensure file_url is properly set
-        allResources.forEach(resource => {
-            if (!resource.file_url || resource.file_url === '#') {
-                resource.file_url = `${API_URL}/api/file/${resource.actual_file_key}`;
-            }
-        });
-
-        renderCards(allResources);
-    } catch (error) {
-        console.error("Fetch error:", error);
-        grid.innerHTML = `
-      <div class="empty-state">
-        <i class="fas fa-exclamation-triangle" style="font-size: 3rem; color: #ef4444;"></i>
-        <p class="no-results">Failed to connect to library. Please check your connection.</p>
-        <button class="btn-upload" style="margin-top: 20px; width: auto;" onclick="loadLibrary()">
-          <i class="fas fa-redo"></i> Try Again
-        </button>
-      </div>
-    `;
-    }
+/* ---------- Listeners ---------- */
+function initListeners(){
+  ['searchInput'].forEach(id=>$(id)?.addEventListener('input',debounce(applyFilters,300)));
+  ['gradeFilter','subjectFilter','topicFilter','subTopicFilter','docTypeFilter','roleFilter']
+    .forEach(id=>$(id)?.addEventListener('change',onFilterChange));
+  document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal()});
 }
 
-// 5. FILTERING LOGIC
-function filterDocuments() {
-    currentFilters.search = document.getElementById('searchInput')?.value.toLowerCase() || "";
-    currentFilters.subject = document.getElementById('subjectFilter')?.value || "all";
-    currentFilters.grade = document.getElementById('gradeFilter')?.value || "all";
-    currentFilters.role = document.getElementById('uploaderRoleFilter')?.value || "all";
-    currentFilters.docType = document.getElementById('docTypeFilter')?.value || "all";
-    currentFilters.date = document.getElementById('dateFilter')?.value || "";
+function onFilterChange(e){
+  // Cascade sub-topic when topic changes
+  if(e.target.id==='topicFilter'){ populateSubTopics(); }
+  applyFilters();
+}
 
-    currentPage = 1;
+/* ---------- Load distinct filter values ---------- */
+async function loadFilters(){
+  try{
+    const res=await fetch(`${API_BASE}/api/filters`);
+    const f=await res.json();
+    fillSelect('gradeFilter', f.grades, 'Grade ');
+    fillSelect('subjectFilter', f.subjects, '');
+    fillSelect('topicFilter', f.topics, '');
+    fillSelect('docTypeFilter', f.docTypes, '', true);
+    fillSelect('roleFilter', f.roles, '', true);
+    populateSubTopics(f.subTopics);
+  }catch(err){console.warn('Filters load failed:',err)}
+}
+
+function fillSelect(id, values, prefix='', titleCase=false){
+  const sel=$(id); if(!sel) return;
+  const current=sel.value;
+  sel.innerHTML=`<option value="all">All ${sel.previousElementSibling?.textContent?.replace(/[^a-zA-Z -]/g,'').trim()||'Options'}</option>`;
+  (values||[]).forEach(v=>{
+    if(!v) return;
+    const label = titleCase ? titleCaseStr(v) : (prefix+v);
+    const opt=document.createElement('option'); opt.value=v; opt.textContent=label; sel.appendChild(opt);
+  });
+  sel.value=current||'all';
+}
+
+function populateSubTopics(preList){
+  const topic=$('topicFilter')?.value||'all';
+  const sel=$('subTopicFilter'); if(!sel) return;
+  let list=preList;
+  if(!list){ // derive from loaded data
+    list=[...new Set(allResources.filter(r=>topic==='all'||r.topic===topic).map(r=>r.sub_topic).filter(Boolean))];
+  }
+  const current=sel.value;
+  sel.innerHTML='<option value="all">All Sub-Topics</option>';
+  list.forEach(v=>{const o=document.createElement('option');o.value=v;o.textContent=v;sel.appendChild(o)});
+  sel.value=current||'all';
+}
+
+/* ---------- Load library ---------- */
+async function loadLibrary(){
+  $('fileGrid').innerHTML=`<div class="loading-container"><div class="spinner"></div><p>Accessing Cloud Library...</p></p></div>`;
+  try{
+    const res=await fetch(`${API_BASE}/api/resources`);
+    const data=await res.json();
+    allResources=Array.isArray(data)?data:(data.results||[]);
     applyFilters();
+  }catch(err){
+    console.error(err);
+    $('fileGrid').innerHTML=`<div class="empty-state"><i class="fas fa-exclamation-triangle" style="font-size:3rem;color:#ef4444"></i>
+      <p class="no-results">Failed to connect to the library.</p>
+      <button class="reset-filters" style="width:auto;margin-top:16px" onclick="loadLibrary()"><i class="fas fa-redo"></i> Try Again</button></div>`;
+  }
 }
 
-function applyFilters() {
-    let filtered = [...allResources];
+/* ---------- Filtering ---------- */
+function applyFilters(){
+  const q=($('searchInput')?.value||'').toLowerCase();
+  const g=$('gradeFilter')?.value||'all';
+  const s=$('subjectFilter')?.value||'all';
+  const t=$('topicFilter')?.value||'all';
+  const st=$('subTopicFilter')?.value||'all';
+  const dt=$('docTypeFilter')?.value||'all';
+  const r=$('roleFilter')?.value||'all';
 
-    // Search filter
-    if (currentFilters.search) {
-        const searchWords = currentFilters.search.split(' ').filter(word => word.length > 0);
-        filtered = filtered.filter(item => {
-            const title = (item.title || "").toLowerCase();
-            return searchWords.every(word => title.includes(word));
-        });
+  filtered=allResources.filter(item=>{
+    if(g!=='all' && String(item.grade_level)!==String(g)) return false;
+    if(s!=='all' && (item.subject||'').toLowerCase()!==s.toLowerCase()) return false;
+    if(t!=='all' && (item.topic||'')!==t) return false;
+    if(st!=='all' && (item.sub_topic||'')!==st) return false;
+    if(dt!=='all' && (item.doc_type||'').toLowerCase()!==dt.toLowerCase()) return false;
+    if(r!=='all' && (item.uploader_role||'').toLowerCase()!==r.toLowerCase()) return false;
+    if(q){
+      const hay=[item.title,item.subject,item.topic,item.sub_topic,item.description].filter(Boolean).join(' ').toLowerCase();
+      if(!q.split(/\s+/).every(word=>hay.includes(word))) return false;
     }
+    return true;
+  });
 
-    // Subject filter
-    if (currentFilters.subject !== "all") {
-        filtered = filtered.filter(item =>
-            item.subject && item.subject.toLowerCase() === currentFilters.subject
-        );
-    }
-
-    // Grade filter
-    if (currentFilters.grade !== "all") {
-        filtered = filtered.filter(item =>
-            item.grade_level && item.grade_level.toString() === currentFilters.grade
-        );
-    }
-
-    // Role filter
-    if (currentFilters.role !== "all") {
-        filtered = filtered.filter(item =>
-            item.uploader_role && item.uploader_role.toLowerCase() === currentFilters.role
-        );
-    }
-
-    // Doc type filter
-    if (currentFilters.docType !== "all") {
-        filtered = filtered.filter(item =>
-            item.doc_type && item.doc_type.toLowerCase() === currentFilters.docType
-        );
-    }
-
-    // Date filter
-    if (currentFilters.date) {
-        filtered = filtered.filter(item => {
-            if (!item.upload_date) return false;
-            const itemDate = new Date(item.upload_date).toISOString().split('T')[0];
-            return itemDate === currentFilters.date;
-        });
-    }
-
-    renderCards(filtered);
+  currentPage=1;
+  renderCards();
 }
 
-// 6. RENDER CARDS WITH HOVER TOOLTIP
-function renderCards(data) {
-    const grid = document.getElementById('fileGrid');
-    if (!grid) return;
+function resetFilters(){
+  ['searchInput'].forEach(id=>{if($(id))$(id).value=''});
+  ['gradeFilter','subjectFilter','topicFilter','subTopicFilter','docTypeFilter','roleFilter']
+    .forEach(id=>{if($(id))$(id).value='all'});
+  populateSubTopics();
+  applyFilters();
+}
 
-    // Clear grid
-    grid.innerHTML = "";
+/* ---------- Render ---------- */
+function renderCards(){
+  const grid=$('fileGrid');
+  const total=filtered.length;
+  $('resultCount').textContent=`Showing ${total} resource${total===1?'':'s'}`;
+  if(total===0){
+    grid.innerHTML=`<div class="empty-state"><i class="fas fa-search"></i><p class="no-results">No resources match your filters.</p>
+      <button class="reset-filters" style="width:auto;margin-top:16px" onclick="resetFilters()"><i class="fas fa-sync-alt"></i> Reset Filters</button></div>`;
+    updatePagination(0); return;
+  }
+  const start=(currentPage-1)*itemsPerPage;
+  const pageItems=filtered.slice(start,start+itemsPerPage);
+  grid.innerHTML='';
+  pageItems.forEach(item=>grid.appendChild(buildCard(item)));
+  updatePagination(total);
+}
 
-    const startIndex = (currentPage - 1) * itemsPerPage;
-    const endIndex = startIndex + itemsPerPage;
-    const paginatedItems = data.slice(startIndex, endIndex);
+function buildCard(item){
+  const card=document.createElement('div');
+  card.className='file-card';
+  const icon=iconClass(item.doc_type,item.file_url);
+  const date=item.upload_date?new Date(item.upload_date).toLocaleDateString('en-ZA',{day:'2-digit',month:'short',year:'numeric'}):'—';
+  const roleLabel=(item.uploader_role||'teacher').replace(/_/g,' ');
+  const typeLabel=(item.doc_type||'document').replace(/_/g,' ');
+  const topicRow=item.topic?`<div class="info-item"><i class="fas fa-sitemap"></i><span><strong>Topic:</strong> ${esc(item.topic)}</span></div>`:'';
+  const subRow=item.sub_topic?`<div class="info-item"><i class="fas fa-diagram-project"></i><span><strong>Sub-Topic:</strong> ${esc(item.sub_topic)}</span></div>`:'';
 
-    if (paginatedItems.length === 0) {
-        grid.innerHTML = `
-      <div class="empty-state">
-        <i class="fas fa-search" style="font-size: 3rem; color: #64748b;"></i>
-        <p class="no-results">No documents found matching your search.</p>
-        <button class="reset-filters" style="margin-top: 20px; width: auto;" onclick="resetFilters()">
-          <i class="fas fa-sync-alt"></i> Reset Filters
-        </button>
+  card.innerHTML=`
+    <div class="card-icon-header">
+      <span class="category-tag">${esc(typeLabel)}</span>
+      <i class="fas ${icon} file-type-icon ${iconColor(icon)}"></i>
+    </div>
+    <div class="card-body">
+      <h3 title="${esc(item.title||'Untitled')}">${esc(item.title||'Untitled Document')}</h3>
+      <div class="document-info">
+        <div class="info-item"><i class="fas fa-book"></i><span><strong>Subject:</strong> ${esc(item.subject||'General')}</span></div>
+        <div class="info-item"><i class="fas fa-graduation-cap"></i><span><strong>Grade:</strong> ${esc(item.grade_level||'N/A')}</span></div>
+        ${topicRow}${subRow}
+        <div class="info-item"><i class="fas fa-user-tag"></i><span><strong>Uploaded by:</strong> ${esc(cap(roleLabel))}</span></div>
+        <div class="info-item"><i class="fas fa-calendar"></i><span><strong>Date:</strong> ${date}</span></div>
       </div>
-    `;
-        updatePagination(0);
-        return;
-    }
-
-    // Render cards
-    paginatedItems.forEach(item => {
-        const card = document.createElement('div');
-        card.className = 'file-card';
-        card.title = item.title || "Untitled Document"; // HOVER TOOLTIP FOR FULL TITLE
-
-        // Get appropriate icon
-        const iconClass = getFileIconClass(item.doc_type, item.file_url);
-
-        // Format date
-        const uploadDate = item.upload_date ? new Date(item.upload_date).toLocaleDateString() : 'Unknown';
-
-        // Truncate title for display (full title shown on hover via title attribute)
-        const displayTitle = item.title || "Untitled Document";
-
-        card.innerHTML = `
-      <div class="card-icon-header">
-        <div class="category-tag">${item.doc_type ? item.doc_type.replace(/_/g, ' ') : 'Document'}</div>
-        <i class="fas ${iconClass} file-type-icon"></i>
-      </div>
-      <div class="card-body">
-        <h3>${escapeHtml(displayTitle)}</h3>
-        <div class="document-info">
-          <div class="info-item">
-            <i class="fas fa-user-tag"></i>
-            <strong>Uploaded by:</strong> ${item.uploader_role || 'Unknown'}
-          </div>
-          <div class="info-item">
-            <i class="fas fa-graduation-cap"></i>
-            <strong>Grade:</strong> ${item.grade_level || "N/A"}
-          </div>
-          <div class="info-item">
-            <i class="fas fa-book"></i>
-            <strong>Subject:</strong> ${item.subject || "General"}
-          </div>
-          <div class="info-item">
-            <i class="fas fa-calendar"></i>
-            <strong>Uploaded:</strong> ${uploadDate}
-          </div>
-        </div>
-      </div>
-      <div class="card-footer">
-        <button class="view-link" onclick="openDocument('${item.file_url.replace(/'/g, "\\'")}', '${item.title.replace(/'/g, "\\'")}')">
-          <i class="fas fa-eye"></i> View
-        </button>
-        <a href="${item.file_url}" download="${item.title}" class="down-link">
-          <i class="fas fa-download"></i> Download
-        </a>
-      </div>
-    `;
-
-        grid.appendChild(card);
-    });
-
-    updatePagination(data.length);
+    </div>
+    <div class="card-footer">
+      <button class="view-link" onclick="openDocument('${enc(item.file_url)}','${enc(item.title||'Document')}')"><i class="fas fa-eye"></i> View</button>
+      <a class="down-link" href="${item.file_url}" download="${esc(item.title||'document')}"><i class="fas fa-download"></i> Download</a>
+    </div>`;
+  return card;
 }
 
-// 7. PAGINATION
-function updatePagination(totalItems) {
-    const totalPages = Math.ceil(totalItems / itemsPerPage) || 1;
-    const pageInfo = document.getElementById('pageInfo');
-    if (pageInfo) pageInfo.innerText = `Page ${currentPage} of ${totalPages}`;
-
-    const prevBtn = document.getElementById('prevPage');
-    const nextBtn = document.getElementById('nextPage');
-    if (prevBtn) prevBtn.disabled = currentPage === 1;
-    if (nextBtn) nextBtn.disabled = currentPage === totalPages;
+/* ---------- Pagination ---------- */
+function updatePagination(total){
+  const pages=Math.ceil(total/itemsPerPage)||1;
+  $('pageInfo').textContent=`Page ${currentPage} of ${pages}`;
+  $('prevPage').disabled=currentPage<=1;
+  $('nextPage').disabled=currentPage>=pages;
+}
+function changePage(dir){
+  const pages=Math.ceil(filtered.length/itemsPerPage)||1;
+  const np=currentPage+dir;
+  if(np>=1&&np<=pages){currentPage=np;renderCards();scrollTo({top:document.querySelector('.file-grid').offsetTop-120,behavior:'smooth'})}
 }
 
-function changePage(direction) {
-    const totalPages = Math.ceil(allResources.length / itemsPerPage) || 1;
-    const newPage = currentPage + direction;
-
-    if (newPage >= 1 && newPage <= totalPages) {
-        currentPage = newPage;
-        applyFilters();
-        window.scrollTo({ top: 400, behavior: 'smooth' });
-    }
+/* ---------- Viewer ---------- */
+function openDocument(encUrl,encTitle){
+  const url=decodeURIComponent(encUrl), title=decodeURIComponent(encTitle);
+  $('modalTitle').textContent=title;
+  const v=$('docViewer');
+  const u=url.toLowerCase();
+  if(u.endsWith('.pdf')) v.src=`https://docs.google.com/viewer?url=${encodeURIComponent(url)}&embedded=true`;
+  else if(/\.(jpg|jpeg|png|gif|webp|bmp|svg)$/i.test(u)) v.src=url;
+  else if(/\.(mp4|webm|mov)$/i.test(u)) v.src=url;
+  else if(/\.(mp3|wav|ogg|m4a)$/i.test(u)) v.src=url;
+  else if(/\.(txt|html|htm|css|js|json|xml)$/i.test(u)) v.src=url;
+  else { window.open(url,'_blank'); return; }
+  $('docModal').style.display='flex';
+  document.body.style.overflow='hidden';
 }
+function closeModal(){ $('docModal').style.display='none'; $('docViewer').src=''; document.body.style.overflow='auto'; }
 
-// 8. FILE ICONS & UTILITIES
-function getFileIconClass(docType, fileUrl) {
-    if (docType) {
-        switch (docType.toLowerCase()) {
-            case 'notes': return 'fa-sticky-note';
-            case 'tests': return 'fa-clipboard-check';
-            case 'worksheet': return 'fa-table';
-            case 'practice_material': return 'fa-dumbbell';
-            case 'task': return 'fa-tasks';
-            case 'assignment': return 'fa-file-signature';
-            case 'project': return 'fa-project-diagram';
-            case 'literature': return 'fa-book-open';
-            case 'textbook': return 'fa-book';
-            case 'past_paper': return 'fa-history';
-            case 'memo': return 'fa-check-double';
-            case 'study_guide': return 'fa-graduation-cap';
-            case 'presentation': return 'fa-file-powerpoint';
-            default: return 'fa-file-alt';
-        }
-    }
-
-    // Fallback based on file extension
-    if (fileUrl) {
-        const url = fileUrl.toLowerCase();
-        if (url.endsWith('.pdf')) return 'fa-file-pdf';
-        if (url.endsWith('.doc') || url.endsWith('.docx')) return 'fa-file-word';
-        if (url.endsWith('.xls') || url.endsWith('.xlsx')) return 'fa-file-excel';
-        if (url.endsWith('.ppt') || url.endsWith('.pptx')) return 'fa-file-powerpoint';
-        if (url.match(/\.(jpg|jpeg|png|gif|webp|bmp|svg)$/i)) return 'fa-file-image';
-        if (url.match(/\.(mp4|mov|avi|mkv|webm)$/i)) return 'fa-file-video';
-        if (url.match(/\.(mp3|wav|ogg|m4a)$/i)) return 'fa-file-audio';
-        if (url.match(/\.(zip|rar|7z|tar|gz)$/i)) return 'fa-file-archive';
-    }
-
-    return 'fa-file-alt';
+/* ---------- Helpers ---------- */
+function iconClass(docType,url){
+  const t=(docType||'').toLowerCase();
+  if(t.includes('worksheet'))return'fa-table';
+  if(t.includes('past'))return'fa-history';
+  if(t.includes('memo'))return'fa-check-double';
+  if(t.includes('guide'))return'fa-compass';
+  if(t.includes('note'))return'fa-sticky-note';
+  if(t.includes('presentation'))return'fa-file-powerpoint';
+  if(url){const u=url.toLowerCase();
+    if(u.endsWith('.pdf'))return'fa-file-pdf';
+    if(/\.(docx?|odt)$/.test(u))return'fa-file-word';
+    if(/\.(xlsx?|csv)$/.test(u))return'fa-file-excel';
+    if(/\.(pptx?)$/.test(u))return'fa-file-powerpoint';
+    if(/\.(jpe?g|png|gif|webp|bmp|svg)$/.test(u))return'fa-file-image';
+    if(/\.(mp4|mov|webm|avi|mkv)$/.test(u))return'fa-file-video';
+    if(/\.(mp3|wav|ogg|m4a)$/.test(u))return'fa-file-audio';}
+  return'fa-file-alt';
 }
-
-function escapeHtml(text) {
-    if (!text) return '';
-    const div = document.createElement('div');
-    div.textContent = text;
-    return div.innerHTML;
+function iconColor(icon){
+  if(icon.includes('pdf'))return'pdf-icon';
+  if(icon.includes('word'))return'word-icon';
+  if(icon.includes('excel'))return'excel-icon';
+  if(icon.includes('powerpoint'))return'ppt-icon';
+  if(icon.includes('image'))return'image-icon';
+  if(icon.includes('video'))return'video-icon';
+  if(icon.includes('audio'))return'audio-icon';
+  return'general-icon';
 }
-
-// 9. DOCUMENT VIEWER
-function openDocument(url, title) {
-    const modal = document.getElementById("docModal");
-    const viewer = document.getElementById("docViewer");
-    const modalTitle = document.getElementById("modalTitle");
-
-    if (modal && viewer) {
-        modalTitle.textContent = title || "Document Viewer";
-
-        // For PDFs, use Google Docs viewer for better compatibility
-        if (url.toLowerCase().endsWith('.pdf')) {
-            viewer.src = `https://docs.google.com/viewer?url=${encodeURIComponent(url)}&embedded=true`;
-        }
-        // For images, display directly
-        else if (url.match(/\.(jpg|jpeg|png|gif|webp|bmp|svg)$/i)) {
-            viewer.src = url;
-        }
-        // For videos
-        else if (url.match(/\.(mp4|mov|avi|mkv|webm)$/i)) {
-            viewer.src = url;
-        }
-        // For audio files
-        else if (url.match(/\.(mp3|wav|ogg|m4a)$/i)) {
-            viewer.src = url;
-        }
-        // For text files that can be displayed in iframe
-        else if (url.match(/\.(txt|html|htm|css|js|json|xml)$/i)) {
-            viewer.src = url;
-        }
-        // For documents that can't be displayed, download them
-        else {
-            window.open(url, '_blank');
-            return;
-        }
-
-        modal.style.display = "flex";
-        document.body.style.overflow = 'hidden';
-    }
-}
-
-function closeModal() {
-    document.getElementById('docModal').style.display = 'none';
-    document.getElementById('docViewer').src = '';
-    document.body.style.overflow = 'auto';
-}
-
-// 10. UPLOAD DOCUMENT
-async function uploadDocument() {
-    const fileInput = document.getElementById('fileInput');
-    const titleInput = document.getElementById('fileName');
-    const subjectInput = document.getElementById('fileSubject');
-    const gradeInput = document.getElementById('fileGrade');
-    const roleInput = document.getElementById('uploaderRole');
-    const docTypeInput = document.getElementById('docType');
-    const docDateInput = document.getElementById('docDate');
-    const descriptionInput = document.getElementById('docDescription');
-    const btn = document.getElementById('uploadBtn');
-
-    // Validate all required fields
-    if (!fileInput.files[0]) {
-        alert("Please select a file to upload.");
-        return;
-    }
-
-    if (!titleInput.value.trim()) {
-        alert("Please provide a document title.");
-        return;
-    }
-
-    if (!subjectInput.value) {
-        alert("Please select or enter a subject.");
-        return;
-    }
-
-    if (!gradeInput.value) {
-        alert("Please select a grade level.");
-        return;
-    }
-
-    if (!roleInput.value) {
-        alert("Please select your role.");
-        return;
-    }
-
-    if (!docTypeInput.value) {
-        alert("Please select a document type.");
-        return;
-    }
-
-    const file = fileInput.files[0];
-
-    // Calculate file size for display
-    const fileSizeInMB = (file.size / (1024 * 1024)).toFixed(2);
-    const fileSizeInGB = (file.size / (1024 * 1024 * 1024)).toFixed(2);
-    const sizeDisplay = file.size > 1024 * 1024 * 1024
-        ? `${fileSizeInGB} GB`
-        : `${fileSizeInMB} MB`;
-
-    // Confirm upload for large files
-    if (file.size > 100 * 1024 * 1024) { // 100MB
-        if (!confirm(`File size: ${sizeDisplay}\n\nUploading large files may take a few minutes. Do you want to continue?`)) {
-            return;
-        }
-    }
-
-    btn.innerHTML = `<i class="fas fa-spinner fa-spin"></i> Uploading ${sizeDisplay}...`;
-    btn.disabled = true;
-
-    try {
-        // Convert file to base64
-        const base64Data = await fileToBase64(file);
-        const base64String = base64Data.split(',')[1];
-
-        // Generate unique file key
-        const timestamp = Date.now();
-        const randomStr = Math.random().toString(36).substr(2, 9);
-        const fileExtension = file.name.split('.').pop() || 'bin';
-        const fileKey = `doc_${timestamp}_${randomStr}.${fileExtension}`;
-
-        // Create payload
-        const payload = {
-            title: titleInput.value.trim(),
-            subject: subjectInput.value.toLowerCase(),
-            grade: gradeInput.value,
-            uploader_role: roleInput.value,
-            doc_type: docTypeInput.value,
-            doc_date: docDateInput.value || new Date().toISOString().split('T')[0],
-            actual_file_key: fileKey,
-            file_data: base64String,
-            file_name: file.name,
-            file_type: file.type || getMimeType(fileExtension),
-            file_size: file.size,
-            description: descriptionInput?.value?.trim() || ''
-        };
-
-        const res = await fetch(`${API_URL}/api/upload`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(payload)
-        });
-
-        const result = await res.json();
-
-        if (res.ok) {
-            alert(`✅ Success!\n\n"${titleInput.value}" (${sizeDisplay}) has been added to the library.`);
-
-            // Clear form
-            document.getElementById('uploadForm').reset();
-            document.getElementById('selectedFileName').innerText = '';
-            document.getElementById('docDate').valueAsDate = new Date();
-
-            // Reload library
-            await loadLibrary();
-
-            // Reset to first page
-            currentPage = 1;
-            applyFilters();
-        } else {
-            throw new Error(result.error || "Upload failed");
-        }
-    } catch (error) {
-        console.error("Upload Error: ", error);
-        alert(`❌ Upload failed: ${error.message}\n\nPlease try again.`);
-    } finally {
-        btn.innerHTML = '<i class="fas fa-cloud-upload-alt"></i> Upload Document';
-        btn.disabled = false;
-    }
-}
-
-// Helper function to convert file to base64
-function fileToBase64(file) {
-    return new Promise((resolve, reject) => {
-        const reader = new FileReader();
-        reader.readAsDataURL(file);
-        reader.onload = () => resolve(reader.result);
-        reader.onerror = (error) => {
-            console.error("FileReader error:", error);
-            reject(new Error("Failed to read file. Please try again."));
-        };
-    });
-}
-
-// Helper function to get MIME type from extension
-function getMimeType(extension) {
-    const mimeTypes = {
-        'pdf': 'application/pdf',
-        'doc': 'application/msword',
-        'docx': 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
-        'xls': 'application/vnd.ms-excel',
-        'xlsx': 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
-        'ppt': 'application/vnd.ms-powerpoint',
-        'pptx': 'application/vnd.openxmlformats-officedocument.presentationml.presentation',
-        'txt': 'text/plain',
-        'jpg': 'image/jpeg',
-        'jpeg': 'image/jpeg',
-        'png': 'image/png',
-        'gif': 'image/gif',
-        'mp4': 'video/mp4',
-        'mov': 'video/quicktime',
-        'mp3': 'audio/mpeg',
-        'zip': 'application/zip'
-    };
-    return mimeTypes[extension.toLowerCase()] || 'application/octet-stream';
-}
-
-// Update file name display
-function updateFileName(input) {
-    const display = document.getElementById('selectedFileName');
-    if (display && input.files && input.files[0]) {
-        const file = input.files[0];
-        const sizeInMB = (file.size / (1024 * 1024)).toFixed(2);
-        const sizeInGB = (file.size / (1024 * 1024 * 1024)).toFixed(2);
-        const sizeDisplay = file.size > 1024 * 1024 * 1024
-            ? `${sizeInGB} GB`
-            : `${sizeInMB} MB`;
-        display.innerText = `${file.name} (${sizeDisplay})`;
-    }
-}
-
-// Debounce function for search
-function debounce(func, wait) {
-    let timeout;
-    return function executedFunction(...args) {
-        const later = () => {
-            clearTimeout(timeout);
-            func(...args);
-        };
-        clearTimeout(timeout);
-        timeout = setTimeout(later, wait);
-    };
-}
-
-// Network status handling
-window.addEventListener('online', () => loadLibrary());
-window.addEventListener('offline', () => {
-    const grid = document.getElementById('fileGrid');
-    if (grid) {
-        grid.innerHTML = `
-      <div class="empty-state">
-        <i class="fas fa-wifi-slash" style="font-size: 3rem; color: #ef4444;"></i>
-        <p class="no-results">You are offline. Please check your internet connection.</p>
-      </div>
-    `;
-    }
-});
+function esc(s){const d=document.createElement('div');d.textContent=s??'';return d.innerHTML}
+function cap(s){return s.charAt(0).toUpperCase()+s.slice(1)}
+function titleCaseStr(s){return String(s).replace(/_/g,' ').replace(/\b\w/g,c=>c.toUpperCase())}
+function enc(s){return encodeURIComponent(s||'')}
+function debounce(fn,ms){let t;return(...a)=>{clearTimeout(t);t=setTimeout(()=>fn(...a),ms)}}
+function goBack(){if(document.referrer)history.back();else location.href='student-portal.html'}

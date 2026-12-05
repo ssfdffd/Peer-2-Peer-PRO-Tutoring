@@ -1,3 +1,6 @@
+/* =================================
+   1. BRAND COLORS
+================================= */
 :root {
   --navy-bg: #000033;
   --pro-green: #32cd32;
@@ -8,115 +11,16 @@
   --error-red: #e74c3c;
   --transition: all 0.3s ease;
 }
-* { margin: 0; padding: 0; box-sizing: border-box; }
-/* Forgot Password Link */
-.forgot-link {
-  text-align: right;
-  margin-top: -10px;
-  margin-bottom: 20px;
-}
-.forgot-link a {
-  color: var(--sky-blue);
-  font-size: 0.9rem;
-  text-decoration: none;
-  font-weight: 600;
-}
-.forgot-link a:hover { color: var(--pro-green); text-decoration: underline; }
 
-/* ✅ Custom Notification Modal Styles */
-.notification-overlay {
-  display: none;
-  position: fixed;
-  top: 0; left: 0; width: 100%; height: 100%;
-  background: rgba(0, 0, 51, 0.7); /* Navy background with opacity */
-  z-index: 9999;
-  justify-content: center;
-  align-items: center;
-  backdrop-filter: blur(4px);
+/* =================================
+   2. RESET & BASE STYLES
+================================= */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
 }
 
-.notification-overlay.active { display: flex; animation: fadeIn 0.3s ease; }
-
-.notification-box {
-  background: white;
-  padding: 40px;
-  border-radius: 20px;
-  text-align: center;
-  max-width: 450px;
-  width: 90%;
-  max-height: 90vh;
-  overflow-y: auto;
-  box-shadow: 0 15px 40px rgba(0,0,0,0.3);
-  border-top: 6px solid var(--pro-green);
-  animation: slideUp 0.4s ease;
-}
-
-@keyframes slideUp { from { transform: translateY(30px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
-
-.notification-icon { font-size: 3.5rem; margin-bottom: 15px; }
-.notification-box h3 { color: var(--navy-bg); font-size: 1.6rem; margin-bottom: 15px; }
-.notification-box p { color: #555; font-size: 1.05rem; line-height: 1.6; margin-bottom: 25px; }
-
-/* ✅ ID card shown in the pop-up after registration */
-.notif-id {
-  display: none;
-  background: var(--bg-light);
-  border: 2px dashed var(--pro-green);
-  border-radius: 14px;
-  padding: 18px 15px;
-  margin-bottom: 25px;
-}
-.notif-id.show { display: block; }
-.notification-box.pending .notif-id { border-color: var(--sky-blue); }
-.notif-id-label {
-  display: block;
-  font-size: 0.8rem;
-  font-weight: 700;
-  color: #666;
-  text-transform: uppercase;
-  letter-spacing: 1px;
-  margin-bottom: 6px;
-}
-.notif-id-value {
-  display: block;
-  font-size: 2rem;
-  font-weight: 800;
-  color: var(--navy-bg);
-  letter-spacing: 3px;
-  word-break: break-all;
-  margin-bottom: 12px;
-}
-.notif-copy {
-  background: var(--white);
-  color: var(--navy-bg);
-  border: 2px solid var(--navy-bg);
-  padding: 6px 18px;
-  border-radius: 50px;
-  font-family: inherit;
-  font-size: 0.85rem;
-  font-weight: 700;
-  cursor: pointer;
-  transition: all 0.3s ease;
-}
-.notif-copy:hover { background: var(--navy-bg); color: var(--white); }
-
-.notif-btn {
-  background: var(--navy-bg);
-  color: white;
-  border: none;
-  padding: 12px 35px;
-  border-radius: 50px;
-  font-family: inherit;
-  font-size: 1rem;
-  font-weight: 700;
-  cursor: pointer;
-  transition: all 0.3s ease;
-}
-.notif-btn:hover { background: var(--pro-green); color: var(--navy-bg); transform: translateY(-2px); }
-
-/* Specific colors for different notification types */
-.notification-box.pending { border-top-color: var(--sky-blue); }
-.notification-box.error { border-top-color: #e74c3c; }
 body {
   font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
   background: linear-gradient(135deg, #f4f7f9 0%, #e8f4f8 100%);
@@ -125,7 +29,9 @@ body {
   flex-direction: column;
 }
 
-/* NAVBAR */
+/* =================================
+   3. NAVBAR
+================================= */
 #navbar {
   background-color: var(--navy-bg);
   padding: 15px 5%;
@@ -170,7 +76,9 @@ body {
   color: var(--pro-green);
 }
 
-/* MAIN CONTAINER */
+/* =================================
+   4. MAIN CONTAINER
+================================= */
 .auth-container {
   flex: 1;
   max-width: 950px;
@@ -179,11 +87,11 @@ body {
   width: 100%;
 }
 
-/* TABS */
+/* =================================
+   5. TABS
+================================= */
 .auth-tabs {
   display: flex;
-  gap: 0;
-  margin-bottom: 0;
   background: var(--white);
   border-radius: 15px 15px 0 0;
   overflow: hidden;
@@ -213,7 +121,9 @@ body {
   background: #f0f0f0;
 }
 
-/* TAB CONTENT */
+/* =================================
+   6. TAB CONTENT
+================================= */
 .tab-content {
   display: none;
   background: var(--white);
@@ -232,7 +142,9 @@ body {
   to { opacity: 1; transform: translateY(0); }
 }
 
-/* LOGIN/SIGNUP TOGGLE */
+/* =================================
+   7. LOGIN/SIGNUP TOGGLE
+================================= */
 .auth-toggle {
   display: flex;
   gap: 10px;
@@ -260,7 +172,9 @@ body {
   box-shadow: 0 2px 8px rgba(0,0,0,0.2);
 }
 
-/* FORMS */
+/* =================================
+   8. FORMS
+================================= */
 .form-box {
   display: none;
 }
@@ -285,7 +199,9 @@ body {
   padding-bottom: 8px;
 }
 
-/* FORM GRID */
+/* =================================
+   9. FORM GRID & INPUTS
+================================= */
 .form-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
@@ -330,7 +246,9 @@ body {
   background: #f8f9fa;
 }
 
-/* CHECKBOXES */
+/* =================================
+   10. CHECKBOXES & TC
+================================= */
 .checkbox-group {
   display: flex;
   flex-wrap: wrap;
@@ -395,7 +313,9 @@ details summary {
   accent-color: var(--pro-green);
 }
 
-/* BUTTONS */
+/* =================================
+   11. BUTTONS & LINKS
+================================= */
 .auth-btn {
   width: 100%;
   padding: 16px;
@@ -437,7 +357,27 @@ details summary {
   transform: none;
 }
 
-/* ERROR MESSAGES */
+.forgot-link {
+  text-align: right;
+  margin-top: -10px;
+  margin-bottom: 20px;
+}
+
+.forgot-link a {
+  color: var(--sky-blue);
+  font-size: 0.9rem;
+  text-decoration: none;
+  font-weight: 600;
+}
+
+.forgot-link a:hover {
+  color: var(--pro-green);
+  text-decoration: underline;
+}
+
+/* =================================
+   12. ERROR & HINT MESSAGES
+================================= */
 .pwd-hint {
   font-size: 0.85rem;
   color: #666;
@@ -453,7 +393,137 @@ details summary {
   margin-bottom: 15px;
 }
 
-/* MOBILE RESPONSIVE */
+/* =================================
+   13. CUSTOM NOTIFICATION MODAL
+================================= */
+.notification-overlay {
+  display: none;
+  position: fixed;
+  top: 0; left: 0;
+  width: 100%; height: 100%;
+  background: rgba(0, 0, 51, 0.7);
+  z-index: 9999;
+  justify-content: center;
+  align-items: center;
+  backdrop-filter: blur(4px);
+}
+
+.notification-overlay.active {
+  display: flex;
+  animation: fadeIn 0.3s ease;
+}
+
+.notification-box {
+  background: white;
+  padding: 40px;
+  border-radius: 20px;
+  text-align: center;
+  max-width: 450px;
+  width: 90%;
+  box-shadow: 0 15px 40px rgba(0,0,0,0.3);
+  border-top: 6px solid var(--pro-green);
+  animation: slideUp 0.4s ease;
+}
+
+@keyframes slideUp {
+  from { transform: translateY(30px); opacity: 0; }
+  to { transform: translateY(0); opacity: 1; }
+}
+
+.notification-icon {
+  font-size: 3.5rem;
+  margin-bottom: 15px;
+}
+
+.notification-box h3 {
+  color: var(--navy-bg);
+  font-size: 1.6rem;
+  margin-bottom: 15px;
+}
+
+.notification-box p {
+  color: #555;
+  font-size: 1.05rem;
+  line-height: 1.6;
+  margin-bottom: 25px;
+}
+
+.id-display {
+  display: none;
+  background: #f4f7f9;
+  padding: 15px;
+  border-radius: 10px;
+  border-left: 4px solid var(--pro-green);
+  margin-bottom: 20px;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.id-display.show {
+  display: flex;
+}
+
+#notifIdLabel {
+  font-size: 0.85rem;
+  color: #666;
+  text-transform: uppercase;
+}
+
+#notifIdValue {
+  font-size: 1.4rem;
+  font-weight: 800;
+  color: var(--navy-bg);
+  letter-spacing: 2px;
+}
+
+#notifCopy {
+  background: var(--navy-bg);
+  color: white;
+  border: none;
+  padding: 6px 14px;
+  border-radius: 20px;
+  font-size: 0.85rem;
+  cursor: pointer;
+  transition: var(--transition);
+}
+
+#notifCopy:hover {
+  background: var(--pro-green);
+  color: var(--navy-bg);
+}
+
+.notif-btn {
+  background: var(--navy-bg);
+  color: white;
+  border: none;
+  padding: 12px 35px;
+  border-radius: 50px;
+  font-size: 1rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: var(--transition);
+}
+
+.notif-btn:hover {
+  background: var(--pro-green);
+  color: var(--navy-bg);
+  transform: translateY(-2px);
+}
+
+/* Modal type variants */
+.notification-box.pending {
+  border-top-color: var(--sky-blue);
+}
+
+.notification-box.error {
+  border-top-color: var(--error-red);
+}
+
+/* =================================
+   14. MOBILE RESPONSIVE
+================================= */
 @media (max-width: 768px) {
   .auth-container {
     margin: 20px auto;

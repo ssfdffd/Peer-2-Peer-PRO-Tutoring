@@ -1,6 +1,7 @@
 // Peer-2-Peer PRO login and registration frontend.
 // Set API_BASE to the public URL assigned to your Cloudflare Worker.
 const API_BASE = "https://auth.peer-2-peer.co.za";
+
 document.addEventListener("DOMContentLoaded", () => {
   document.querySelectorAll(".tab-btn").forEach(button => {
     button.addEventListener("click", () => {
@@ -166,6 +167,7 @@ window.handleLogout = async function() {
   window.location.href = "login.html";
 };
 
+// ✅ UPDATED LOGIN HANDLER - Now saves grade and school
 async function handleLogin(event) {
   event.preventDefault();
   const form = event.currentTarget;
@@ -176,14 +178,28 @@ async function handleLogin(event) {
   button.disabled = true;
   const originalText = button.textContent;
   button.textContent = "Authenticating...";
+  
   try {
     const { response, data } = await postJSON("/api/login", { identifier, password });
+    
     if (response.ok && data.success) {
+      // Save all user data to sessionStorage
       sessionStorage.setItem("p2p_email", data.email);
       sessionStorage.setItem("p2p_name", data.name);
       sessionStorage.setItem("p2p_role", data.role);
       sessionStorage.setItem("p2p_uniqueId", data.uniqueId);
       sessionStorage.setItem("p2p_sessionId", data.sessionId || "");
+      
+      // 🎓 NEW: Save grade and school for student portal
+      if (data.grade) {
+        sessionStorage.setItem("p2p_grade", data.grade);
+        console.log("✅ Grade saved to sessionStorage:", data.grade);
+      }
+      if (data.school) {
+        sessionStorage.setItem("p2p_school", data.school);
+        console.log("✅ School saved to sessionStorage:", data.school);
+      }
+
       const portals = {
         admin: "admin-portal.html",
         tutor: "tutor-portal.html",
@@ -203,6 +219,7 @@ async function handleLogin(event) {
   }
 }
 
+// Student Signup
 async function handleStudentSignup(event) {
   event.preventDefault();
   const form = event.currentTarget;
@@ -248,6 +265,7 @@ async function handleStudentSignup(event) {
   button.disabled = true;
   const originalText = button.textContent;
   button.textContent = "Creating account...";
+  
   try {
     const { data } = await postJSON("/api/signup", payload);
     if (data.success) showAccountCreated(form, data, "Student");
@@ -260,6 +278,7 @@ async function handleStudentSignup(event) {
   }
 }
 
+// Teacher Signup
 async function handleTutorSignup(event) {
   event.preventDefault();
   const form = event.currentTarget;
@@ -280,6 +299,7 @@ async function handleTutorSignup(event) {
   button.disabled = true;
   const originalText = button.textContent;
   button.textContent = "Uploading documents...";
+  
   try {
     const file = name => form.querySelector(`[name="${name}"]`)?.files?.[0] || null;
     const isSaCitizen = values.get("isSaCitizen") === "true";
@@ -332,6 +352,7 @@ async function handleTutorSignup(event) {
   }
 }
 
+// School Signup
 async function handleSchoolSignup(event) {
   event.preventDefault();
   const form = event.currentTarget;
@@ -346,6 +367,7 @@ async function handleSchoolSignup(event) {
   button.disabled = true;
   const originalText = button.textContent;
   button.textContent = "Uploading documents...";
+  
   try {
     const file = name => form.querySelector(`[name="${name}"]`)?.files?.[0] || null;
     const [docPrincipalSace, docProofRegistration, docSarsTax] = await Promise.all([

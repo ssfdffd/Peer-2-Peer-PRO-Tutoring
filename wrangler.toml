@@ -1,26 +1,14 @@
-# ============================================
-# PEER-2-PEER PRO: Auth + Registration Worker
-# ============================================
+# Peer-2-Peer PRO Authentication Worker
 name = "damp-art-617fp2p-authentification-login"
 main = "worker.js"
-compatibility_date = "2024-04-01"
+compatibility_date = "2026-11-01"
+workers_dev = true
 
-[assets]
-directory = "./"
-binding = "ASSETS"
-
-# ✅ Runtime Variables
 [vars]
-API_URL = "https://peer-2-peer.co.za"
-# Used to build the "Log in" and password-reset links inside emails
 SITE_URL = "https://peer-2-peer.co.za"
-# Admin login email AND where new-registration notifications are sent
 ADMIN_EMAIL = "admin@peer-2-peer.co.za"
-# Sender for all emails. Must be an address on a domain VERIFIED in Resend
-# (Resend dashboard > Domains). Until then Resend only delivers to your own account email.
 FROM_EMAIL = "Peer-2-Peer PRO <no-reply@peer-2-peer.co.za>"
 
-# ✅ Bindings (matches Cloudflare Dashboard)
 [[d1_databases]]
 binding = "AUTH_DB"
 database_name = "peer_db"
@@ -30,16 +18,11 @@ database_id = "f868485b-bba1-4158-b8f5-76b98fec8c79"
 binding = "MY_BUCKET"
 bucket_name = "p2p-resources"
 
-[[r2_buckets]]
-binding = "AI_FILES"
-bucket_name = "ai-files"
 
-# ✅ Lets `npx wrangler tail` / the dashboard show console.error lines (e.g. Resend failures)
 [observability]
 enabled = true
 
-# ============================================
-# SECRETS (never put these in this file). Set once with:
-#   npx wrangler secret put RESEND_API_KEY
-#   npx wrangler secret put ADMIN_PASSWORD
-# ============================================
+# Set secrets separately; never put their values in this file:
+# npx wrangler secret put RESEND_API_KEY
+# npx wrangler secret put ADMIN_PASSWORD
+# npx wrangler secret put DIAGNOSTIC_KEY

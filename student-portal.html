@@ -81,7 +81,6 @@ body{
   display:flex;align-items:center;gap:8px;font-size:.9rem;transition:all .3s;
 }
 .logout-minimal:hover{background:var(--green);color:var(--navy);border-color:var(--green)}
-.mobile-menu-toggle{display:none;font-size:1.5rem;cursor:pointer;color:var(--white)}
 
 /* ============ HERO ============ */
 .hero-section{
@@ -304,22 +303,17 @@ body{
 .color-btn.active{border-color:var(--white);transform:scale(1.2)}
 .size-slider{flex:1;min-width:100px}
 
-/* Notes */
+/* Notes & Tasks */
 .notes-list{max-height:400px;overflow-y:auto;margin-bottom:20px}
-.note-item{
-  background:rgba(255,255,255,0.08);border-left:4px solid var(--green);
-  padding:15px;border-radius:10px;margin-bottom:10px;
+.note-item, .task-item{
+  background:rgba(255,255,255,0.08);padding:15px;border-radius:12px;margin-bottom:10px;
 }
+.note-item{border-left:4px solid var(--green)}
 .note-item h4{color:var(--green);margin-bottom:5px}
 .note-item .note-date{font-size:.8rem;color:rgba(255,255,255,0.6);margin-bottom:8px}
 .note-item p{color:rgba(255,255,255,0.9);line-height:1.5}
 
-/* Planner */
-.task-item{
-  display:flex;align-items:center;gap:15px;
-  background:rgba(255,255,255,0.08);padding:15px;border-radius:12px;
-  margin-bottom:10px;transition:all .3s;
-}
+.task-item{display:flex;align-items:center;gap:15px;transition:all .3s}
 .task-item:hover{background:rgba(255,255,255,0.12)}
 .task-item.completed{opacity:.6;text-decoration:line-through}
 .task-checkbox{
@@ -364,7 +358,6 @@ body{
   .nav-container{padding:12px 20px}
   .logo-glow{font-size:1.2rem}
   .user-info{display:none}
-  .mobile-menu-toggle{display:block}
   .hero-container{flex-direction:column;padding:25px;text-align:center}
   .hero-title{font-size:2rem}
   .hero-visual{width:200px;height:200px}
@@ -407,7 +400,6 @@ body{
         <i class="fas fa-sign-out-alt"></i><span>Logout</span>
       </button>
     </div>
-    <div class="mobile-menu-toggle" onclick="toggleMobileMenu()"><i class="fas fa-bars"></i></div>
   </div>
 </nav>
 
@@ -861,22 +853,30 @@ for(let i=0;i<20;i++){
   floatContainer.appendChild(s);
 }
 
-// ============ STUDENT INFO ============
-document.addEventListener('DOMContentLoaded',()=>{
-  const name=sessionStorage.getItem('p2p_name')||'Student';
-  const id=sessionStorage.getItem('p2p_uniqueId')||'ST0000';
-  const grade=sessionStorage.getItem('p2p_grade')||'1';
-  const school=sessionStorage.getItem('p2p_school')||'My School';
-  
-  document.getElementById('studentNameDisplay').textContent=name;
-  document.getElementById('dynamicName').textContent=name+'!';
-  document.getElementById('studentAvatar').textContent=name.charAt(0).toUpperCase();
-  document.getElementById('studentIdDisplay').textContent=id;
-  document.getElementById('studentSchoolDisplay').textContent=school;
-  document.getElementById('studentGradeDisplay').textContent='Grade '+grade;
-  document.getElementById('studentGradeChip').textContent=grade;
-  
-  loadTasks();loadNotes();loadSchedule();loadFlashcards();
+// ============ STUDENT INFO (FETCHED FROM DB VIA LOGIN) ============
+document.addEventListener('DOMContentLoaded', function () {
+    // 1. Fetch data from sessionStorage (saved during login)
+    const studentName = sessionStorage.getItem('p2p_name') || 'Student';
+    const studentId = sessionStorage.getItem('p2p_uniqueId') || 'ST0000';
+    const studentGrade = sessionStorage.getItem('p2p_grade') || '1'; 
+    const studentSchool = sessionStorage.getItem('p2p_school') || 'My School';
+
+    // 2. Update the Navbar
+    document.getElementById('studentNameDisplay').textContent = studentName;
+    document.getElementById('studentGradeDisplay').textContent = 'Grade ' + studentGrade;
+    document.getElementById('studentAvatar').textContent = studentName.charAt(0).toUpperCase();
+
+    // 3. Update the Hero Section
+    document.getElementById('dynamicName').textContent = studentName + '!';
+    document.getElementById('studentIdDisplay').textContent = studentId;
+    document.getElementById('studentSchoolDisplay').textContent = studentSchool;
+    document.getElementById('studentGradeChip').textContent = studentGrade;
+
+    // 4. Initialize other features
+    loadTasks();
+    loadNotes();
+    loadSchedule();
+    loadFlashcards();
 });
 
 // ============ MODALS ============
@@ -1087,10 +1087,6 @@ function saveCanvas(){const link=document.createElement('a');link.download='my-d
 // ============ UTILS ============
 function scrollToFeatures(){document.querySelector('.features-section').scrollIntoView({behavior:'smooth'})}
 function logout(){sessionStorage.clear();window.location.href='login.html'}
-function toggleMobileMenu(){
-  const menu=document.getElementById('mobileMenu');
-  menu.classList.toggle('active');
-}
 </script>
 </body>
 </html>

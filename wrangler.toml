@@ -26,6 +26,21 @@ bucket_name = "p2p-resources"
 binding = "DB"
 database_id = "f868485b-bba1-4158-b8f5-76b98fec8c79"
 # ...
+# ...
+[vars]
+API_VERSION = "1.0.0"
+DEFAULT_MAX_STUDENTS = "30"
+MAX_CLASSES_PER_DAY = "8"
+# ...
+# ...
+[[d1_databases]]
+binding = "DB"
+database_id = "f868485b-bba1-4158-b8f5-76b98fec8c79"
+
+[[kv_namespaces]]
+binding = "KV_TAXONOMY"
+id = "ce4b64fa21394c5396d642030a37d3aa"
+# ...
 
 
 [observability]

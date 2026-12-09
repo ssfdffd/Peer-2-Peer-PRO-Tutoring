@@ -6,7 +6,182 @@
 <title>Study Planner | Peer-2-Peer PRO</title>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="study-planner.css">
+<style>
+/* =========================================
+   THEME & GLASSMORPHISM
+   ========================================= */
+:root {
+  --navy: #000033; --green: #32cd32; --sky: #7fdff0; --white: #fff;
+  --bg1: #0a0a3e; --bg2: #1a0a5e; 
+  --glass: rgba(255, 255, 255, 0.05);
+  --glass-border: rgba(255, 255, 255, 0.1);
+  --glass-hover: rgba(255, 255, 255, 0.1);
+  --t: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { 
+  font-family: 'Inter', sans-serif; 
+  background: linear-gradient(135deg, var(--bg1), var(--bg2), #0f0f4a); 
+  color: var(--white); 
+  min-height: 100vh; 
+  overflow-x: hidden; 
+}
+#bgCanvas { position: fixed; inset: 0; z-index: 0; pointer-events: none; }
+.bg-gradient { position: fixed; inset: 0; z-index: 0; background: radial-gradient(ellipse at 20% 50%, rgba(50,205,50,0.1), transparent 50%); animation: pulse 15s infinite; }
+@keyframes pulse { 0%, 100% { opacity: 0.7; } 50% { opacity: 1; } }
+
+/* =========================================
+   NAVIGATION
+   ========================================= */
+.glass-nav { 
+  position: sticky; top: 0; z-index: 100; 
+  background: rgba(0,0,51,0.85); backdrop-filter: blur(20px); 
+  border-bottom: 2px solid var(--green); 
+  padding: 14px 5%; display: flex; justify-content: space-between; align-items: center; 
+}
+.logo-container { display: flex; align-items: center; gap: 12px; text-decoration: none; }
+.logo-badge { width: 38px; height: 38px; border-radius: 10px; background: linear-gradient(135deg, var(--green), var(--sky)); display: flex; align-items: center; justify-content: center; font-weight: 800; color: var(--navy); }
+.logo-glow { font-family: 'Fredoka', sans-serif; font-size: 1.4rem; font-weight: 700; color: var(--white); }
+.premium { color: var(--green); }
+.back-button { display: flex; gap: 8px; background: rgba(255,255,255,0.08); color: var(--white); border: 1px solid var(--glass-border); padding: 10px 20px; border-radius: 40px; font-weight: 600; cursor: pointer; transition: var(--t); text-decoration: none; }
+.back-button:hover { background: var(--green); color: var(--navy); }
+
+/* =========================================
+   LAYOUT & CARDS
+   ========================================= */
+.container { position: relative; z-index: 2; max-width: 1000px; margin: 0 auto; padding: 40px 20px; }
+.glass-card { 
+  background: var(--glass); border: 1px solid var(--glass-border); 
+  border-radius: 24px; padding: 30px; margin-bottom: 24px; 
+  backdrop-filter: blur(12px); box-shadow: 0 8px 32px rgba(0,0,0,0.2); 
+}
+.hidden { display: none !important; }
+
+h1, h2, h3 { font-family: 'Fredoka', sans-serif; }
+h2 { color: var(--sky); font-size: 1.8rem; margin-bottom: 20px; display: flex; align-items: center; gap: 10px; }
+h3 { color: var(--green); margin: 20px 0 15px; font-size: 1.3rem; }
+
+/* =========================================
+   WIZARD STEPS (SETUP)
+   ========================================= */
+.wizard-steps { display: flex; justify-content: center; gap: 20px; margin-bottom: 30px; }
+.step-indicator { display: flex; align-items: center; gap: 10px; opacity: 0.5; transition: var(--t); }
+.step-indicator.active { opacity: 1; }
+.step-num { width: 32px; height: 32px; border-radius: 50%; background: var(--glass); border: 2px solid var(--glass-border); display: flex; align-items: center; justify-content: center; font-weight: 700; }
+.step-indicator.active .step-num { background: var(--green); color: var(--navy); border-color: var(--green); }
+
+.form-group { margin-bottom: 20px; }
+.form-group label { display: block; margin-bottom: 8px; font-weight: 600; color: var(--sky); font-size: 0.9rem; }
+input, select { 
+  width: 100%; padding: 14px; border-radius: 12px; 
+  background: rgba(0,0,0,0.2); border: 1px solid var(--glass-border); 
+  color: var(--white); font-size: 1rem; transition: var(--t); font-family: 'Inter', sans-serif; 
+}
+input:focus, select:focus { outline: none; border-color: var(--green); box-shadow: 0 0 0 3px rgba(50,205,50,0.2); }
+select option { background: var(--navy); color: var(--white); }
+
+.checkbox-group { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; }
+.checkbox-group label { 
+  display: flex; align-items: center; gap: 10px; 
+  background: rgba(255,255,255,0.05); padding: 12px; border-radius: 10px; 
+  cursor: pointer; transition: var(--t); border: 1px solid transparent; font-weight: 400; color: var(--white);
+}
+.checkbox-group label:hover { background: var(--glass-hover); }
+.checkbox-group input[type="checkbox"] { width: auto; margin: 0; accent-color: var(--green); }
+.checkbox-group input:checked + span { color: var(--green); font-weight: 600; }
+
+.input-row { display: flex; gap: 10px; margin-bottom: 12px; align-items: center; background: rgba(0,0,0,0.1); padding: 10px; border-radius: 12px; }
+.input-row input, .input-row select { margin: 0; padding: 10px; font-size: 0.9rem; }
+.btn-icon { background: transparent; border: none; color: #ff4757; cursor: pointer; font-size: 1.2rem; padding: 5px; transition: var(--t); }
+.btn-icon:hover { transform: scale(1.2); }
+
+/* =========================================
+   BUTTONS
+   ========================================= */
+.btn-primary { 
+  background: linear-gradient(135deg, var(--green), #28a428); 
+  color: var(--navy); border: none; padding: 14px 28px; border-radius: 50px; 
+  font-weight: 700; cursor: pointer; transition: var(--t); font-size: 1rem;
+  display: inline-flex; align-items: center; gap: 8px;
+}
+.btn-primary:hover { transform: translateY(-2px); box-shadow: 0 10px 25px rgba(50,205,50,0.4); }
+.btn-secondary { 
+  background: transparent; border: 1px solid var(--green); color: var(--green); 
+  padding: 10px 20px; border-radius: 50px; cursor: pointer; font-size: 0.9rem; 
+  transition: var(--t); display: inline-flex; align-items: center; gap: 8px;
+}
+.btn-secondary:hover { background: rgba(50,205,50,0.1); }
+
+/* =========================================
+   DASHBOARD & SCHEDULE
+   ========================================= */
+.stats-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px; margin-bottom: 30px; }
+.stat-card { 
+  background: var(--glass); border: 1px solid var(--glass-border); 
+  border-radius: 20px; padding: 24px; text-align: center; 
+  backdrop-filter: blur(10px); transition: var(--t);
+}
+.stat-card:hover { transform: translateY(-5px); border-color: var(--green); }
+.stat-card h3 { font-size: 0.9rem; color: var(--sky); margin: 0 0 10px 0; text-transform: uppercase; letter-spacing: 1px; }
+.stat-val { font-family: 'Fredoka', sans-serif; font-size: 2.2rem; color: var(--green); }
+
+.mode-selector { display: flex; gap: 10px; margin-bottom: 30px; background: rgba(0,0,0,0.2); padding: 6px; border-radius: 50px; width: fit-content; margin-left: auto; margin-right: auto; }
+.mode-btn { 
+  background: transparent; border: none; color: rgba(255,255,255,0.6); 
+  padding: 10px 24px; border-radius: 40px; cursor: pointer; transition: var(--t); font-weight: 600; 
+}
+.mode-btn.active { background: var(--green); color: var(--navy); box-shadow: 0 4px 15px rgba(50,205,50,0.3); }
+
+.schedule-block { 
+  background: rgba(255,255,255,0.03); border-left: 4px solid var(--green); 
+  padding: 20px; margin-bottom: 15px; border-radius: 0 16px 16px 0; 
+  display: flex; justify-content: space-between; align-items: center; 
+  transition: var(--t); backdrop-filter: blur(5px);
+}
+.schedule-block:hover { background: var(--glass-hover); transform: translateX(5px); }
+.schedule-block.mode-cram { border-left-color: #ff4757; }
+.schedule-block.mode-catchup { border-left-color: #ffa502; }
+.block-info h4 { color: var(--white); margin-bottom: 8px; font-size: 1.1rem; }
+.block-info p { color: rgba(255,255,255,0.7); font-size: 0.9rem; margin-bottom: 4px; display: flex; align-items: center; gap: 8px; }
+.method-text { color: var(--sky) !important; font-style: italic; font-size: 0.85rem !important; }
+.btn-start { 
+  background: var(--green); color: var(--navy); border: none; 
+  padding: 10px 20px; border-radius: 30px; font-weight: 700; cursor: pointer; 
+  transition: var(--t); display: flex; align-items: center; gap: 8px;
+}
+.btn-start:hover { transform: scale(1.05); box-shadow: 0 5px 15px rgba(50,205,50,0.4); }
+
+.day-header { 
+  font-family: 'Fredoka', sans-serif; font-size: 1.4rem; color: var(--white); 
+  margin: 25px 0 15px; padding-bottom: 10px; border-bottom: 1px solid var(--glass-border); 
+  display: flex; align-items: center; gap: 10px;
+}
+.day-header::before { content: ''; display: block; width: 4px; height: 24px; background: var(--green); border-radius: 2px; }
+
+/* =========================================
+   MODAL (TIMER)
+   ========================================= */
+.modal { 
+  position: fixed; inset: 0; background: rgba(0,0,51,0.9); z-index: 1000; 
+  display: flex; justify-content: center; align-items: center; backdrop-filter: blur(8px); 
+}
+.modal-content { 
+  background: linear-gradient(135deg, #1a1a5e, #0a0a3e); 
+  border: 2px solid var(--green); border-radius: 24px; 
+  padding: 40px; text-align: center; max-width: 450px; width: 90%; 
+  box-shadow: 0 25px 50px rgba(0,0,0,0.5); animation: slideUp 0.4s ease;
+}
+@keyframes slideUp { from { transform: translateY(30px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+.timer-display { font-family: 'Fredoka', sans-serif; font-size: 5rem; color: var(--green); margin: 20px 0; text-shadow: 0 0 30px rgba(50,205,50,0.5); letter-spacing: 2px; }
+.btn-danger { background: #ff4757; color: white; border: none; padding: 12px 24px; border-radius: 50px; font-weight: 700; cursor: pointer; transition: var(--t); }
+.btn-danger:hover { background: #ff6b81; transform: translateY(-2px); }
+
+@media (max-width: 768px) {
+  .input-row { flex-direction: column; align-items: stretch; }
+  .schedule-block { flex-direction: column; align-items: flex-start; gap: 15px; }
+  .btn-start { width: 100%; justify-content: center; }
+}
+</style>
 </head>
 <body>
 
@@ -18,50 +193,73 @@
     <div class="logo-badge">P2P</div>
     <span class="logo-glow">Peer-2-Peer <span class="premium">PRO</span></span>
   </a>
-  <button class="back-button" onclick="location.href='student-portal.html'"><i class="fas fa-arrow-left"></i><span>Back</span></button>
+  <a href="student-portal.html" class="back-button"><i class="fas fa-arrow-left"></i><span>Back</span></a>
 </nav>
 
 <main class="container">
   
-  <!-- SETUP WIZARD (Shows if no profile exists) -->
-  <section id="setupSection" class="card hidden">
-    <h2><i class="fas fa-user-graduate"></i> Study Profile Setup</h2>
-    <div class="form-group">
-      <label>Learning Style</label>
-      <select id="learningStyle">
-        <option value="visual">Visual (Diagrams, Colors, Reading)</option>
-        <option value="audio">Audio (Listening, Discussing, Recordings)</option>
-        <option value="active">Active (Doing, Building, Practice Problems)</option>
-      </select>
+  <!-- SETUP WIZARD -->
+  <section id="setupSection" class="glass-card hidden">
+    <div class="wizard-steps">
+      <div class="step-indicator active" id="step1-ind"><div class="step-num">1</div><span>Profile</span></div>
+      <div class="step-indicator" id="step2-ind"><div class="step-num">2</div><span>Subjects</span></div>
+      <div class="step-indicator" id="step3-ind"><div class="step-num">3</div><span>Exams</span></div>
     </div>
-    <div class="form-group">
-      <label>Available Times (Select all that apply)</label>
-      <div class="checkbox-group">
-        <label><input type="checkbox" value="morning" checked> Mornings (06:00 - 12:00)</label>
-        <label><input type="checkbox" value="midday" checked> Middays (12:00 - 15:00)</label>
-        <label><input type="checkbox" value="afternoon" checked> After School (15:00 - 18:00)</label>
-        <label><input type="checkbox" value="evening"> Evenings (18:00 - 21:00)</label>
-        <label><input type="checkbox" value="crossnight"> Cross-Night (21:00 - 00:00)</label>
+
+    <!-- Step 1: Profile -->
+    <div id="step1" class="wizard-step">
+      <h2><i class="fas fa-user-graduate"></i> Your Learning Profile</h2>
+      <div class="form-group">
+        <label>How do you learn best?</label>
+        <select id="learningStyle">
+          <option value="visual">👁️ Visual (Diagrams, Colors, Reading)</option>
+          <option value="audio">🎧 Audio (Listening, Discussing, Recordings)</option>
+          <option value="active">🏃 Active (Doing, Building, Practice Problems)</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>When are you available to study?</label>
+        <div class="checkbox-group">
+          <label><input type="checkbox" value="morning" checked><span>Mornings (06:00 - 12:00)</span></label>
+          <label><input type="checkbox" value="midday" checked><span>Middays (12:00 - 15:00)</span></label>
+          <label><input type="checkbox" value="afternoon" checked><span>After School (15:00 - 18:00)</span></label>
+          <label><input type="checkbox" value="evening"><span>Evenings (18:00 - 21:00)</span></label>
+          <label><input type="checkbox" value="crossnight"><span>Cross-Night (21:00 - 00:00)</span></label>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Hours available per week</label>
+        <input type="number" id="totalHours" value="10" min="1" max="40">
+      </div>
+      <button class="btn-primary" onclick="nextStep(2)" style="float:right;">Next: Subjects <i class="fas fa-arrow-right"></i></button>
+      <div style="clear:both;"></div>
+    </div>
+
+    <!-- Step 2: Subjects -->
+    <div id="step2" class="wizard-step hidden">
+      <h2><i class="fas fa-book"></i> Subjects & Goals</h2>
+      <p style="color:rgba(255,255,255,0.7); margin-bottom:20px;">Add your subjects. The system will prioritize those with the biggest gap between current and target marks.</p>
+      <div id="subjectsList"></div>
+      <button class="btn-secondary" onclick="addSubjectRow()"><i class="fas fa-plus"></i> Add Subject</button>
+      
+      <div style="display:flex; justify-content:space-between; margin-top:30px;">
+        <button class="btn-secondary" onclick="nextStep(1)"><i class="fas fa-arrow-left"></i> Back</button>
+        <button class="btn-primary" onclick="nextStep(3)">Next: Exams <i class="fas fa-arrow-right"></i></button>
       </div>
     </div>
-    <div class="form-group">
-      <label>Hours Available Per Week</label>
-      <input type="number" id="totalHours" value="10" min="1" max="40">
-    </div>
-    
-    <h3>Subjects & Marks</h3>
-    <div id="subjectsList">
-      <!-- Dynamic Subject Rows -->
-    </div>
-    <button class="btn-secondary" onclick="addSubjectRow()"><i class="fas fa-plus"></i> Add Subject</button>
 
-    <h3>Upcoming Exams</h3>
-    <div id="examsList">
-      <!-- Dynamic Exam Rows -->
+    <!-- Step 3: Exams -->
+    <div id="step3" class="wizard-step hidden">
+      <h2><i class="fas fa-calendar-alt"></i> Upcoming Exams</h2>
+      <p style="color:rgba(255,255,255,0.7); margin-bottom:20px;">Add your test and exam dates so the algorithm can prioritize accordingly.</p>
+      <div id="examsList"></div>
+      <button class="btn-secondary" onclick="addExamRow()"><i class="fas fa-plus"></i> Add Exam</button>
+      
+      <div style="display:flex; justify-content:space-between; margin-top:30px;">
+        <button class="btn-secondary" onclick="nextStep(2)"><i class="fas fa-arrow-left"></i> Back</button>
+        <button class="btn-primary" onclick="saveSetup()" style="width:auto;"><i class="fas fa-magic"></i> Generate My Plan</button>
+      </div>
     </div>
-    <button class="btn-secondary" onclick="addExamRow()"><i class="fas fa-plus"></i> Add Exam</button>
-
-    <button class="btn-primary" onclick="saveSetup()" style="margin-top:20px; width:100%;">Generate My Plan</button>
   </section>
 
   <!-- DASHBOARD -->
@@ -72,24 +270,24 @@
         <div class="stat-val" id="statTime">0h 0m</div>
       </div>
       <div class="stat-card">
-        <h3>Sessions Completed</h3>
+        <h3>Sessions Done</h3>
         <div class="stat-val" id="statSessions">0</div>
       </div>
       <div class="stat-card">
         <h3>Current Mode</h3>
-        <div class="stat-val" id="statMode">Standard</div>
+        <div class="stat-val" id="statMode" style="font-size:1.5rem; margin-top:10px;">Standard</div>
       </div>
     </div>
 
     <div class="mode-selector">
-      <button class="mode-btn active" onclick="setMode('standard')">Standard Plan</button>
-      <button class="mode-btn" onclick="setMode('catchup')">Catch-Up Plan</button>
-      <button class="mode-btn" onclick="setMode('cram')">Cram Mode</button>
+      <button class="mode-btn active" onclick="setMode('standard', this)">Standard Plan</button>
+      <button class="mode-btn" onclick="setMode('catchup', this)">Catch-Up Plan</button>
+      <button class="mode-btn" onclick="setMode('cram', this)">Cram Mode</button>
     </div>
 
-    <div class="schedule-container">
+    <div class="glass-card">
       <h2><i class="fas fa-calendar-alt"></i> Your Schedule</h2>
-      <div id="scheduleList" class="schedule-list">
+      <div id="scheduleList">
         <!-- Schedule Blocks Go Here -->
       </div>
     </div>
@@ -98,18 +296,340 @@
   <!-- ACTIVE TIMER MODAL -->
   <div id="timerModal" class="modal hidden">
     <div class="modal-content">
-      <h2 id="timerSubject">Subject Name</h2>
-      <p id="timerMethod">Study Method Description</p>
+      <h2 id="timerSubject" style="justify-content:center; font-size:1.5rem;">Subject Name</h2>
+      <p id="timerMethod" style="color:var(--sky); font-style:italic; margin-bottom:20px;">Study Method Description</p>
       <div class="timer-display" id="timerDisplay">00:00</div>
-      <div class="timer-controls">
+      <div style="display:flex; gap:15px; justify-content:center;">
         <button id="btnStartTimer" class="btn-primary"><i class="fas fa-play"></i> Start Session</button>
         <button id="btnStopTimer" class="btn-danger hidden"><i class="fas fa-stop"></i> I'm Done</button>
       </div>
+      <button onclick="closeTimer()" style="background:transparent; border:none; color:rgba(255,255,255,0.5); margin-top:20px; cursor:pointer; text-decoration:underline;">Cancel</button>
     </div>
   </div>
 
 </main>
 
-<script src="study-planner.js"></script>
+<script>
+// =========================================
+// CONFIG & STATE
+// =========================================
+const API_BASE = "https://studyplanner.buhle-1ce.workers.dev";
+const authHeaders = () => ({
+  "X-Session-Email": sessionStorage.getItem("p2p_email") || "",
+  "X-Session-Id": sessionStorage.getItem("p2p_sessionId") || "",
+  "Content-Type": "application/json"
+});
+
+let currentMode = 'standard';
+let timerInterval, timerSeconds = 0, activeBlockId = null;
+let allSubjects = []; // Store subjects globally for exam dropdowns
+
+// =========================================
+// INITIALIZATION
+// =========================================
+document.addEventListener('DOMContentLoaded', async () => {
+  initBackground();
+  await checkProfile();
+});
+
+async function checkProfile() {
+  try {
+    const res = await fetch(`${API_BASE}/api/planner/schedule?mode=standard`, { headers: authHeaders() });
+    const data = await res.json();
+    if (data.success && data.profile) {
+      document.getElementById('setupSection').classList.add('hidden');
+      document.getElementById('dashboardSection').classList.remove('hidden');
+      allSubjects = data.subjects || [];
+      renderSchedule(data.schedule);
+      loadStats();
+    } else {
+      showSetup();
+    }
+  } catch (e) {
+    console.error("Check profile error:", e);
+    showSetup();
+  }
+}
+
+function showSetup() {
+  document.getElementById('setupSection').classList.remove('hidden');
+  document.getElementById('dashboardSection').classList.add('hidden');
+  document.getElementById('subjectsList').innerHTML = '';
+  document.getElementById('examsList').innerHTML = '';
+  addSubjectRow(); 
+  nextStep(1);
+}
+
+// =========================================
+// WIZARD LOGIC
+// =========================================
+function nextStep(step) {
+  document.querySelectorAll('.wizard-step').forEach(el => el.classList.add('hidden'));
+  document.getElementById(`step${step}`).classList.remove('hidden');
+  document.querySelectorAll('.step-indicator').forEach((el, idx) => {
+    el.classList.toggle('active', idx + 1 === step);
+  });
+  if(step === 3) populateExamDropdowns();
+}
+
+function addSubjectRow() {
+  const div = document.createElement('div');
+  div.className = 'input-row';
+  div.innerHTML = `
+    <input type="text" placeholder="Subject Name (e.g. Math)" class="sub-name" style="flex:2;">
+    <input type="number" placeholder="Current %" class="sub-curr" min="0" max="100" style="flex:1;">
+    <input type="number" placeholder="Target %" class="sub-targ" min="0" max="100" style="flex:1;">
+    <select class="sub-diff" style="flex:1;">
+      <option value="1">Easy</option>
+      <option value="3" selected>Medium</option>
+      <option value="5">Hard</option>
+    </select>
+    <button class="btn-icon" onclick="this.parentElement.remove()"><i class="fas fa-trash"></i></button>
+  `;
+  document.getElementById('subjectsList').appendChild(div);
+}
+
+function addExamRow() {
+  const div = document.createElement('div');
+  div.className = 'input-row';
+  div.innerHTML = `
+    <select class="exam-sub-select" style="flex:2;"><option value="">Select Subject...</option></select>
+    <input type="date" class="exam-date" style="flex:1;">
+    <select class="exam-type" style="flex:1;">
+      <option value="test">Test</option>
+      <option value="exam">Exam</option>
+    </select>
+    <button class="btn-icon" onclick="this.parentElement.remove()"><i class="fas fa-trash"></i></button>
+  `;
+  document.getElementById('examsList').appendChild(div);
+}
+
+function populateExamDropdowns() {
+  // Collect subjects from UI
+  allSubjects = [];
+  document.querySelectorAll('#subjectsList .input-row').forEach(row => {
+    const name = row.querySelector('.sub-name').value.trim();
+    if(name) allSubjects.push({ name, id: 'sub-' + Math.random().toString(36).substr(2, 9) });
+  });
+
+  // Populate dropdowns
+  document.querySelectorAll('.exam-sub-select').forEach(select => {
+    const currentVal = select.value;
+    select.innerHTML = '<option value="">Select Subject...</option>';
+    allSubjects.forEach(s => {
+      const opt = document.createElement('option');
+      opt.value = s.id; opt.textContent = s.name;
+      select.appendChild(opt);
+    });
+    select.value = currentVal;
+  });
+}
+
+// =========================================
+// SAVE & GENERATE
+// =========================================
+async function saveSetup() {
+  const learningStyle = document.getElementById('learningStyle').value;
+  const times = Array.from(document.querySelectorAll('.checkbox-group input:checked')).map(cb => cb.value);
+  const totalHours = document.getElementById('totalHours').value;
+
+  if(times.length === 0) { alert("Please select at least one available time."); return; }
+
+  const subjects = [];
+  document.querySelectorAll('#subjectsList .input-row').forEach(row => {
+    const name = row.querySelector('.sub-name').value.trim();
+    if(name) {
+      subjects.push({
+        id: 'sub-' + Math.random().toString(36).substr(2, 9),
+        name: name,
+        current_mark: parseFloat(row.querySelector('.sub-curr').value) || 0,
+        target_mark: parseFloat(row.querySelector('.sub-targ').value) || 100,
+        difficulty: parseInt(row.querySelector('.sub-diff').value)
+      });
+    }
+  });
+
+  if(subjects.length === 0) { alert("Please add at least one subject."); return; }
+
+  const exams = [];
+  document.querySelectorAll('#examsList .input-row').forEach(row => {
+    const subId = row.querySelector('.exam-sub-select').value;
+    const date = row.querySelector('.exam-date').value;
+    if(subId && date) {
+      exams.push({
+        id: 'exam-' + Math.random().toString(36).substr(2, 9),
+        subject_id: subId,
+        date: date,
+        type: row.querySelector('.exam-type').value
+      });
+    }
+  });
+
+  const payload = { learning_style: learningStyle, preferred_times: times, total_hours: parseInt(totalHours), subjects, exams };
+  
+  const btn = document.querySelector('#step3 .btn-primary');
+  const originalText = btn.innerHTML;
+  btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Generating...';
+  btn.disabled = true;
+  
+  try {
+    const res = await fetch(`${API_BASE}/api/planner/setup`, { method:'POST', headers: authHeaders(), body: JSON.stringify(payload) });
+    const data = await res.json();
+    if(!res.ok) throw new Error(data.error || "Failed to save");
+    checkProfile(); 
+  } catch(e) { 
+    alert("Error: " + e.message); 
+    btn.innerHTML = originalText; 
+    btn.disabled = false;
+  }
+}
+
+// =========================================
+// DASHBOARD LOGIC
+// =========================================
+function setMode(mode, btnElement) {
+  currentMode = mode;
+  document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active'));
+  btnElement.classList.add('active');
+  document.getElementById('statMode').textContent = mode.charAt(0).toUpperCase() + mode.slice(1);
+  loadSchedule();
+}
+
+async function loadSchedule() {
+  const list = document.getElementById('scheduleList');
+  list.innerHTML = '<div style="text-align:center; padding:40px;"><i class="fas fa-spinner fa-spin fa-2x" style="color:var(--green)"></i></div>';
+  
+  try {
+    const res = await fetch(`${API_BASE}/api/planner/schedule?mode=${currentMode}`, { headers: authHeaders() });
+    const data = await res.json();
+    if (data.success) {
+      allSubjects = data.subjects || [];
+      renderSchedule(data.schedule);
+    } else {
+      list.innerHTML = '<p style="text-align:center; color:#ff4757;">Error loading schedule.</p>';
+    }
+  } catch(e) {
+    list.innerHTML = '<p style="text-align:center; color:#ff4757;">Connection error.</p>';
+  }
+}
+
+function renderSchedule(schedule) {
+  const list = document.getElementById('scheduleList');
+  list.innerHTML = '';
+  if (!schedule || !schedule.length) {
+    list.innerHTML = '<p style="text-align:center; color:rgba(255,255,255,0.6); padding:40px;">No blocks generated. Try adding exams or changing modes.</p>';
+    return;
+  }
+  
+  const grouped = schedule.reduce((acc, block) => {
+    (acc[block.day] = acc[block.day] || []).push(block);
+    return acc;
+  }, {});
+
+  for (const [day, blocks] of Object.entries(grouped)) {
+    const dayHeader = document.createElement('div');
+    dayHeader.className = 'day-header';
+    dayHeader.innerHTML = `<h3>${day}</h3>`;
+    list.appendChild(dayHeader);
+    
+    blocks.forEach(block => {
+      const el = document.createElement('div');
+      el.className = `schedule-block mode-${block.mode}`;
+      el.innerHTML = `
+        <div class="block-info">
+          <h4>${block.subject_name}</h4>
+          <p><i class="fas fa-clock"></i> ${block.time_slot} • ${block.duration} mins</p>
+          <p class="method-text"><i class="fas fa-lightbulb"></i> ${block.study_method}</p>
+        </div>
+        <button class="btn-start" onclick="openTimer('${block.id}', '${block.subject_name.replace(/'/g, "\\'")}', '${block.study_method.replace(/'/g, "\\'")}', '${block.mode}')">
+          <i class="fas fa-play"></i> Start
+        </button>
+      `;
+      list.appendChild(el);
+    });
+  }
+}
+
+async function loadStats() {
+  try {
+    const res = await fetch(`${API_BASE}/api/planner/stats`, { headers: authHeaders() });
+    const data = await res.json();
+    if (data.success && data.stats) {
+      const mins = data.stats.total_mins || 0;
+      document.getElementById('statTime').textContent = `${Math.floor(mins/60)}h ${mins%60}m`;
+      document.getElementById('statSessions').textContent = data.stats.sessions || 0;
+    }
+  } catch(e) {}
+}
+
+// =========================================
+// TIMER LOGIC
+// =========================================
+function openTimer(id, subject, method, mode) {
+  activeBlockId = id;
+  document.getElementById('timerSubject').textContent = subject;
+  document.getElementById('timerMethod').textContent = method;
+  document.getElementById('timerModal').classList.remove('hidden');
+  timerSeconds = 0;
+  updateTimerDisplay();
+  document.getElementById('btnStartTimer').classList.remove('hidden');
+  document.getElementById('btnStopTimer').classList.add('hidden');
+}
+
+function closeTimer() {
+  clearInterval(timerInterval);
+  document.getElementById('timerModal').classList.add('hidden');
+}
+
+function startTimerCount() {
+  document.getElementById('btnStartTimer').classList.add('hidden');
+  document.getElementById('btnStopTimer').classList.remove('hidden');
+  timerInterval = setInterval(() => {
+    timerSeconds++;
+    updateTimerDisplay();
+  }, 1000);
+}
+
+async function stopTimerCount() {
+  clearInterval(timerInterval);
+  const btn = document.getElementById('btnStopTimer');
+  btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Saving...';
+  
+  try {
+    await fetch(`${API_BASE}/api/planner/log`, {
+      method: 'POST',
+      headers: authHeaders(),
+      body: JSON.stringify({ subject_id: activeBlockId, duration: Math.floor(timerSeconds/60), mode: currentMode })
+    });
+    closeTimer();
+    loadStats();
+    // Optional: Show a quick success toast
+  } catch(e) {
+    alert("Failed to save session");
+    btn.innerHTML = '<i class="fas fa-stop"></i> I\'m Done';
+  }
+}
+
+function updateTimerDisplay() {
+  const m = Math.floor(timerSeconds / 60).toString().padStart(2, '0');
+  const s = (timerSeconds % 60).toString().padStart(2, '0');
+  document.getElementById('timerDisplay').textContent = `${m}:${s}`;
+}
+
+document.getElementById('btnStartTimer').addEventListener('click', startTimerCount);
+document.getElementById('btnStopTimer').addEventListener('click', stopTimerCount);
+
+// =========================================
+// BACKGROUND ANIMATION
+// =========================================
+function initBackground(){
+  const c=document.getElementById('bgCanvas'),x=c.getContext('2d');let w,h,m={x:0,y:0},p=[];
+  const syms=["📚","✏️","🎓","📐","📅","⏳"];
+  const rs=()=>{w=c.width=innerWidth;h=c.height=innerHeight};rs();addEventListener("resize",rs);addEventListener("mousemove",e=>{m.x=e.clientX;m.y=e.clientY});
+  class P{constructor(){this.x=Math.random()*w;this.y=Math.random()*h;this.s=Math.random()*20+15;this.vx=(Math.random()-.5)*.5;this.vy=(Math.random()-.5)*.5;this.sym=syms[Math.random()*syms.length|0];this.o=Math.random()*.25+.08}u(){const dx=m.x-this.x,dy=m.y-this.y,d=Math.hypot(dx,dy);if(d<140){this.x-=dx*.02;this.y-=dy*.02}this.x+=this.vx;this.y+=this.vy;if(this.x<0)this.x=w;if(this.x>w)this.x=0;if(this.y<0)this.y=h;if(this.y>h)this.y=0}d(){x.save();x.globalAlpha=this.o;x.font=this.s+"px Arial";x.textAlign="center";x.textBaseline="middle";x.fillText(this.sym,this.x,this.y);x.restore()}}
+  for(let i=0;i<30;i++)p.push(new P());
+  (function loop(){x.clearRect(0,0,w,h);p.forEach(q=>{q.u();q.d()});requestAnimationFrame(loop)})();
+}
+</script>
 </body>
 </html>

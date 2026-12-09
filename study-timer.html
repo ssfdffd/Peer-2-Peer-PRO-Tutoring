@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Study Timer & Tools | Peer-2-Peer PRO</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="study-timer.css">
+</head>
+<body>
+
+<canvas id="bgCanvas"></canvas>
+<div class="bg-gradient"></div>
+
+<nav class="glass-nav">
+  <a href="student-portal.html" class="logo-container">
+    <div class="logo-badge">P2P</div>
+    <span class="logo-glow">Peer-2-Peer <span class="premium">PRO</span></span>
+  </a>
+  <button class="back-button" onclick="location.href='student-portal.html'"><i class="fas fa-arrow-left"></i><span>Back</span></button>
+</nav>
+
+<main class="container">
+  <header class="page-header">
+    <h1><i class="fas fa-hourglass-half"></i> Focus Zone</h1>
+    <p>Customize your environment, track your time, and capture your thoughts.</p>
+  </header>
+
+  <!-- CONTROL PANEL -->
+  <section class="control-panel">
+    <div class="panel-section">
+      <h3><i class="fas fa-clock"></i> Technique</h3>
+      <div class="option-grid" id="techniqueGrid">
+        <button class="opt-btn active" data-tech="pomodoro">Pomodoro (25/5)</button>
+        <button class="opt-btn" data-tech="52-17">52/17 Rule</button>
+        <button class="opt-btn" data-tech="90-min">90-Min Deep Work</button>
+        <button class="opt-btn" data-tech="flowtime">Flowtime</button>
+        <button class="opt-btn" data-tech="custom">Custom</button>
+      </div>
+    </div>
+
+    <div class="panel-section">
+      <h3><i class="fas fa-palette"></i> Visual Progress</h3>
+      <div class="option-grid" id="visualGrid">
+        <button class="opt-btn active" data-vis="hourglass">Hourglass</button>
+        <button class="opt-btn" data-vis="tree">Growing Tree</button>
+        <button class="opt-btn" data-vis="glass">Filling Glass</button>
+        <button class="opt-btn" data-vis="melt">Melting Ice</button>
+        <button class="opt-btn" data-vis="color">Color Shift</button>
+      </div>
+    </div>
+
+    <div class="panel-section">
+      <h3><i class="fas fa-music"></i> Ambient Mood</h3>
+      <div class="audio-mixer">
+        <div class="sound-row"><label><i class="fas fa-cloud-rain"></i> Rain</label><input type="range" class="vol-slider" data-sound="rain" min="0" max="100" value="0"></div>
+        <div class="sound-row"><label><i class="fas fa-tree"></i> Forest</label><input type="range" class="vol-slider" data-sound="forest" min="0" max="100" value="0"></div>
+        <div class="sound-row"><label><i class="fas fa-water"></i> Ocean</label><input type="range" class="vol-slider" data-sound="ocean" min="0" max="100" value="0"></div>
+        <div class="sound-row"><label><i class="fas fa-campground"></i> Campfire</label><input type="range" class="vol-slider" data-sound="fire" min="0" max="100" value="0"></div>
+        <div class="sound-row"><label><i class="fas fa-wind"></i> Breeze</label><input type="range" class="vol-slider" data-sound="breeze" min="0" max="100" value="0"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TIMER DISPLAY -->
+  <section class="timer-display-section">
+    <div class="visual-container" id="visualContainer">
+      <!-- SVG Hourglass (Default) -->
+      <svg id="vis-hourglass" class="visual-svg active" viewBox="0 0 100 150">
+        <path d="M20,10 L80,10 L55,75 L80,140 L20,140 L45,75 Z" fill="none" stroke="rgba(255,255,255,0.2)" stroke-width="2"/>
+        <path id="sand-top" d="M25,15 L75,15 L55,70 Z" fill="#32cd32"/>
+        <path id="sand-bottom" d="M45,80 L55,80 L75,135 L25,135 Z" fill="#32cd32" transform="scale(1, 0) translate(0, 80)"/>
+      </svg>
+      
+      <!-- Growing Tree -->
+      <svg id="vis-tree" class="visual-svg" viewBox="0 0 100 100">
+        <path id="tree-trunk" d="M50,90 L50,50" stroke="#8B4513" stroke-width="4" stroke-dasharray="40" stroke-dashoffset="40"/>
+        <circle id="tree-leaves" cx="50" cy="40" r="30" fill="#32cd32" opacity="0" transform="scale(0)"/>
+      </svg>
+
+      <!-- Filling Glass -->
+      <svg id="vis-glass" class="visual-svg" viewBox="0 0 100 100">
+        <path d="M20,10 L30,90 L70,90 L80,10" fill="none" stroke="rgba(255,255,255,0.5)" stroke-width="2"/>
+        <rect id="water-level" x="31" y="89" width="38" height="0" fill="#7fdff0" opacity="0.8"/>
+      </svg>
+
+      <!-- Melting Ice -->
+      <div id="vis-melt" class="visual-div">
+        <div class="ice-cube"></div>
+        <div class="puddle"></div>
+      </div>
+
+      <!-- Color Shift Background -->
+      <div id="vis-color" class="visual-div color-shift-bg"></div>
+    </div>
+
+    <div class="timer-info">
+      <div class="time-text" id="timeDisplay">25:00</div>
+      <div class="status-text" id="statusText">Focus Time</div>
+      <div class="timer-controls">
+        <button id="btnStart" class="ctrl-btn start"><i class="fas fa-play"></i> Start</button>
+        <button id="btnPause" class="ctrl-btn" disabled><i class="fas fa-pause"></i> Pause</button>
+        <button id="btnReset" class="ctrl-btn"><i class="fas fa-redo"></i> Reset</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- TOOLS: WHITEBOARD & NOTEPAD -->
+  <section class="tools-section">
+    <div class="tools-tabs">
+      <button class="tab-btn active" data-tab="notepad"><i class="fas fa-sticky-note"></i> Notepad</button>
+      <button class="tab-btn" data-tab="whiteboard"><i class="fas fa-chalkboard"></i> Whiteboard</button>
+    </div>
+
+    <!-- NOTEPAD -->
+    <div class="tool-content active" id="tab-notepad">
+      <div class="notepad-toolbar">
+        <button id="btnDictate" class="tool-btn"><i class="fas fa-microphone"></i> Dictate (Speech-to-Text)</button>
+        <button id="btnClearNote" class="tool-btn"><i class="fas fa-trash"></i> Clear</button>
+        <span id="dictateStatus" class="status-indicator"></span>
+      </div>
+      <div class="notepad-paper" id="notepad" contenteditable="true" placeholder="Start typing or click Dictate..."></div>
+    </div>
+
+    <!-- WHITEBOARD -->
+    <div class="tool-content" id="tab-whiteboard">
+      <div class="whiteboard-toolbar">
+        <div class="tool-group">
+          <button class="wb-tool active" data-tool="brush"><i class="fas fa-pen"></i></button>
+          <button class="wb-tool" data-tool="eraser"><i class="fas fa-eraser"></i></button>
+          <button class="wb-tool" data-tool="rect"><i class="fas fa-square"></i></button>
+          <button class="wb-tool" data-tool="circle"><i class="fas fa-circle"></i></button>
+          <button class="wb-tool" data-tool="text"><i class="fas fa-font"></i></button>
+        </div>
+        <div class="tool-group">
+          <input type="color" id="wbColor" value="#32cd32">
+          <select id="wbSize">
+            <option value="2">Thin</option>
+            <option value="5" selected>Medium</option>
+            <option value="10">Thick</option>
+          </select>
+        </div>
+        <div class="tool-group">
+          <button id="btnClearCanvas" class="tool-btn"><i class="fas fa-trash"></i> Clear Board</button>
+          <button id="btnSaveCanvas" class="tool-btn"><i class="fas fa-download"></i> Save</button>
+        </div>
+      </div>
+      <div class="canvas-container">
+        <canvas id="whiteboardCanvas"></canvas>
+        <input type="text" id="canvasTextInput" class="hidden-input" placeholder="Type text...">
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- Audio Elements (Placeholders - Upload actual MP3s to R2 and update src) -->
+<audio id="audio-rain" loop src="https://cdn.pixabay.com/download/audio/2022/05/13/audio_257112e270.mp3"></audio>
+<audio id="audio-forest" loop src="https://cdn.pixabay.com/download/audio/2021/09/06/audio_343201020e.mp3"></audio>
+<audio id="audio-ocean" loop src="https://cdn.pixabay.com/download/audio/2022/02/07/audio_6e8b0a8508.mp3"></audio>
+<audio id="audio-fire" loop src="https://cdn.pixabay.com/download/audio/2022/01/18/audio_d0c6ff1bab.mp3"></audio>
+<audio id="audio-breeze" loop src="https://cdn.pixabay.com/download/audio/2022/10/25/audio_946e490c7a.mp3"></audio>
+
+<script src="study-timer.js"></script>
+</body>
+</html>

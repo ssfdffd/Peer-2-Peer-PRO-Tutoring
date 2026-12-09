@@ -333,4 +333,297 @@ function initNotepad() {
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
   if (!SR) {
     btnDictate.disabled = true;
-    btnDictate
+    btnDictate.textContent = 'Dictation not supported';
+    return;
+  }
+
+  const recognition = new SR();
+  recognition.continuous = true;
+  recognition.interimResults = true;
+  recognition.lang = 'en-ZA';
+
+  let manualStop = false;
+  let running = false;
+
+  btnDictate.addEventListener('click', () => {
+    if (running) {
+      manualStop = true;
+      try { recognition.stop(); } catch (e) {}
+    } else {
+      manualStop = false;
+      try { recognition.start(); } catch (e) {}
+    }
+  });
+
+  recognition.onstart = () => {
+    running = true;
+    btnDictate.innerHTML = '<i class="fas fa-stop"></i> Stop Dictation';
+    if (status) status.textContent = 'Listening...';
+  };
+
+  recognition.onresult = (event) => {
+    let finalTranscript = '';
+    for (let i = event.resultIndex; i < event.results.length; i++) {
+      if (event.results[i].isFinal) finalTranscript += event.results[i][0].transcript + ' ';
+    }
+    if (finalTranscript) {
+      notepad.innerHTML += finalTranscript;
+      try { localStorage.setItem('p2p_notepad', notepad.innerHTML); } catch (e) {}
+      notepad.scrollTop = notepad.scrollHeight;
+    }
+  };
+
+  recognition.onerror = (e) => {
+    if (status) status.textContent = 'Error: ' + e.error;
+    if (e.error === 'not-allowed' || e.error === 'service-not-allowed') manualStop = true;
+  };
+
+  recognition.onend = () => {
+    running = false;
+    btnDictate.innerHTML = '<i class="fas fa-microphone"></i> Dictate';
+    if (!manualStop) {
+      try { recognition.start(); } catch (e) {
+        if (status) status.textContent = '';
+      }
+    } else {
+      if (status) status.textContent = '';
+    }
+  };
+}
+
+// ---------- 5. WHITEBOARD ENGINE ----------
+function initWhiteboard() {
+  const canvas = document.getElementById('whiteboardCanvas');
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d', { willReadFrequently: true });
+  const container = canvas.parentElement;
+  const textInput = document.getElementById('canvasTextInput');
+  let snapshotBeforeResize = null;
+
+  function resize() {
+    const newW = container.clientWidth;
+    const newH = container.clientHeight;
+    if (newW === 0 || newH === 0) return;
+    if (canvas.width === newW && canvas.height === newH) return;
+
+    if (canvas.width && canvas.height) {
+      try { snapshotBeforeResize = ctx.getImageData(0, 0, canvas.width, canvas.height); } catch (e) {}
+    }
+    canvas.width = newW;
+    canvas.height = newH;
+    ctx.fillStyle = '#fff';
+    ctx.fillRect(0, 0, newW, newH);
+    if (snapshotBeforeResize) {
+      try { ctx.putImageData(snapshotBeforeResize, 0, 0); } catch (e) {}
+      snapshotBeforeResize = null;
+    }
+  }
+  resize();
+  window.addEventListener('resize', resize);
+
+  let isDrawing = false;
+  let lastX = 0, lastY = 0;
+  let startX = 0, startY = 0;
+  let currentTool = 'brush';
+  let color = '#32cd32';
+  let size = 5;
+  let previewSnapshot = null;
+
+  document.querySelectorAll('.wb-tool').forEach(t => t.addEventListener('click', (e) => {
+    document.querySelectorAll('.wb-tool').forEach(b => b.classList.remove('active'));
+    const btn = e.currentTarget;
+    btn.classList.add('active');
+    currentTool = btn.dataset.tool;
+    textInput.style.display = currentTool === 'text' ? 'block' : 'none';
+  }));
+
+  document.getElementById('wbColor').addEventListener('input', e => color = e.target.value);
+  document.getElementById('wbSize').addEventListener('change', e => size = parseInt(e.target.value, 10));
+
+  function getPos(e) {
+    const rect = canvas.getBoundingClientRect();
+    const scaleX = canvas.width / rect.width;
+    const scaleY = canvas.height / rect.height;
+    return {
+      x: (e.clientX - rect.left) * scaleX,
+      y: (e.clientY - rect.top) * scaleY,
+      cssX: e.clientX - rect.left,
+      cssY: e.clientY - rect.top
+    };
+  }
+
+  canvas.addEventListener('pointerdown', (e) => {
+    const { x, y, cssX, cssY } = getPos(e);
+    lastX = x; lastY = y; startX = x; startY = y;
+
+    if (currentTool === 'text') {
+      textInput.style.left = cssX + 'px';
+      textInput.style.top = cssY + 'px';
+      textInput.style.display = 'block';
+      textInput.focus();
+      return;
+    }
+
+    isDrawing = true;
+    try { canvas.setPointerCapture(e.pointerId); } catch (err) {}
+
+    if (currentTool === 'rect' || currentTool === 'circle') {
+      try { previewSnapshot = ctx.getImageData(0, 0, canvas.width, canvas.height); } catch (err) {}
+    }
+  });
+
+  canvas.addEventListener('pointermove', (e) => {
+    if (!isDrawing) return;
+    const { x, y } = getPos(e);
+
+    ctx.strokeStyle = currentTool === 'eraser' ? '#fff' : color;
+    ctx.lineWidth = size;
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+
+    if (currentTool === 'brush' || currentTool === 'eraser') {
+      ctx.beginPath();
+      ctx.moveTo(lastX, lastY);
+      ctx.lineTo(x, y);
+      ctx.stroke();
+      lastX = x; lastY = y;
+    } else if (previewSnapshot) {
+      try { ctx.putImageData(previewSnapshot, 0, 0); } catch (err) {}
+      if (currentTool === 'rect') {
+        ctx.strokeRect(startX, startY, x - startX, y - startY);
+      } else if (currentTool === 'circle') {
+        const r = Math.hypot(x - startX, y - startY);
+        ctx.beginPath();
+        ctx.arc(startX, startY, r, 0, 2 * Math.PI);
+        ctx.stroke();
+      }
+    }
+  });
+
+  function endDraw(e) {
+    if (!isDrawing) return;
+    isDrawing = false;
+    previewSnapshot = null;
+    if (e && e.pointerId !== undefined) {
+      try { canvas.releasePointerCapture(e.pointerId); } catch (err) {}
+    }
+  }
+
+  canvas.addEventListener('pointerup', endDraw);
+  canvas.addEventListener('pointercancel', endDraw);
+  canvas.addEventListener('pointerleave', endDraw);
+
+  textInput.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') {
+      const x = parseFloat(textInput.style.left) || 0;
+      const y = parseFloat(textInput.style.top) || 0;
+      ctx.fillStyle = color;
+      ctx.font = `${size * 3}px Inter, sans-serif`;
+      ctx.textBaseline = 'top';
+      ctx.fillText(textInput.value, x, y);
+      textInput.value = '';
+      textInput.style.display = 'none';
+    }
+    if (e.key === 'Escape') {
+      textInput.value = '';
+      textInput.style.display = 'none';
+    }
+  });
+
+  document.getElementById('btnClearCanvas').addEventListener('click', () => {
+    if (confirm('Clear whiteboard?')) {
+      ctx.fillStyle = '#fff';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+    }
+  });
+
+  document.getElementById('btnSaveCanvas').addEventListener('click', () => {
+    const link = document.createElement('a');
+    link.download = `whiteboard-${Date.now()}.png`;
+    link.href = canvas.toDataURL('image/png');
+    link.click();
+  });
+}
+
+// ---------- 6. TABS & BACKGROUND ----------
+function initTabs() {
+  document.querySelectorAll('.tab-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.tool-content').forEach(c => c.classList.remove('active'));
+      btn.classList.add('active');
+      const tab = document.getElementById(`tab-${btn.dataset.tab}`);
+      if (tab) tab.classList.add('active');
+    });
+  });
+}
+
+function initBackground() {
+  const c = document.getElementById('bgCanvas');
+  if (!c) return;
+  const x = c.getContext('2d');
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let w, h;
+  const mouse = { x: -9999, y: -9999 };
+  const syms = ['📚', '✏️', '🎓', '⏳', '🌳', '💧'];
+  const particles = [];
+
+  const resize = () => {
+    w = c.width = window.innerWidth;
+    h = c.height = window.innerHeight;
+  };
+  resize();
+  window.addEventListener('resize', resize);
+  window.addEventListener('mousemove', e => { mouse.x = e.clientX; mouse.y = e.clientY; });
+
+  class P {
+    constructor() {
+      this.x = Math.random() * w;
+      this.y = Math.random() * h;
+      this.size = Math.random() * 18 + 14;
+      this.vx = (Math.random() - 0.5) * 0.4;
+      this.vy = (Math.random() - 0.5) * 0.4;
+      this.sym = syms[(Math.random() * syms.length) | 0];
+      this.o = Math.random() * 0.15 + 0.05;
+    }
+    update() {
+      const dx = mouse.x - this.x;
+      const dy = mouse.y - this.y;
+      const d = Math.hypot(dx, dy);
+      if (d < 150 && d > 0.1) {
+        this.x -= (dx / d) * 1.2;
+        this.y -= (dy / d) * 1.2;
+      }
+      this.x += this.vx;
+      this.y += this.vy;
+      if (this.x < -30) this.x = w + 30;
+      if (this.x > w + 30) this.x = -30;
+      if (this.y < -30) this.y = h + 30;
+      if (this.y > h + 30) this.y = -30;
+    }
+    draw() {
+      x.globalAlpha = this.o;
+      x.font = `${this.size}px Arial`;
+      x.fillText(this.sym, this.x, this.y);
+    }
+  }
+
+  for (let i = 0; i < 22; i++) particles.push(new P());
+
+  function loop() {
+    x.clearRect(0, 0, w, h);
+    for (let i = 0; i < particles.length; i++) {
+      particles[i].update();
+      particles[i].draw();
+    }
+    requestAnimationFrame(loop);
+  }
+  if (!reduceMotion) loop();
+}
+
+// ---------- 7. CLEANUP ----------
+function initCleanup() {
+  window.addEventListener('beforeunload', () => {
+    if (timerState.interval) clearInterval(timerState.interval);
+  });
+}

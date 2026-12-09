@@ -1,236 +1,115 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Study Planner | Peer-2-Peer PRO</title>
-    <link rel="stylesheet" href="study-planner.css">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
-    <link rel="icon" type="image/png" sizes="512x512" href="android-chrome-512x512.png">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Study Planner | Peer-2-Peer PRO</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="study-planner.css">
 </head>
+<body>
 
-<body class="planner-body light-mode">
-    <nav id="navbar">
-        <div class="nav-left">
-            <button class="back-btn" onclick="goBack()">
-                <i class="fas fa-arrow-left"></i> Back
-            </button>
-        </div>
-        <a href="index.html" class="logo">
-            <img src="android-chrome-512x512.png" alt="Peer-2-Peer PRO Logo">
-            Peer-2-Peer <span class="pro-text">PRO</span>
-        </a>
-        <div class="nav-right">
-            <!-- Empty for spacing -->
-        </div>
-    </nav>
+<canvas id="bgCanvas"></canvas>
+<div class="bg-gradient"></div>
 
-    <main class="planner-container">
-        <!-- Header with Quote -->
-        <div class="quote-header" id="quoteHeader">
-            <i class="fas fa-quote-left"></i>
-            <p id="motivationQuote">Loading inspiration...</p>
-            <span id="quoteAuthor"></span>
-            <button class="refresh-quote" onclick="refreshQuote()">
-                <i class="fas fa-sync-alt"></i>
-            </button>
-        </div>
+<nav class="glass-nav">
+  <a href="student-portal.html" class="logo-container">
+    <div class="logo-badge">P2P</div>
+    <span class="logo-glow">Peer-2-Peer <span class="premium">PRO</span></span>
+  </a>
+  <button class="back-button" onclick="location.href='student-portal.html'"><i class="fas fa-arrow-left"></i><span>Back</span></button>
+</nav>
 
-        <!-- Study Timer Section -->
-        <div class="timer-section">
-            <h2><i class="fas fa-clock"></i> Study Timer</h2>
-            <div class="timer-container">
-                <div class="timer-display" id="timerDisplay">45:00</div>
-                <div class="timer-controls">
-                    <button class="timer-btn start" onclick="startTimer()">
-                        <i class="fas fa-play"></i> Start
-                    </button>
-                    <button class="timer-btn pause" onclick="pauseTimer()">
-                        <i class="fas fa-pause"></i> Pause
-                    </button>
-                    <button class="timer-btn reset" onclick="resetTimer()">
-                        <i class="fas fa-redo"></i> Reset
-                    </button>
-                </div>
-                <div class="session-selector">
-                    <label for="sessionLength">Session Length (minutes):</label>
-                    <input type="number" id="sessionLength" min="5" max="120" value="45"
-                        onchange="updateTimerDisplay()">
-                </div>
-                <div class="break-tip" id="breakTip">
-                    <i class="fas fa-coffee"></i>
-                    <span>Take a break! Tip: Stretch for 5 minutes</span>
-                </div>
-            </div>
-        </div>
+<main class="container">
+  
+  <!-- SETUP WIZARD (Shows if no profile exists) -->
+  <section id="setupSection" class="card hidden">
+    <h2><i class="fas fa-user-graduate"></i> Study Profile Setup</h2>
+    <div class="form-group">
+      <label>Learning Style</label>
+      <select id="learningStyle">
+        <option value="visual">Visual (Diagrams, Colors, Reading)</option>
+        <option value="audio">Audio (Listening, Discussing, Recordings)</option>
+        <option value="active">Active (Doing, Building, Practice Problems)</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label>Available Times (Select all that apply)</label>
+      <div class="checkbox-group">
+        <label><input type="checkbox" value="morning" checked> Mornings (06:00 - 12:00)</label>
+        <label><input type="checkbox" value="midday" checked> Middays (12:00 - 15:00)</label>
+        <label><input type="checkbox" value="afternoon" checked> After School (15:00 - 18:00)</label>
+        <label><input type="checkbox" value="evening"> Evenings (18:00 - 21:00)</label>
+        <label><input type="checkbox" value="crossnight"> Cross-Night (21:00 - 00:00)</label>
+      </div>
+    </div>
+    <div class="form-group">
+      <label>Hours Available Per Week</label>
+      <input type="number" id="totalHours" value="10" min="1" max="40">
+    </div>
+    
+    <h3>Subjects & Marks</h3>
+    <div id="subjectsList">
+      <!-- Dynamic Subject Rows -->
+    </div>
+    <button class="btn-secondary" onclick="addSubjectRow()"><i class="fas fa-plus"></i> Add Subject</button>
 
-        <!-- User Preferences Form -->
-        <div class="preferences-section">
-            <h2><i class="fas fa-user-cog"></i> Your Study Preferences</h2>
-            <form id="preferencesForm" class="preferences-form">
-                <div class="form-grid">
-                    <div class="form-group">
-                        <label>Study Environment:</label>
-                        <select id="studyEnvironment">
-                            <option value="quiet">Quiet (library, private room)</option>
-                            <option value="noisy">Can study with noise</option>
-                            <option value="flexible">Flexible</option>
-                        </select>
-                    </div>
+    <h3>Upcoming Exams</h3>
+    <div id="examsList">
+      <!-- Dynamic Exam Rows -->
+    </div>
+    <button class="btn-secondary" onclick="addExamRow()"><i class="fas fa-plus"></i> Add Exam</button>
 
-                    <div class="form-group">
-                        <label>Distraction Level (1-5):</label>
-                        <input type="range" id="distractionLevel" min="1" max="5" value="3">
-                        <span id="distractionValue">3 - Moderate</span>
-                    </div>
+    <button class="btn-primary" onclick="saveSetup()" style="margin-top:20px; width:100%;">Generate My Plan</button>
+  </section>
 
-                    <div class="form-group">
-                        <label>Daily Chores/Responsibilities:</label>
-                        <input type="checkbox" id="dailyChores">
-                        <label for="dailyChores" class="checkbox-label">Yes, I have daily chores</label>
-                        <textarea id="choresDescription" placeholder="Describe your typical chores..."
-                            style="display: none;"></textarea>
-                    </div>
+  <!-- DASHBOARD -->
+  <section id="dashboardSection" class="hidden">
+    <div class="stats-row">
+      <div class="stat-card">
+        <h3>Total Study Time</h3>
+        <div class="stat-val" id="statTime">0h 0m</div>
+      </div>
+      <div class="stat-card">
+        <h3>Sessions Completed</h3>
+        <div class="stat-val" id="statSessions">0</div>
+      </div>
+      <div class="stat-card">
+        <h3>Current Mode</h3>
+        <div class="stat-val" id="statMode">Standard</div>
+      </div>
+    </div>
 
-                    <div class="form-group">
-                        <label>Support at Home (1-5):</label>
-                        <input type="range" id="supportLevel" min="1" max="5" value="3">
-                        <span id="supportValue">3 - Some support</span>
-                    </div>
+    <div class="mode-selector">
+      <button class="mode-btn active" onclick="setMode('standard')">Standard Plan</button>
+      <button class="mode-btn" onclick="setMode('catchup')">Catch-Up Plan</button>
+      <button class="mode-btn" onclick="setMode('cram')">Cram Mode</button>
+    </div>
 
-                    <div class="form-group">
-                        <label>Preferred Session Length:</label>
-                        <input type="number" id="preferredSessionLength" min="15" max="120" value="45">
-                    </div>
+    <div class="schedule-container">
+      <h2><i class="fas fa-calendar-alt"></i> Your Schedule</h2>
+      <div id="scheduleList" class="schedule-list">
+        <!-- Schedule Blocks Go Here -->
+      </div>
+    </div>
+  </section>
 
-                    <div class="form-group">
-                        <label>Break Frequency (minutes):</label>
-                        <input type="number" id="breakFrequency" min="5" max="60" value="10">
-                    </div>
+  <!-- ACTIVE TIMER MODAL -->
+  <div id="timerModal" class="modal hidden">
+    <div class="modal-content">
+      <h2 id="timerSubject">Subject Name</h2>
+      <p id="timerMethod">Study Method Description</p>
+      <div class="timer-display" id="timerDisplay">00:00</div>
+      <div class="timer-controls">
+        <button id="btnStartTimer" class="btn-primary"><i class="fas fa-play"></i> Start Session</button>
+        <button id="btnStopTimer" class="btn-danger hidden"><i class="fas fa-stop"></i> I'm Done</button>
+      </div>
+    </div>
+  </div>
 
-                    <div class="form-group">
-                        <label>Cross-Night Preference:</label>
-                        <input type="checkbox" id="crossNightPreference">
-                        <label for="crossNightPreference" class="checkbox-label">I study better at night</label>
-                    </div>
-                </div>
-                <button type="submit" class="save-preferences-btn">
-                    <i class="fas fa-save"></i> Save Preferences
-                </button>
-            </form>
-        </div>
+</main>
 
-        <!-- Subjects Section -->
-        <div class="subjects-section">
-            <h2><i class="fas fa-book"></i> Your Subjects</h2>
-            <button class="add-subject-btn" onclick="addSubject()">
-                <i class="fas fa-plus"></i> Add Subject
-            </button>
-            <div id="subjectsList" class="subjects-list">
-                <!-- Subjects will be added here dynamically -->
-            </div>
-        </div>
-
-        <!-- Study Plan Display -->
-        <div class="plan-section">
-            <h2><i class="fas fa-calendar-alt"></i> Your Personalized Study Plan</h2>
-            <button class="generate-plan-btn" onclick="generatePlan()">
-                <i class="fas fa-magic"></i> Generate Study Plan
-            </button>
-            <div id="studyPlan" class="study-plan">
-                <!-- Study plan will be displayed here -->
-            </div>
-        </div>
-
-        <!-- Study Sessions Log -->
-        <div class="sessions-section">
-            <h2><i class="fas fa-history"></i> Study Sessions</h2>
-            <div id="sessionsLog" class="sessions-log">
-                <!-- Sessions will be displayed here -->
-            </div>
-        </div>
-        <!-- Task/To-Do List Section -->
-        <div class="tasks-section">
-            <h2><i class="fas fa-tasks"></i> Daily Tasks & Goals</h2>
-            <div class="tasks-container">
-                <div class="add-task-form">
-                    <input type="text" id="taskInput" placeholder="Enter a new task...">
-                    <select id="taskSubject">
-                        <option value="">Select Subject (optional)</option>
-                    </select>
-                    <select id="taskPriority">
-                        <option value="high">High Priority</option>
-                        <option value="medium" selected>Medium Priority</option>
-                        <option value="low">Low Priority</option>
-                    </select>
-                    <input type="date" id="taskDueDate">
-                    <button onclick="addTask()" class="add-task-btn">
-                        <i class="fas fa-plus"></i> Add Task
-                    </button>
-                </div>
-                <div id="tasksList" class="tasks-list">
-                    <!-- Tasks will be displayed here -->
-                </div>
-            </div>
-        </div>
-
-        <!-- Progress Tracking Section -->
-        <div class="progress-section">
-            <h2><i class="fas fa-chart-line"></i> Your Progress</h2>
-            <div class="progress-grid">
-                <div class="progress-card">
-                    <h3>Overall Progress</h3>
-                    <div class="circular-progress" id="overallProgress">
-                        <div class="progress-value">0%</div>
-                    </div>
-                </div>
-                <div class="progress-card">
-                    <h3>Study Streak</h3>
-                    <div class="streak-display">
-                        <i class="fas fa-fire" style="color: #ff9800;"></i>
-                        <span id="streakCount">0</span> days
-                    </div>
-                    <p class="streak-message" id="streakMessage">Start studying to build your streak!</p>
-                </div>
-                <div class="progress-card">
-                    <h3>This Week</h3>
-                    <div class="weekly-stats">
-                        <div class="stat-item">
-                            <span class="stat-label">Study Time:</span>
-                            <span class="stat-value" id="weeklyStudyTime">0h</span>
-                        </div>
-                        <div class="stat-item">
-                            <span class="stat-label">Tasks Done:</span>
-                            <span class="stat-value" id="weeklyTasks">0</span>
-                        </div>
-                        <div class="stat-item">
-                            <span class="stat-label">Avg Focus:</span>
-                            <span class="stat-value" id="avgFocus">0/5</span>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <!-- Subject Progress Details -->
-        <div class="subject-progress-section">
-            <h2><i class="fas fa-book-open"></i> Subject Progress</h2>
-            <div id="subjectProgressList" class="subject-progress-list">
-                <!-- Subject progress bars will be displayed here -->
-            </div>
-        </div>
-
-        <!-- Exam Countdown Section -->
-        <div class="exams-section">
-            <h2><i class="fas fa-calendar-check"></i> Upcoming Exams</h2>
-            <div id="examCountdowns" class="exam-countdowns">
-                <!-- Exam countdowns will be displayed here -->
-            </div>
-        </div>
-    </main>
-
-    <script src="study-planner.js"></script>
+<script src="study-planner.js"></script>
 </body>
-
 </html>

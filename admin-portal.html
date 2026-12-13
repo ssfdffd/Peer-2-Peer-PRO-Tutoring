@@ -1,754 +1,290 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Admin Portal | Peer-2-Peer PRO</title>
-    <link rel="stylesheet" href="login.css" />
-    <style>
-        /* ============================================
-       ADMIN PORTAL SPECIFIC STYLES
-       ============================================ */
-        .admin-container {
-            max-width: 1400px;
-            margin: 0 auto;
-            padding: 20px;
-        }
-
-        .admin-header {
-            background: linear-gradient(135deg, #000033, #000055);
-            color: white;
-            padding: 20px;
-            border-radius: 10px;
-            margin-bottom: 20px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            flex-wrap: wrap;
-            gap: 15px;
-        }
-
-        .admin-header h1 {
-            margin: 0;
-            font-size: 1.5rem;
-        }
-
-        .admin-header p {
-            margin: 5px 0 0;
-            opacity: 0.9;
-            font-size: 0.95rem;
-        }
-
-        .admin-tabs {
-            display: flex;
-            gap: 10px;
-            margin-bottom: 20px;
-            flex-wrap: wrap;
-        }
-
-        .tab-btn {
-            padding: 12px 24px;
-            background: #000033;
-            color: white;
-            border: none;
-            border-radius: 8px;
-            cursor: pointer;
-            font-weight: 600;
-            transition: all 0.3s;
-        }
-
-        .tab-btn.active,
-        .tab-btn:hover {
-            background: #32cd32;
-            color: #000033;
-        }
-
-        .tab-content {
-            display: none;
-            animation: fadeIn 0.3s ease;
-        }
-
-        .tab-content.active {
-            display: block;
-        }
-
-        @keyframes fadeIn {
-            from {
-                opacity: 0;
-                transform: translateY(10px);
-            }
-
-            to {
-                opacity: 1;
-                transform: translateY(0);
-            }
-        }
-
-        .form-card {
-            background: white;
-            padding: 25px;
-            border-radius: 12px;
-            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
-            margin-bottom: 20px;
-        }
-
-        .form-card h3 {
-            margin-top: 0;
-            color: #000033;
-            border-bottom: 2px solid #32cd32;
-            padding-bottom: 10px;
-        }
-
-        .form-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-            gap: 15px;
-        }
-
-        .form-group {
-            margin-bottom: 15px;
-        }
-
-        .form-group label {
-            display: block;
-            font-weight: 600;
-            margin-bottom: 5px;
-            color: #333;
-            font-size: 0.9rem;
-        }
-
-        .form-group input,
-        .form-group select,
-        .form-group textarea {
-            width: 100%;
-            padding: 12px;
-            border: 2px solid #e1e5eb;
-            border-radius: 8px;
-            font-size: 1rem;
-            transition: border-color 0.3s;
-            box-sizing: border-box;
-        }
-
-        .form-group input:focus,
-        .form-group select:focus,
-        .form-group textarea:focus {
-            border-color: #32cd32;
-            outline: none;
-        }
-
-        .form-group textarea {
-            min-height: 100px;
-            resize: vertical;
-        }
-
-        /* Answers Container */
-        .answers-container {
-            border: 2px dashed #e1e5eb;
-            padding: 15px;
-            border-radius: 8px;
-            margin: 15px 0;
-            background: #fafafa;
-        }
-
-        .answer-item {
-            display: flex;
-            gap: 10px;
-            align-items: center;
-            margin-bottom: 10px;
-            padding: 10px;
-            background: white;
-            border-radius: 6px;
-            border: 1px solid #e1e5eb;
-            flex-wrap: wrap;
-        }
-
-        .answer-item input[type="text"] {
-            flex: 1;
-            min-width: 150px;
-        }
-
-        .answer-item .correct-check {
-            width: 20px;
-            height: 20px;
-            cursor: pointer;
-        }
-
-        .btn-add-answer {
-            background: #7fdff0;
-            color: #000033;
-            border: none;
-            padding: 8px 16px;
-            border-radius: 6px;
-            cursor: pointer;
-            font-weight: 600;
-            margin-top: 10px;
-        }
-
-        .btn-add-answer:hover {
-            background: #5ec9e0;
-        }
-
-        .btn-remove-answer {
-            background: #ff6b6b;
-            color: white;
-            border: none;
-            width: 30px;
-            height: 30px;
-            border-radius: 50%;
-            cursor: pointer;
-            font-weight: bold;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-        }
-
-        .btn-remove-answer:hover {
-            background: #ff5252;
-        }
-
-        /* Buttons */
-        .btn-primary {
-            background: #32cd32;
-            color: #000033;
-            border: none;
-            padding: 14px 28px;
-            border-radius: 50px;
-            font-weight: 800;
-            cursor: pointer;
-            font-size: 1rem;
-            transition: transform 0.2s, box-shadow 0.2s;
-            margin-top: 10px;
-        }
-
-        .btn-primary:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 5px 15px rgba(50, 205, 50, 0.4);
-        }
-
-        .btn-secondary {
-            background: #000033;
-            color: white;
-            border: none;
-            padding: 12px 24px;
-            border-radius: 8px;
-            cursor: pointer;
-            font-weight: 600;
-        }
-
-        .btn-secondary:hover {
-            background: #000055;
-        }
-
-        .btn-danger {
-            background: #ff6b6b;
-            color: white;
-            border: none;
-            padding: 8px 16px;
-            border-radius: 6px;
-            cursor: pointer;
-        }
-
-        .btn-danger:hover {
-            background: #ff5252;
-        }
-
-        /* Data Table */
-        .data-table {
-            width: 100%;
-            border-collapse: collapse;
-            margin-top: 15px;
-            font-size: 0.95rem;
-        }
-
-        .data-table th,
-        .data-table td {
-            padding: 12px;
-            text-align: left;
-            border-bottom: 1px solid #e1e5eb;
-        }
-
-        .data-table th {
-            background: #000033;
-            color: white;
-            font-weight: 600;
-        }
-
-        .data-table tr:hover {
-            background: #f8f9fa;
-        }
-
-        /* Stats Grid */
-        .stats-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-            gap: 15px;
-            margin-bottom: 20px;
-        }
-
-        .stat-card {
-            background: white;
-            padding: 20px;
-            border-radius: 10px;
-            text-align: center;
-            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
-        }
-
-        .stat-card .number {
-            font-size: 2rem;
-            font-weight: 800;
-            color: #32cd32;
-        }
-
-        .stat-card .label {
-            color: #666;
-            font-size: 0.9rem;
-        }
-
-        /* Topic Media */
-        #topicMediaList .answer-item {
-            flex-wrap: wrap;
-        }
-
-        #topicMediaList select {
-            min-width: 130px;
-            padding: 8px;
-            border-radius: 6px;
-            border: 1px solid #e1e5eb;
-        }
-
-        #topicMediaList .media-url {
-            flex: 2;
-            min-width: 200px;
-        }
-
-        #topicMediaList .media-caption {
-            flex: 1;
-            min-width: 150px;
-        }
-
-        #topicMediaList .media-order {
-            width: 70px;
-            padding: 8px;
-            border-radius: 6px;
-            border: 1px solid #e1e5eb;
-        }
-
-        /* Advanced Question Fields */
-        .question-type-section {
-            background: #f8f9fa;
-            padding: 15px;
-            border-radius: 8px;
-            margin: 15px 0;
-            border-left: 4px solid #32cd32;
-        }
-
-        .question-type-section h4 {
-            margin: 0 0 10px 0;
-            color: #000033;
-            font-size: 1rem;
-        }
-
-        .question-type-section p {
-            margin: 0 0 15px 0;
-            font-size: 0.9rem;
-            color: #666;
-        }
-
-        .question-type-section.hidden,
-        #advancedQuestionFields.hidden {
-            display: none !important;
-        }
-
-        /* Loading & Empty States */
-        .loading {
-            text-align: center;
-            padding: 40px;
-            color: #666;
-        }
-
-        .empty-state {
-            text-align: center;
-            padding: 40px;
-            color: #666;
-            background: white;
-            border-radius: 12px;
-            margin: 10px 0;
-        }
-
-        .empty-state .icon {
-            font-size: 3rem;
-            margin-bottom: 15px;
-            display: block;
-        }
-
-        .hidden {
-            display: none !important;
-        }
-
-        /* Responsive */
-        @media (max-width: 768px) {
-            .admin-header {
-                flex-direction: column;
-                text-align: center;
-            }
-
-            .form-grid {
-                grid-template-columns: 1fr;
-            }
-
-            .answer-item {
-                flex-direction: column;
-                align-items: stretch;
-            }
-
-            .answer-item input[type="text"] {
-                min-width: 100%;
-            }
-
-            .admin-tabs {
-                justify-content: center;
-            }
-
-            .tab-btn {
-                padding: 10px 16px;
-                font-size: 0.9rem;
-            }
-        }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin Portal | Peer-2-Peer PRO</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="admin-portal.css">
 </head>
-
 <body>
-    <!-- Navbar -->
-    <nav id="navbar">
-        <a href="index.html" class="logo">Peer-2-Peer <span>PRO</span></a>
-        <ul class="nav-right">
-            <li><a href="#" onclick="handleLogout(); return false;">🔐 Admin Logout</a></li>
-        </ul>
-    </nav>
 
-    <!-- Main Admin Container -->
-    <div class="admin-container">
-        <div class="admin-header">
-            <div>
-                <h1>🎓 Question Management System</h1>
-                <p>Create study questions, topic introductions & practice quizzes for students</p>
-            </div>
-            <button class="btn-secondary" onclick="loadStats()">🔄 Refresh Stats</button>
+<canvas id="bgCanvas"></canvas>
+<div class="bg-gradient"></div>
+
+<nav class="glass-nav">
+  <div class="logo-container">
+    <div class="logo-badge">P2P</div>
+    <span class="logo-glow">Admin <span class="premium">Portal</span></span>
+  </div>
+  <div class="nav-right">
+    <span class="admin-badge"><i class="fas fa-shield-alt"></i> <span id="adminName">Admin</span></span>
+    <button class="logout-btn" onclick="logout()"><i class="fas fa-sign-out-alt"></i> Logout</button>
+  </div>
+</nav>
+
+<main class="admin-layout">
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="sidebar-section">
+      <div class="sidebar-label">Dashboard</div>
+      <button class="nav-btn active" data-section="overview"><i class="fas fa-chart-line"></i> Overview</button>
+      <button class="nav-btn" data-section="database"><i class="fas fa-database"></i> View Database</button>
+    </div>
+    <div class="sidebar-section">
+      <div class="sidebar-label">User Management</div>
+      <button class="nav-btn" data-section="users"><i class="fas fa-users"></i> All Users</button>
+      <button class="nav-btn" data-section="tutors-pending"><i class="fas fa-user-clock"></i> Pending Tutors <span class="badge-count" id="pendingCount">0</span></button>
+      <button class="nav-btn" data-section="tutors-approved"><i class="fas fa-user-check"></i> Approved Tutors</button>
+    </div>
+    <div class="sidebar-section">
+      <div class="sidebar-label">Content</div>
+      <button class="nav-btn" data-section="upload"><i class="fas fa-cloud-upload-alt"></i> Upload Document</button>
+      <button class="nav-btn" data-section="flashcards"><i class="fas fa-clone"></i> Flashcards</button>
+      <button class="nav-btn" data-section="questions"><i class="fas fa-question-circle"></i> Practice Questions</button>
+    </div>
+    <div class="sidebar-section">
+      <div class="sidebar-label">System</div>
+      <button class="nav-btn" data-section="audit"><i class="fas fa-history"></i> Audit Log</button>
+    </div>
+  </aside>
+
+  <!-- MAIN CONTENT -->
+  <section class="content-area">
+
+    <!-- OVERVIEW -->
+    <div id="section-overview" class="section active">
+      <h1><i class="fas fa-tachometer-alt"></i> Admin Overview</h1>
+      <div class="stats-grid">
+        <div class="stat-card"><div class="stat-icon" style="background:rgba(50,205,50,0.2);color:var(--green)"><i class="fas fa-users"></i></div><div class="stat-info"><h3>Total Users</h3><div class="stat-value" id="statUsers">0</div></div></div>
+        <div class="stat-card"><div class="stat-icon" style="background:rgba(127,223,240,0.2);color:var(--sky)"><i class="fas fa-user-graduate"></i></div><div class="stat-info"><h3>Active Tutors</h3><div class="stat-value" id="statTutors">0</div></div></div>
+        <div class="stat-card"><div class="stat-icon" style="background:rgba(255,107,157,0.2);color:var(--accent)"><i class="fas fa-user-clock"></i></div><div class="stat-info"><h3>Pending Tutors</h3><div class="stat-value" id="statPending">0</div></div></div>
+        <div class="stat-card"><div class="stat-icon" style="background:rgba(255,215,0,0.2);color:#ffd700"><i class="fas fa-clone"></i></div><div class="stat-info"><h3>Flashcards</h3><div class="stat-value" id="statCards">0</div></div></div>
+        <div class="stat-card"><div class="stat-icon" style="background:rgba(255,107,157,0.2);color:var(--accent)"><i class="fas fa-question-circle"></i></div><div class="stat-info"><h3>Questions</h3><div class="stat-value" id="statQuestions">0</div></div></div>
+        <div class="stat-card"><div class="stat-icon" style="background:rgba(127,223,240,0.2);color:var(--sky)"><i class="fas fa-file-alt"></i></div><div class="stat-info"><h3>Documents</h3><div class="stat-value" id="statDocs">0</div></div></div>
+      </div>
+      <div class="glass-card">
+        <h2><i class="fas fa-bolt"></i> Quick Actions</h2>
+        <div class="quick-actions">
+          <button class="action-btn" onclick="navigateTo('tutors-pending')"><i class="fas fa-user-check"></i> Review Pending Tutors</button>
+          <button class="action-btn" onclick="navigateTo('upload')"><i class="fas fa-cloud-upload-alt"></i> Upload Document</button>
+          <button class="action-btn" onclick="navigateTo('questions')"><i class="fas fa-plus"></i> Add Question</button>
+          <button class="action-btn" onclick="navigateTo('flashcards')"><i class="fas fa-clone"></i> Create Flashcard</button>
         </div>
-
-        <!-- Stats Overview -->
-        <div class="stats-grid" id="statsContainer">
-            <div class="stat-card">
-                <div class="number" id="statUsers">-</div>
-                <div class="label">Total Users</div>
-            </div>
-            <div class="stat-card">
-                <div class="number" id="statQuestions">-</div>
-                <div class="label">Total Questions</div>
-            </div>
-            <div class="stat-card">
-                <div class="number" id="statTopics">-</div>
-                <div class="label">Total Topics</div>
-            </div>
-            <div class="stat-card">
-                <div class="number" id="statGrades">-</div>
-                <div class="label">Total Grades</div>
-            </div>
-        </div>
-
-        <!-- Navigation Tabs -->
-        <div class="admin-tabs">
-            <button class="tab-btn active" onclick="switchTab('grades')">📚 Grades</button>
-            <button class="tab-btn" onclick="switchTab('subjects')">📖 Subjects</button>
-            <button class="tab-btn" onclick="switchTab('topics')">🎯 Topics</button>
-            <button class="tab-btn" onclick="switchTab('questions')">❓ Questions</button>
-        </div>
-
-        <!-- GRADES TAB -->
-        <div id="grades-tab" class="tab-content active">
-            <div class="form-card">
-                <h3>➕ Add New Grade</h3>
-                <div class="form-grid">
-                    <div class="form-group">
-                        <label>Grade Name *</label>
-                        <input type="text" id="gradeName" placeholder="e.g., Grade 10">
-                    </div>
-                    <div class="form-group">
-                        <label>Display Order *</label>
-                        <input type="number" id="gradeOrder" placeholder="1, 2, 3..." value="1">
-                    </div>
-                </div>
-                <button class="btn-primary" onclick="createGrade()">Create Grade</button>
-            </div>
-            <div class="form-card">
-                <h3>📋 Existing Grades</h3>
-                <div id="gradesList" class="loading">Loading grades...</div>
-            </div>
-        </div>
-
-        <!-- SUBJECTS TAB -->
-        <div id="subjects-tab" class="tab-content">
-            <div class="form-card">
-                <h3>➕ Add New Subject</h3>
-                <div class="form-grid">
-                    <div class="form-group">
-                        <label>Grade *</label>
-                        <select id="subjectGradeSelect">
-                            <option value="">Select Grade...</option>
-                        </select>
-                    </div>
-                    <div class="form-group">
-                        <label>Subject Name *</label>
-                        <input type="text" id="subjectName" placeholder="e.g., Mathematics">
-                    </div>
-                    <div class="form-group" style="grid-column: 1/-1;">
-                        <label>Description (Optional)</label>
-                        <textarea id="subjectDesc" placeholder="Brief description of the subject..."></textarea>
-                    </div>
-                </div>
-                <button class="btn-primary" onclick="createSubject()">Create Subject</button>
-            </div>
-            <div class="form-card">
-                <h3>📋 Existing Subjects</h3>
-                <div id="subjectsList" class="loading">Loading subjects...</div>
-            </div>
-        </div>
-
-        <!-- TOPICS TAB -->
-        <div id="topics-tab" class="tab-content">
-            <div class="form-card">
-                <h3>➕ Add New Topic</h3>
-                <div class="form-grid">
-                    <div class="form-group">
-                        <label>Subject *</label>
-                        <select id="topicSubjectSelect">
-                            <option value="">Select Subject...</option>
-                        </select>
-                    </div>
-                    <div class="form-group">
-                        <label>Topic Name *</label>
-                        <input type="text" id="topicName" placeholder="e.g., Quadratic Equations">
-                    </div>
-                    <div class="form-group" style="grid-column: 1/-1;">
-                        <label>Topic Introduction (Shown to students)</label>
-                        <textarea id="topicIntro" placeholder="Brief introduction to this topic..."></textarea>
-                    </div>
-                    <div class="form-group" style="grid-column: 1/-1;">
-                        <label>Topic Description (Admin notes)</label>
-                        <textarea id="topicDesc" placeholder="Additional notes for admins/tutors..."></textarea>
-                    </div>
-                    <!-- 🎬 TOPIC MEDIA SECTION -->
-                    <div class="form-group" style="grid-column: 1/-1;">
-                        <label>🎬 Topic Media (YouTube Videos & Images)</label>
-                        <div id="topicMediaList" class="answers-container">
-                            <!-- Media items will appear here -->
-                        </div>
-                        <button type="button" class="btn-add-answer" onclick="addTopicMedia()">+ Add Media</button>
-                        <small style="color:#666; display:block; margin-top:5px;">
-                            • YouTube: Paste video URL (e.g., https://youtu.be/abc123)<br>
-                            • Images: Use direct image URL (e.g., https://example.com/diagram.png)
-                        </small>
-                    </div>
-                </div>
-                <button class="btn-primary" onclick="createTopic()">Create Topic</button>
-            </div>
-            <div class="form-card">
-                <h3>📋 Existing Topics</h3>
-                <div id="topicsList" class="loading">Loading topics...</div>
-            </div>
-        </div>
-
-        <!-- QUESTIONS TAB -->
-        <div id="questions-tab" class="tab-content">
-            <div class="form-card">
-                <h3>➕ Create New Question</h3>
-                <div class="form-grid">
-                    <div class="form-group">
-                        <label>Grade</label>
-                        <select id="qGradeSelect" onchange="filterSubjectsByGrade()">
-                            <option value="">All Grades</option>
-                        </select>
-                    </div>
-                    <div class="form-group">
-                        <label>Subject</label>
-                        <select id="qSubjectSelect" onchange="filterTopicsBySubject()">
-                            <option value="">All Subjects</option>
-                        </select>
-                    </div>
-                    <div class="form-group">
-                        <label>Topic *</label>
-                        <select id="qTopicSelect">
-                            <option value="">Select Topic...</option>
-                        </select>
-                    </div>
-                    <div class="form-group">
-                        <label>Question Type *</label>
-                        <select id="qType" onchange="toggleQuestionTypeFields()">
-                            <option value="multiple_choice">Multiple Choice</option>
-                            <option value="true_false">True/False</option>
-                            <option value="short_answer">Short Answer</option>
-                            <option value="essay">✍️ Essay Question</option>
-                            <option value="matching">🔗 Match Column A & B</option>
-                            <option value="comprehension">📖 Comprehension Passage</option>
-                        </select>
-                    </div>
-                    <div class="form-group">
-                        <label>Difficulty</label>
-                        <select id="qDifficulty">
-                            <option value="easy">Easy</option>
-                            <option value="medium" selected>Medium</option>
-                            <option value="hard">Hard</option>
-                        </select>
-                    </div>
-                    <div class="form-group">
-                        <label>Points</label>
-                        <input type="number" id="qPoints" value="1" min="1">
-                    </div>
-                    <div class="form-group">
-                        <label>Time Limit (seconds, optional)</label>
-                        <input type="number" id="qTimeLimit" placeholder="e.g., 60">
-                    </div>
-                    <div class="form-group" style="grid-column: 1/-1;">
-                        <label>Question Text *</label>
-                        <textarea id="qText" placeholder="Enter the question here..."></textarea>
-                    </div>
-                    <div class="form-group" style="grid-column: 1/-1;">
-                        <label>💡 Hints (Shown to students when stuck)</label>
-                        <textarea id="qHints" placeholder="Enter helpful hints..."></textarea>
-                    </div>
-                    <div class="form-group" style="grid-column: 1/-1;">
-                        <label>✅ Explanation (Shown after answering)</label>
-                        <textarea id="qExplanation" placeholder="Explain the correct answer..."></textarea>
-                    </div>
-                </div>
-
-                <!-- 🔄 DYNAMIC FIELDS CONTAINER -->
-                <div id="advancedQuestionFields" class="hidden"
-                    style="margin-top:20px; border-top:2px dashed #e1e5eb; padding-top:20px;">
-
-                    <!-- 📝 ESSAY FIELDS -->
-                    <div id="essayFields" class="question-type-section hidden">
-                        <h4>✍️ Essay Marking Points (Rubric)</h4>
-                        <p style="font-size:0.9rem; color:#666; margin-bottom:10px;">
-                            Add key points students should include. Each point can have marks assigned.
-                        </p>
-                        <div id="essayPointsList" class="answers-container">
-                            <div class="answer-item">
-                                <input type="text" class="point-text" placeholder="Key point students should mention..."
-                                    style="flex:2;">
-                                <input type="number" class="point-marks" placeholder="Marks" value="1"
-                                    style="width:70px;">
-                                <label style="display:flex; align-items:center; gap:5px; font-size:0.85rem;">
-                                    <input type="checkbox" class="point-required" checked> Required
-                                </label>
-                                <button class="btn-remove-answer" onclick="removeEssayPoint(this)">✕</button>
-                            </div>
-                        </div>
-                        <button type="button" class="btn-add-answer" onclick="addEssayPoint()">+ Add Marking
-                            Point</button>
-                    </div>
-
-                    <!-- 🔗 MATCHING FIELDS -->
-                    <div id="matchingFields" class="question-type-section hidden">
-                        <h4>🔗 Matching Pairs (Column A ↔ Column B)</h4>
-                        <p style="font-size:0.9rem; color:#666; margin-bottom:10px;">
-                            Create pairs where students match items from Column A to Column B.
-                        </p>
-                        <div id="matchingPairsList" class="answers-container">
-                            <div class="answer-item" style="flex-wrap:wrap;">
-                                <input type="text" class="column-a" placeholder="Column A item..."
-                                    style="flex:1; min-width:120px;">
-                                <span style="margin:0 10px; color:#999;">↔</span>
-                                <input type="text" class="column-b" placeholder="Column B match..."
-                                    style="flex:1; min-width:120px;">
-                                <input type="number" class="pair-order" placeholder="Order" value="1"
-                                    style="width:60px;">
-                                <button class="btn-remove-answer" onclick="removeMatchingPair(this)">✕</button>
-                            </div>
-                        </div>
-                        <button type="button" class="btn-add-answer" onclick="addMatchingPair()">+ Add Pair</button>
-                    </div>
-
-                    <!-- 📖 COMPREHENSION FIELDS -->
-                    <div id="comprehensionFields" class="question-type-section hidden">
-                        <h4>📖 Comprehension Passage</h4>
-                        <div class="form-group">
-                            <label>Passage Title (Optional)</label>
-                            <input type="text" id="passageTitle" placeholder="e.g., The Water Cycle">
-                        </div>
-                        <div class="form-group">
-                            <label>Passage Source (Optional)</label>
-                            <input type="text" id="passageSource"
-                                placeholder="e.g., Grade 10 Geography Textbook, Page 42">
-                        </div>
-                        <div class="form-group">
-                            <label>Passage Text *</label>
-                            <textarea id="passageText" placeholder="Paste or type the comprehension passage here..."
-                                style="min-height:150px;"></textarea>
-                        </div>
-                        <p style="font-size:0.9rem; color:#666; margin:10px 0;">
-                            💡 Add questions about this passage using the "Answer Options" section below.
-                            Each answer option can be marked correct/incorrect.
-                        </p>
-                    </div>
-                </div>
-
-                <!-- Standard Answer Options (for MCQ, TF, Short Answer, Comprehension Q&A) -->
-                <div id="answersSection" class="answers-container">
-                    <h4>🔘 Answer Options</h4>
-                    <div id="answersList">
-                        <div class="answer-item">
-                            <input type="checkbox" class="correct-check" checked title="Mark as correct answer">
-                            <input type="text" class="answer-text" placeholder="Answer option...">
-                            <button class="btn-remove-answer" onclick="removeAnswer(this)">✕</button>
-                        </div>
-                        <div class="answer-item">
-                            <input type="checkbox" class="correct-check" title="Mark as correct answer">
-                            <input type="text" class="answer-text" placeholder="Answer option...">
-                            <button class="btn-remove-answer" onclick="removeAnswer(this)">✕</button>
-                        </div>
-                    </div>
-                    <button class="btn-add-answer" onclick="addAnswer()">+ Add Another Option</button>
-                </div>
-
-                <button class="btn-primary" onclick="createQuestion()">💾 Save Question</button>
-            </div>
-
-            <div class="form-card">
-                <h3>📋 Existing Questions</h3>
-                <div class="form-grid" style="margin-bottom:15px;">
-                    <div class="form-group">
-                        <label>Filter by Topic</label>
-                        <select id="filterTopic" onchange="loadQuestions()">
-                            <option value="">All Topics</option>
-                        </select>
-                    </div>
-                </div>
-                <div id="questionsList" class="loading">Loading questions...</div>
-            </div>
-        </div>
+      </div>
     </div>
 
-    <!-- Footer -->
-    <footer class="footer">
-        <div class="footer-inner">
-            <div class="footer-box">
-                <h4>Peer-2-Peer PRO</h4>
-                <p>Secure Admin Portal</p>
-            </div>
-            <div class="footer-box">
-                <h4>Support</h4>
-                <a href="mailto:info@peer-2-peer.co.za">info@peer-2-peer.co.za</a>
-            </div>
+    <!-- DATABASE VIEWER -->
+    <div id="section-database" class="section">
+      <h1><i class="fas fa-database"></i> Database Explorer</h1>
+      <div class="glass-card">
+        <div class="toolbar">
+          <label>Select Table:</label>
+          <select id="dbTableSelect">
+            <option value="users">users</option>
+            <option value="students">students</option>
+            <option value="teachers">teachers</option>
+            <option value="schools">schools</option>
+            <option value="user_sessions">user_sessions</option>
+            <option value="resources">resources</option>
+            <option value="documents">documents</option>
+            <option value="flashcards">flashcards</option>
+            <option value="practice_questions">practice_questions</option>
+            <option value="admin_audit_log">admin_audit_log</option>
+          </select>
+          <input type="text" id="dbSearch" placeholder="Search records...">
+          <button class="btn-primary" onclick="loadTableData()"><i class="fas fa-sync"></i> Load</button>
         </div>
-        <div class="footer-bottom">
-            © 2026 Peer-2-Peer PRO. All Rights Reserved. Admin access logged and monitored.
+        <div class="table-wrapper">
+          <table id="dbTable">
+            <thead><tr id="dbTableHead"></tr></thead>
+            <tbody id="dbTableBody"></tbody>
+          </table>
         </div>
-    </footer>
+        <div class="table-info" id="tableInfo">Select a table and click Load</div>
+      </div>
+    </div>
 
-    <!-- Admin JS -->
-    <script src="admin.js"></script>
+    <!-- USERS MANAGEMENT -->
+    <div id="section-users" class="section">
+      <h1><i class="fas fa-users"></i> User Management</h1>
+      <div class="glass-card">
+        <div class="toolbar">
+          <select id="userTypeFilter">
+            <option value="">All Types</option>
+            <option value="student">Students</option>
+            <option value="tutor">Tutors</option>
+            <option value="school">Schools</option>
+            <option value="admin">Admins</option>
+          </select>
+          <input type="text" id="userSearch" placeholder="Search by email or name...">
+          <button class="btn-primary" onclick="openAddUserModal()"><i class="fas fa-user-plus"></i> Add User</button>
+        </div>
+        <div class="table-wrapper">
+          <table id="usersTable">
+            <thead><tr><th>Email</th><th>Type</th><th>Unique ID</th><th>Access</th><th>Online</th><th>Actions</th></tr></thead>
+            <tbody id="usersTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- PENDING TUTORS -->
+    <div id="section-tutors-pending" class="section">
+      <h1><i class="fas fa-user-clock"></i> Pending Tutor Applications</h1>
+      <div class="glass-card">
+        <p class="section-desc">Review and approve tutor applications. Click "View Profile" to see full details.</p>
+        <div id="pendingTutorsList" class="tutor-list"></div>
+      </div>
+    </div>
+
+    <!-- APPROVED TUTORS -->
+    <div id="section-tutors-approved" class="section">
+      <h1><i class="fas fa-user-check"></i> Approved Tutors</h1>
+      <div class="glass-card">
+        <div class="toolbar">
+          <input type="text" id="tutorSearch" placeholder="Search tutors...">
+          <button class="btn-primary" onclick="loadApprovedTutors()"><i class="fas fa-sync"></i> Refresh</button>
+        </div>
+        <div id="approvedTutorsList" class="tutor-list"></div>
+      </div>
+    </div>
+
+    <!-- UPLOAD DOCUMENT -->
+    <div id="section-upload" class="section">
+      <h1><i class="fas fa-cloud-upload-alt"></i> Upload Document to Library</h1>
+      <div class="glass-card">
+        <form id="uploadForm" onsubmit="handleUpload(event)">
+          <div class="form-grid">
+            <div class="form-group"><label>Document Title *</label><input type="text" id="upTitle" required></div>
+            <div class="form-group"><label>Subject *</label><select id="upSubject" required><option value="">Select...</option><option>Mathematics</option><option>English</option><option>Life Sciences</option><option>Physical Science</option><option>History</option><option>Geography</option><option>Accounting</option><option>Business Studies</option></select></div>
+            <div class="form-group"><label>Grade *</label><select id="upGrade" required><option value="">Select...</option></select></div>
+            <div class="form-group"><label>Topic</label><input type="text" id="upTopic" placeholder="e.g. Algebra"></div>
+            <div class="form-group"><label>Document Type</label><select id="upDocType"><option value="notes">Notes</option><option value="worksheet">Worksheet</option><option value="past_paper">Past Paper</option><option value="memo">Memo</option><option value="study_guide">Study Guide</option></select></div>
+            <div class="form-group"><label>Scope</label><select id="upScope"><option value="platform">Platform (All)</option><option value="school">School Only</option></select></div>
+          </div>
+          <div class="upload-zone" id="uploadZone">
+            <i class="fas fa-cloud-upload-alt"></i>
+            <h3>Drop file here or click to browse</h3>
+            <p>PDF, DOCX, TXT — Max 12MB</p>
+            <input type="file" id="upFile" accept=".pdf,.docx,.txt" required>
+          </div>
+          <div class="form-group"><label>Description</label><textarea id="upDesc" rows="3" placeholder="Brief description..."></textarea></div>
+          <button type="submit" class="btn-primary btn-large"><i class="fas fa-upload"></i> Upload to Library</button>
+        </form>
+      </div>
+    </div>
+
+    <!-- FLASHCARDS -->
+    <div id="section-flashcards" class="section">
+      <h1><i class="fas fa-clone"></i> Flashcard Management</h1>
+      <div class="glass-card">
+        <h2>Create New Flashcard</h2>
+        <form id="flashcardForm" onsubmit="createFlashcard(event)">
+          <div class="form-grid">
+            <div class="form-group"><label>Subject *</label><select id="fcSubject" required><option value="">Select...</option><option>Mathematics</option><option>English</option><option>Life Sciences</option><option>Physical Science</option><option>History</option><option>Geography</option></select></div>
+            <div class="form-group"><label>Grade *</label><select id="fcGrade" required><option value="">Select...</option></select></div>
+            <div class="form-group"><label>Topic *</label><input type="text" id="fcTopic" required placeholder="e.g. Photosynthesis"></div>
+            <div class="form-group"><label>Scope</label><select id="fcScope"><option value="platform">Platform</option><option value="school">School</option></select></div>
+          </div>
+          <div class="form-group"><label>Question (Front) *</label><textarea id="fcFront" rows="2" required placeholder="What is...?"></textarea></div>
+          <div class="form-group"><label>Answer (Back) *</label><textarea id="fcBack" rows="2" required></textarea></div>
+          <div class="form-group"><label>Method</label><select id="fcMethod"><option value="manual">Manual</option><option value="regex">Regex</option><option value="cloze">Cloze</option><option value="relationship">Relationship</option><option value="heading">Heading</option><option value="algorithmic">Algorithmic</option></select></div>
+          <button type="submit" class="btn-primary"><i class="fas fa-plus"></i> Create Flashcard</button>
+        </form>
+      </div>
+      <div class="glass-card">
+        <h2>Recent Flashcards</h2>
+        <div class="toolbar">
+          <select id="fcFilterGrade"><option value="">All Grades</option></select>
+          <select id="fcFilterSubject"><option value="">All Subjects</option><option>Mathematics</option><option>English</option><option>Life Sciences</option><option>Physical Science</option><option>History</option><option>Geography</option></select>
+          <button class="btn-secondary" onclick="loadFlashcards()"><i class="fas fa-sync"></i> Load</button>
+        </div>
+        <div id="flashcardList" class="card-list"></div>
+      </div>
+    </div>
+
+    <!-- PRACTICE QUESTIONS -->
+    <div id="section-questions" class="section">
+      <h1><i class="fas fa-question-circle"></i> Practice Questions</h1>
+      <div class="glass-card">
+        <h2>Create New Question</h2>
+        <form id="questionForm" onsubmit="createQuestion(event)">
+          <div class="form-grid">
+            <div class="form-group"><label>Subject *</label><select id="qSubject" required><option value="">Select...</option><option>Mathematics</option><option>English</option><option>Life Sciences</option><option>Physical Science</option><option>History</option><option>Geography</option></select></div>
+            <div class="form-group"><label>Grade *</label><select id="qGrade" required><option value="">Select...</option></select></div>
+            <div class="form-group"><label>Topic *</label><input type="text" id="qTopic" required></div>
+            <div class="form-group"><label>Question Type *</label><select id="qType" onchange="toggleQuestionType()" required><option value="mcq">Multiple Choice</option><option value="true_false">True/False</option><option value="open">Open Answer</option></select></div>
+            <div class="form-group"><label>Difficulty</label><select id="qDifficulty"><option value="easy">Easy</option><option value="medium" selected>Medium</option><option value="hard">Hard</option></select></div>
+          </div>
+          <div class="form-group"><label>Question *</label><textarea id="qText" rows="3" required></textarea></div>
+          <div id="mcqOptions">
+            <div class="form-grid">
+              <div class="form-group"><label>Option A *</label><input type="text" id="qOptA"></div>
+              <div class="form-group"><label>Option B *</label><input type="text" id="qOptB"></div>
+              <div class="form-group"><label>Option C</label><input type="text" id="qOptC"></div>
+              <div class="form-group"><label>Option D</label><input type="text" id="qOptD"></div>
+            </div>
+            <div class="form-group"><label>Correct Answer *</label><select id="qCorrect"><option value="A">A</option><option value="B">B</option><option value="C">C</option><option value="D">D</option></select></div>
+          </div>
+          <div class="form-group" id="openAnswerGroup" style="display:none"><label>Correct Answer *</label><textarea id="qOpenAnswer" rows="2"></textarea></div>
+          <div class="form-group"><label>Explanation (Optional)</label><textarea id="qExplanation" rows="2" placeholder="Explain why this is correct..."></textarea></div>
+          <button type="submit" class="btn-primary"><i class="fas fa-plus"></i> Create Question</button>
+        </form>
+      </div>
+      <div class="glass-card">
+        <h2>Question Library</h2>
+        <div class="toolbar">
+          <select id="qFilterGrade"><option value="">All Grades</option></select>
+          <select id="qFilterSubject"><option value="">All Subjects</option><option>Mathematics</option><option>English</option><option>Life Sciences</option><option>Physical Science</option><option>History</option><option>Geography</option></select>
+          <button class="btn-secondary" onclick="loadQuestions()"><i class="fas fa-sync"></i> Load</button>
+        </div>
+        <div id="questionList" class="card-list"></div>
+      </div>
+    </div>
+
+    <!-- AUDIT LOG -->
+    <div id="section-audit" class="section">
+      <h1><i class="fas fa-history"></i> Admin Audit Log</h1>
+      <div class="glass-card">
+        <div class="table-wrapper">
+          <table id="auditTable">
+            <thead><tr><th>Time</th><th>Admin</th><th>Action</th><th>Target</th><th>Details</th></tr></thead>
+            <tbody id="auditTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+  </section>
+</main>
+
+<!-- MODALS -->
+<div id="addUserModal" class="modal-overlay">
+  <div class="modal">
+    <div class="modal-header"><h2><i class="fas fa-user-plus"></i> Add New User</h2><button class="modal-close" onclick="closeModal('addUserModal')"><i class="fas fa-times"></i></button></div>
+    <form onsubmit="addUser(event)">
+      <div class="form-grid">
+        <div class="form-group"><label>Email *</label><input type="email" id="newUserEmail" required></div>
+        <div class="form-group"><label>User Type *</label><select id="newUserType" required><option value="student">Student</option><option value="tutor">Tutor</option><option value="school">School</option><option value="admin">Admin</option></select></div>
+        <div class="form-group"><label>Password *</label><input type="password" id="newUserPassword" required minlength="10"></div>
+        <div class="form-group"><label>Access</label><select id="newUserAccess"><option value="granted">Granted</option><option value="not granted">Not Granted</option></select></div>
+      </div>
+      <button type="submit" class="btn-primary btn-large"><i class="fas fa-save"></i> Create User</button>
+    </form>
+  </div>
+</div>
+
+<div id="tutorProfileModal" class="modal-overlay">
+  <div class="modal large">
+    <div class="modal-header"><h2><i class="fas fa-user-graduate"></i> Tutor Profile</h2><button class="modal-close" onclick="closeModal('tutorProfileModal')"><i class="fas fa-times"></i></button></div>
+    <div id="tutorProfileContent"></div>
+  </div>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<script src="admin-portal.js"></script>
 </body>
-
 </html>

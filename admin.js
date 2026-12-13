@@ -1,568 +1,541 @@
-// ============================================
-// PEER-2-PEER PRO: ADMIN PORTAL JAVASCRIPT
-// Endpoint: https://practice.buhle-1ce.workers.dev
-// Features: Grades, Subjects, Topics (+Media), Questions (All Types)
-// ============================================
+// ============================================================
+// PEER-2-Peer PRO | Admin Portal Frontend
+// ============================================================
 
-const API_BASE = "https://practice.buhle-1ce.workers.dev";
+const API_BASE = "https://p2p-admin-worker.buhle-1ce.workers.dev";
 const ADMIN_EMAIL = "admin@peer-2-peer.co.za";
-const ADMIN_PASSWORD = "Admin@2014"; // ⚠️ Use Wrangler secrets in production
+const ADMIN_PASSWORD = "Admin@2014";
 
-// ✅ TAB SWITCHING
+const authHeaders = () => ({
+  "Content-Type": "application/json"
+});
+
+const adminAuth = { adminEmail: ADMIN_EMAIL, adminPassword: ADMIN_PASSWORD };
+
+document.addEventListener('DOMContentLoaded', async () => {
+  initBackground();
+  populateGradeDropdowns();
+  await loadStats();
+  await loadPendingCount();
+});
+
 function switchTab(tabName) {
-  document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(btn => btn.classList.remove('active'));
   document.querySelectorAll('.tab-content').forEach(tab => tab.classList.remove('active'));
   event.currentTarget.classList.add('active');
   document.getElementById(tabName + '-tab').classList.add('active');
   
-  if (tabName === 'grades') loadGrades();
-  if (tabName === 'subjects') { loadGradesForSelect(); loadSubjects(); }
-  if (tabName === 'topics') { loadSubjectsForSelect(); loadTopics(); }
-  if (tabName === 'questions') { loadGradesForSelect(); loadSubjectsForSelect(); loadTopicsForQuestionSelect(); loadQuestions(); }
+  if(tabName === 'overview') loadStats();
+  if(tabName === 'users') loadUsers();
+  if(tabName === 'tutors-pending') loadPendingTutors();
+  if(tabName === 'tutors-approved') loadApprovedTutors();
+  if(tabName === 'flashcards') loadFlashcards();
+  if(tabName === 'questions') loadQuestions();
+  if(tabName === 'audit') loadAuditLog();
+  if(tabName === 'database') loadTableData();
 }
 
-// ✅ LOAD ADMIN STATS
+// STATS
 async function loadStats() {
   try {
     const res = await fetch(`${API_BASE}/api/admin/stats`, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ email: ADMIN_EMAIL, password: ADMIN_PASSWORD })
+      headers: authHeaders(),
+      body: JSON.stringify(adminAuth)
     });
     const data = await res.json();
-    if (data.success) {
+    if(data.success) {
       document.getElementById('statUsers').textContent = data.stats.total_users || 0;
       document.getElementById('statQuestions').textContent = data.stats.total_questions || 0;
       document.getElementById('statTopics').textContent = data.stats.total_topics || 0;
       document.getElementById('statGrades').textContent = data.stats.total_grades || 0;
     }
-  } catch (e) { console.error("Stats error:", e); }
+  } catch(e) { console.error("Stats error:", e); }
 }
 
-// ============================================
-// 📚 GRADES FUNCTIONS
-// ============================================
-async function loadGrades() {
-  const container = document.getElementById('gradesList');
-  container.innerHTML = '<div class="loading">Loading grades...</div>';
+async function loadPendingCount() {
   try {
-    const res = await fetch(`${API_BASE}/api/grades`);
+    const res = await fetch(`${API_BASE}/api/admin/tutors/pending`, {
+      method: 'GET',
+      headers: authHeaders()
+    });
     const data = await res.json();
-    if (data.success && data.grades.length > 0) {
-      let html = '<table class="data-table"><thead><tr><th>Grade</th><th>Order</th><th>Actions</th></tr></thead><tbody>';
-      data.grades.forEach(g => {
-        html += `<tr><td>${g.grade_name}</td><td>${g.grade_order}</td><td><button class="btn-danger" onclick="deleteGrade(${g.id})">Delete</button></td></tr>`;
+    if(data.success) document.getElementById('pendingCount').textContent = data.tutors?.length || 0;
+  } catch(e) {}
+}
+
+// DATABASE VIEWER
+async function loadTableData() {
+  const table = document.getElementById('dbTableSelect').value;
+  try {
+    const res = await fetch(`${API_BASE}/api/admin/db/${table}`, {
+      method: 'GET',
+      headers: authHeaders()
+    });
+    const data = await res.json();
+    const thead = document.getElementById('dbTableHead');
+    const tbody = document.getElementById('dbTableBody');
+    thead.innerHTML = '';
+    tbody.innerHTML = '';
+    
+    if(data.columns) {
+      data.columns.forEach(col => {
+        const th = document.createElement('th');
+        th.textContent = col;
+        thead.appendChild(th);
       });
-      html += '</tbody></table>';
-      container.innerHTML = html;
-    } else {
-      container.innerHTML = '<p>No grades found. Create one above!</p>';
     }
-  } catch (e) { container.innerHTML = '<p style="color:red">Error loading grades</p>'; }
-}
-
-async function createGrade() {
-  const grade_name = document.getElementById('gradeName').value.trim();
-  const grade_order = document.getElementById('gradeOrder').value;
-  if (!grade_name || !grade_order) { alert("Please fill all required fields"); return; }
-  try {
-    const res = await fetch(`${API_BASE}/api/grades`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ grade_name, grade_order, adminEmail: ADMIN_EMAIL, adminPassword: ADMIN_PASSWORD })
-    });
-    const data = await res.json();
-    if (data.success) {
-      alert("✅ Grade created!");
-      document.getElementById('gradeName').value = '';
-      loadGrades();
-      loadGradesForSelect();
-    } else { alert("Error: " + data.error); }
-  } catch (e) { alert("Connection error"); }
-}
-
-async function deleteGrade(id) {
-  if (!confirm("Delete this grade? This will also delete associated subjects, topics, and questions.")) return;
-  // Note: Implement CASCADE deletes in DB or handle manually
-  alert("Delete functionality: Implement CASCADE delete or soft delete as needed");
-}
-
-async function loadGradesForSelect() {
-  try {
-    const res = await fetch(`${API_BASE}/api/grades`);
-    const data = await res.json();
-    const selects = ['subjectGradeSelect', 'qGradeSelect'];
-    selects.forEach(id => {
-      const sel = document.getElementById(id);
-      if (!sel) return;
-      sel.innerHTML = '<option value="">Select Grade...</option>';
-      if (data.success) {
-        data.grades.forEach(g => {
-          sel.innerHTML += `<option value="${g.id}">${g.grade_name}</option>`;
-        });
-      }
-    });
-  } catch (e) { console.error("Load grades select error:", e); }
-}
-
-// ============================================
-// 📖 SUBJECTS FUNCTIONS
-// ============================================
-async function loadSubjects() {
-  const container = document.getElementById('subjectsList');
-  container.innerHTML = '<div class="loading">Loading subjects...</div>';
-  try {
-    const res = await fetch(`${API_BASE}/api/subjects`);
-    const data = await res.json();
-    if (data.success && data.subjects.length > 0) {
-      let html = '<table class="data-table"><thead><tr><th>Subject</th><th>Grade</th><th>Description</th></tr></thead><tbody>';
-      data.subjects.forEach(s => {
-        html += `<tr><td>${s.subject_name}</td><td>${s.grade_name}</td><td>${s.description || '-'}</td></tr>`;
+    
+    (data.rows || []).forEach(row => {
+      const tr = document.createElement('tr');
+      Object.values(row).forEach(val => {
+        const td = document.createElement('td');
+        td.textContent = val === null ? '—' : String(val);
+        tr.appendChild(td);
       });
-      html += '</tbody></table>';
-      container.innerHTML = html;
-    } else { container.innerHTML = '<p>No subjects found</p>'; }
-  } catch (e) { container.innerHTML = '<p style="color:red">Error loading subjects</p>'; }
+      tbody.appendChild(tr);
+    });
+    
+    document.getElementById('tableInfo').textContent = `${data.rows?.length || 0} records loaded from "${table}"`;
+  } catch(e) { toast('Failed to load table', true); }
 }
 
-async function createSubject() {
-  const subject_name = document.getElementById('subjectName').value.trim();
-  const grade_id = document.getElementById('subjectGradeSelect').value;
-  const description = document.getElementById('subjectDesc').value.trim();
-  if (!subject_name || !grade_id) { alert("Please fill required fields"); return; }
+// USERS
+async function loadUsers() {
   try {
-    const res = await fetch(`${API_BASE}/api/subjects`, {
+    const res = await fetch(`${API_BASE}/api/admin/users`, {
+      method: 'GET',
+      headers: authHeaders()
+    });
+    const data = await res.json();
+    const tbody = document.getElementById('usersTableBody');
+    tbody.innerHTML = '';
+    
+    (data.users || []).forEach(u => {
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td>${u.email}</td>
+        <td><span class="meta-tag">${u.user_type}</span></td>
+        <td>${u.unique_id || '—'}</td>
+        <td><span class="meta-tag" style="background:${u.access === 'granted' ? 'rgba(50,205,50,0.2)' : 'rgba(255,107,157,0.2)'};color:${u.access === 'granted' ? 'var(--green)' : 'var(--accent)'}">${u.access}</span></td>
+        <td>
+          <button class="btn-icon danger" onclick="deleteUser('${u.id}')"><i class="fas fa-trash"></i></button>
+        </td>`;
+      tbody.appendChild(tr);
+    });
+  } catch(e) { toast('Failed to load users', true); }
+}
+
+function openAddUserModal() { document.getElementById('addUserModal').classList.add('active'); }
+function closeModal(id) { document.getElementById(id).classList.remove('active'); }
+
+async function addUser(e) {
+  e.preventDefault();
+  try {
+    const res = await fetch(`${API_BASE}/api/admin/users`, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ subject_name, grade_id, description, adminEmail: ADMIN_EMAIL, adminPassword: ADMIN_PASSWORD })
-    });
-    const data = await res.json();
-    if (data.success) {
-      alert("✅ Subject created!");
-      document.getElementById('subjectName').value = '';
-      document.getElementById('subjectDesc').value = '';
-      loadSubjects();
-      loadSubjectsForSelect();
-    } else { alert("Error: " + data.error); }
-  } catch (e) { alert("Connection error"); }
-}
-
-async function loadSubjectsForSelect() {
-  try {
-    const grade_id = document.getElementById('qGradeSelect').value;
-    let url = `${API_BASE}/api/subjects`;
-    if (grade_id) url += `?grade_id=${grade_id}`;
-    const res = await fetch(url);
-    const data = await res.json();
-    const selects = ['topicSubjectSelect', 'qSubjectSelect'];
-    selects.forEach(id => {
-      const sel = document.getElementById(id);
-      if (!sel) return;
-      sel.innerHTML = '<option value="">Select Subject...</option>';
-      if (data.success) {
-        data.subjects.forEach(s => {
-          sel.innerHTML += `<option value="${s.id}">${s.subject_name}</option>`;
-        });
-      }
-    });
-  } catch (e) { console.error("Load subjects select error:", e); }
-}
-
-function filterSubjectsByGrade() { loadSubjectsForSelect(); }
-
-// ============================================
-// 🎯 TOPICS FUNCTIONS (+ MEDIA)
-// ============================================
-async function loadTopics() {
-  const container = document.getElementById('topicsList');
-  container.innerHTML = '<div class="loading">Loading topics...</div>';
-  try {
-    const res = await fetch(`${API_BASE}/api/topics`);
-    const data = await res.json();
-    if (data.success && data.topics.length > 0) {
-      let html = '<table class="data-table"><thead><tr><th>Topic</th><th>Subject</th><th>Grade</th><th>Intro</th><th>Media</th></tr></thead><tbody>';
-      data.topics.forEach(t => {
-        const mediaCount = t.media?.length || 0;
-        html += `<tr>
-          <td>${t.topic_name}</td>
-          <td>${t.subject_name}</td>
-          <td>${t.grade_name}</td>
-          <td>${t.intro?.substring(0, 40) || '-'}${t.intro?.length > 40 ? '...' : ''}</td>
-          <td>${mediaCount > 0 ? `${mediaCount} item(s)` : '-'}</td>
-        </tr>`;
-      });
-      html += '</tbody></table>';
-      container.innerHTML = html;
-    } else { container.innerHTML = '<p>No topics found</p>'; }
-  } catch (e) { container.innerHTML = '<p style="color:red">Error loading topics</p>'; }
-}
-
-async function createTopic() {
-  const topic_name = document.getElementById('topicName').value.trim();
-  const subject_id = document.getElementById('topicSubjectSelect').value;
-  const intro = document.getElementById('topicIntro').value.trim();
-  const description = document.getElementById('topicDesc').value.trim();
-  if (!topic_name || !subject_id) { alert("Please fill required fields"); return; }
-  
-  try {
-    const res = await fetch(`${API_BASE}/api/topics`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ 
-        topic_name, subject_id, intro, description, 
-        media: gatherTopicMedia(),
-        adminEmail: ADMIN_EMAIL, adminPassword: ADMIN_PASSWORD 
-      })
-    });
-    const data = await res.json();
-    if (data.success) {
-      alert("✅ Topic created!");
-      document.getElementById('topicName').value = '';
-      document.getElementById('topicIntro').value = '';
-      document.getElementById('topicDesc').value = '';
-      document.getElementById('topicMediaList').innerHTML = '';
-      loadTopics();
-      loadTopicsForQuestionSelect();
-    } else { alert("Error: " + data.error); }
-  } catch (e) { alert("Connection error"); }
-}
-
-// 🎬 TOPIC MEDIA FUNCTIONS
-function addTopicMedia() {
-  const container = document.getElementById('topicMediaList');
-  const div = document.createElement('div');
-  div.className = 'answer-item';
-  div.innerHTML = `
-    <select class="media-type" style="padding:8px; border-radius:6px; border:1px solid #e1e5eb; min-width:120px;">
-      <option value="youtube">🎬 YouTube</option>
-      <option value="image">🖼️ Image</option>
-    </select>
-    <input type="text" class="media-url" placeholder="Paste URL..." style="flex:2; padding:8px; border-radius:6px; border:1px solid #e1e5eb;">
-    <input type="text" class="media-caption" placeholder="Caption (optional)" style="flex:1; padding:8px; border-radius:6px; border:1px solid #e1e5eb;">
-    <input type="number" class="media-order" placeholder="Order" value="0" style="width:60px; padding:8px; border-radius:6px; border:1px solid #e1e5eb;">
-    <button class="btn-remove-answer" onclick="removeTopicMedia(this)" title="Remove">✕</button>
-  `;
-  container.appendChild(div);
-}
-
-function removeTopicMedia(btn) {
-  const item = btn.closest('.answer-item');
-  item.remove();
-}
-
-function gatherTopicMedia() {
-  const media = [];
-  document.querySelectorAll('#topicMediaList .answer-item').forEach((item, idx) => {
-    const type = item.querySelector('.media-type').value;
-    const url = item.querySelector('.media-url').value.trim();
-    const caption = item.querySelector('.media-caption').value.trim();
-    const order = parseInt(item.querySelector('.media-order').value) || idx;
-    if (url) {
-      media.push({ media_type: type, media_url: url, caption, display_order: order });
-    }
-  });
-  return media;
-}
-
-async function loadTopicsForQuestionSelect() {
-  try {
-    const subject_id = document.getElementById('qSubjectSelect').value;
-    let url = `${API_BASE}/api/topics`;
-    if (subject_id) url += `?subject_id=${subject_id}`;
-    const res = await fetch(url);
-    const data = await res.json();
-    const selects = ['qTopicSelect', 'filterTopic'];
-    selects.forEach(id => {
-      const sel = document.getElementById(id);
-      if (!sel) return;
-      sel.innerHTML = '<option value="">All Topics</option>';
-      if (data.success) {
-        data.topics.forEach(t => {
-          sel.innerHTML += `<option value="${t.id}">${t.topic_name} (${t.subject_name})</option>`;
-        });
-      }
-    });
-  } catch (e) { console.error("Load topics select error:", e); }
-}
-
-function filterTopicsBySubject() { loadTopicsForQuestionSelect(); }
-
-// ============================================
-// ❓ QUESTIONS FUNCTIONS (ALL TYPES)
-// ============================================
-
-// Toggle question type fields
-function toggleQuestionTypeFields() {
-  const type = document.getElementById('qType').value;
-  document.querySelectorAll('.question-type-section').forEach(sec => sec.classList.add('hidden'));
-  
-  if (type === 'essay') {
-    document.getElementById('essayFields').classList.remove('hidden');
-    document.getElementById('answersSection').classList.add('hidden');
-  } else if (type === 'matching') {
-    document.getElementById('matchingFields').classList.remove('hidden');
-    document.getElementById('answersSection').classList.add('hidden');
-  } else if (type === 'comprehension') {
-    document.getElementById('comprehensionFields').classList.remove('hidden');
-    document.getElementById('answersSection').classList.remove('hidden');
-  } else {
-    document.getElementById('answersSection').classList.remove('hidden');
-  }
-}
-
-// 📝 ESSAY FUNCTIONS
-function addEssayPoint() {
-  const container = document.getElementById('essayPointsList');
-  const div = document.createElement('div');
-  div.className = 'answer-item';
-  div.innerHTML = `
-    <input type="text" class="point-text" placeholder="Key point..." style="flex:2;">
-    <input type="number" class="point-marks" placeholder="Marks" value="1" style="width:70px;">
-    <label style="display:flex; align-items:center; gap:5px; font-size:0.85rem;">
-      <input type="checkbox" class="point-required" checked> Required
-    </label>
-    <button class="btn-remove-answer" onclick="removeEssayPoint(this)">✕</button>
-  `;
-  container.appendChild(div);
-}
-function removeEssayPoint(btn) {
-  const item = btn.closest('.answer-item');
-  if (document.querySelectorAll('#essayPointsList .answer-item').length > 1) {
-    item.remove();
-  } else { alert("At least one marking point required"); }
-}
-function gatherEssayPoints() {
-  const points = [];
-  document.querySelectorAll('#essayPointsList .answer-item').forEach((item, idx) => {
-    const text = item.querySelector('.point-text').value.trim();
-    const marks = parseInt(item.querySelector('.point-marks').value) || 1;
-    const required = item.querySelector('.point-required').checked;
-    if (text) {
-      points.push({ point_text: text, point_marks: marks, is_required: required, point_order: idx + 1 });
-    }
-  });
-  return points;
-}
-
-// 🔗 MATCHING FUNCTIONS
-function addMatchingPair() {
-  const container = document.getElementById('matchingPairsList');
-  const div = document.createElement('div');
-  div.className = 'answer-item';
-  div.style.flexWrap = 'wrap';
-  div.innerHTML = `
-    <input type="text" class="column-a" placeholder="Column A..." style="flex:1; min-width:120px;">
-    <span style="margin:0 10px; color:#999;">↔</span>
-    <input type="text" class="column-b" placeholder="Column B..." style="flex:1; min-width:120px;">
-    <input type="number" class="pair-order" placeholder="Order" value="1" style="width:60px;">
-    <button class="btn-remove-answer" onclick="removeMatchingPair(this)">✕</button>
-  `;
-  container.appendChild(div);
-}
-function removeMatchingPair(btn) {
-  const item = btn.closest('.answer-item');
-  if (document.querySelectorAll('#matchingPairsList .answer-item').length > 1) {
-    item.remove();
-  } else { alert("At least one matching pair required"); }
-}
-function gatherMatchingPairs() {
-  const pairs = [];
-  document.querySelectorAll('#matchingPairsList .answer-item').forEach((item, idx) => {
-    const a = item.querySelector('.column-a').value.trim();
-    const b = item.querySelector('.column-b').value.trim();
-    const order = parseInt(item.querySelector('.pair-order').value) || idx + 1;
-    if (a && b) {
-      pairs.push({ column_a: a, column_b: b, pair_order: order });
-    }
-  });
-  return pairs;
-}
-
-// 📖 COMPREHENSION FUNCTIONS
-function gatherComprehensionPassage() {
-  const text = document.getElementById('passageText').value.trim();
-  if (!text) return null;
-  return {
-    passage_text: text,
-    passage_title: document.getElementById('passageTitle').value.trim() || null,
-    passage_source: document.getElementById('passageSource').value.trim() || null
-  };
-}
-
-// Standard answer functions (for MCQ, TF, Short Answer, Comprehension Q&A)
-function addAnswer() {
-  const container = document.getElementById('answersList');
-  const div = document.createElement('div');
-  div.className = 'answer-item';
-  div.innerHTML = `
-    <input type="checkbox" class="correct-check" title="Mark as correct">
-    <input type="text" class="answer-text" placeholder="Answer option..." style="flex:1;">
-    <button class="btn-remove-answer" onclick="removeAnswer(this)">✕</button>
-  `;
-  container.appendChild(div);
-}
-function removeAnswer(btn) {
-  const item = btn.closest('.answer-item');
-  if (document.querySelectorAll('#answersList .answer-item').length > 1) {
-    item.remove();
-  } else { alert("At least one answer option required"); }
-}
-function gatherAnswers() {
-  const answers = [];
-  document.querySelectorAll('#answersList .answer-item').forEach(item => {
-    const text = item.querySelector('.answer-text').value.trim();
-    const is_correct = item.querySelector('.correct-check').checked;
-    if (text) answers.push({ answer_text: text, is_correct });
-  });
-  return answers;
-}
-
-// LOAD QUESTIONS
-async function loadQuestions() {
-  const container = document.getElementById('questionsList');
-  container.innerHTML = '<div class="loading">Loading questions...</div>';
-  try {
-    const topic_id = document.getElementById('filterTopic').value;
-    let url = `${API_BASE}/api/questions`;
-    if (topic_id) url += `?topic_id=${topic_id}`;
-    const res = await fetch(url);
-    const data = await res.json();
-    if (data.success && data.questions.length > 0) {
-      let html = '<table class="data-table"><thead><tr><th>Question</th><th>Type</th><th>Points</th><th>Details</th><th>Actions</th></tr></thead><tbody>';
-      data.questions.forEach(q => {
-        let details = '';
-        if (q.question_type === 'essay') details = `${q.essay_points?.length || 0} marking points`;
-        else if (q.question_type === 'matching') details = `${q.matching_pairs?.length || 0} pairs`;
-        else if (q.question_type === 'comprehension') details = 'Passage + Q&A';
-        else details = `${q.answers?.filter(a => a.is_correct).length || 0} correct / ${q.answers?.length || 0} total`;
-        
-        html += `<tr>
-          <td>${q.question_text.substring(0, 60)}${q.question_text.length > 60 ? '...' : ''}</td>
-          <td>${q.question_type}</td>
-          <td>${q.points}</td>
-          <td>${details}</td>
-          <td>
-            <button class="btn-secondary" onclick="editQuestion(${q.id})">✏️</button>
-            <button class="btn-danger" onclick="deleteQuestion(${q.id})">🗑️</button>
-          </td>
-        </tr>`;
-      });
-      html += '</tbody></table>';
-      container.innerHTML = html;
-    } else { container.innerHTML = '<p>No questions found</p>'; }
-  } catch (e) { container.innerHTML = '<p style="color:red">Error loading questions</p>'; }
-}
-
-// CREATE QUESTION (SUPPORTS ALL TYPES)
-async function createQuestion() {
-  const topic_id = document.getElementById('qTopicSelect').value;
-  const question_text = document.getElementById('qText').value.trim();
-  if (!topic_id || !question_text) { alert("Please select a topic and enter question text"); return; }
-
-  const qType = document.getElementById('qType').value;
-  let answers = [], essay_points = [], matching_pairs = [], comprehension_passage = null;
-
-  if (qType === 'essay') {
-    essay_points = gatherEssayPoints();
-    if (essay_points.length === 0) { alert("Add at least one marking point for essay questions"); return; }
-  } else if (qType === 'matching') {
-    matching_pairs = gatherMatchingPairs();
-    if (matching_pairs.length === 0) { alert("Add at least one matching pair"); return; }
-  } else if (qType === 'comprehension') {
-    comprehension_passage = gatherComprehensionPassage();
-    if (!comprehension_passage) { alert("Enter a comprehension passage"); return; }
-    answers = gatherAnswers(); // Q&A for comprehension
-  } else {
-    answers = gatherAnswers();
-    if (answers.length === 0 && qType !== 'short_answer') { alert("Add at least one answer option"); return; }
-  }
-
-  try {
-    const res = await fetch(`${API_BASE}/api/questions`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: authHeaders(),
       body: JSON.stringify({
-        topic_id,
-        question_text,
-        question_type: qType,
-        difficulty: document.getElementById('qDifficulty').value,
-        points: document.getElementById('qPoints').value,
-        time_limit: document.getElementById('qTimeLimit').value || null,
-        hints: document.getElementById('qHints').value.trim() || null,
-        explanation: document.getElementById('qExplanation').value.trim() || null,
-        answers: answers.length > 0 ? answers : undefined,
-        essay_points: essay_points.length > 0 ? essay_points : undefined,
-        matching_pairs: matching_pairs.length > 0 ? matching_pairs : undefined,
-        comprehension_passage,
-        adminEmail: ADMIN_EMAIL,
-        adminPassword: ADMIN_PASSWORD
+        ...adminAuth,
+        email: document.getElementById('newUserEmail').value,
+        user_type: document.getElementById('newUserType').value,
+        password: document.getElementById('newUserPassword').value,
+        access: document.getElementById('newUserAccess').value
       })
     });
     const data = await res.json();
-    if (data.success) {
-      alert("✅ Question saved!");
-      // Reset form
-      document.getElementById('qText').value = '';
-      document.getElementById('qHints').value = '';
-      document.getElementById('qExplanation').value = '';
-      document.getElementById('essayPointsList').innerHTML = '';
-      document.getElementById('matchingPairsList').innerHTML = '';
-      document.getElementById('passageText').value = '';
-      document.getElementById('passageTitle').value = '';
-      document.getElementById('passageSource').value = '';
-      document.getElementById('answersList').innerHTML = `
-        <div class="answer-item">
-          <input type="checkbox" class="correct-check" checked>
-          <input type="text" class="answer-text" placeholder="Answer option...">
-          <button class="btn-remove-answer" onclick="removeAnswer(this)">✕</button>
-        </div>
-        <div class="answer-item">
-          <input type="checkbox" class="correct-check">
-          <input type="text" class="answer-text" placeholder="Answer option...">
-          <button class="btn-remove-answer" onclick="removeAnswer(this)">✕</button>
-        </div>
-      `;
-      loadQuestions();
-    } else { alert("Error: " + data.error); }
-  } catch (e) { alert("Connection error: " + e.message); }
+    if(!res.ok) throw new Error(data.error);
+    closeModal('addUserModal');
+    e.target.reset();
+    toast('User created successfully');
+    loadUsers();
+  } catch(e) { toast(e.message, true); }
 }
 
-// DELETE QUESTION
-async function deleteQuestion(id) {
-  if (!confirm("Delete this question permanently?")) return;
+async function deleteUser(userId) {
+  if(!confirm('Delete this user?')) return;
   try {
-    const res = await fetch(`${API_BASE}/api/questions/${id}`, {
+    await fetch(`${API_BASE}/api/admin/users/${userId}`, {
       method: 'DELETE',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ adminEmail: ADMIN_EMAIL, adminPassword: ADMIN_PASSWORD })
+      headers: authHeaders(),
+      body: JSON.stringify(adminAuth)
+    });
+    toast('User deleted');
+    loadUsers();
+  } catch(e) { toast('Failed', true); }
+}
+
+// TUTORS
+async function loadPendingTutors() {
+  try {
+    const res = await fetch(`${API_BASE}/api/admin/tutors/pending`, {
+      method: 'GET',
+      headers: authHeaders()
     });
     const data = await res.json();
-    if (data.success) { alert("✅ Deleted"); loadQuestions(); }
-    else { alert("Error: " + data.error); }
-  } catch (e) { alert("Connection error"); }
+    const list = document.getElementById('pendingTutorsList');
+    list.innerHTML = '';
+    
+    if(!data.tutors?.length) {
+      list.innerHTML = '<p class="section-desc" style="text-align:center">No pending tutor applications.</p>';
+      return;
+    }
+    
+    data.tutors.forEach(t => {
+      const card = document.createElement('div');
+      card.className = 'tutor-card';
+      card.innerHTML = `
+        <div class="tutor-info">
+          <h4>${t.first_name || ''} ${t.last_name || ''}</h4>
+          <p><i class="fas fa-envelope"></i> ${t.email}</p>
+          <p><i class="fas fa-id-card"></i> ${t.unique_id || '—'}</p>
+        </div>
+        <div class="tutor-actions">
+          <button class="btn-success" onclick="approveTutor('${t.user_id}')"><i class="fas fa-check"></i> Approve</button>
+          <button class="btn-danger" onclick="rejectTutor('${t.user_id}')"><i class="fas fa-times"></i> Reject</button>
+        </div>`;
+      list.appendChild(card);
+    });
+  } catch(e) { toast('Failed to load pending tutors', true); }
 }
 
-// EDIT QUESTION (Placeholder - implement full edit logic as needed)
-function editQuestion(id) {
-  alert("Edit functionality: Fetch question by ID and populate form. Implementation similar to create but with PUT request.");
-  // Full implementation: 
-  // 1. Fetch question: GET /api/questions?topic_id=X, find by id
-  // 2. Populate all form fields including essay_points, matching_pairs, etc.
-  // 3. Change save button to "Update" and send PUT to /api/questions/{id}
+async function loadApprovedTutors() {
+  try {
+    const res = await fetch(`${API_BASE}/api/admin/tutors/approved`, {
+      method: 'GET',
+      headers: authHeaders()
+    });
+    const data = await res.json();
+    const list = document.getElementById('approvedTutorsList');
+    list.innerHTML = '';
+    
+    if(!data.tutors?.length) {
+      list.innerHTML = '<p class="section-desc" style="text-align:center">No approved tutors.</p>';
+      return;
+    }
+    
+    data.tutors.forEach(t => {
+      const card = document.createElement('div');
+      card.className = 'tutor-card approved';
+      card.innerHTML = `
+        <div class="tutor-info">
+          <h4>${t.first_name || ''} ${t.last_name || ''}</h4>
+          <p><i class="fas fa-envelope"></i> ${t.email}</p>
+          <p><i class="fas fa-id-card"></i> ${t.unique_id || '—'}</p>
+        </div>
+        <div class="tutor-actions">
+          <button class="btn-danger" onclick="revokeTutor('${t.user_id}')"><i class="fas fa-ban"></i> Revoke</button>
+        </div>`;
+      list.appendChild(card);
+    });
+  } catch(e) { toast('Failed to load tutors', true); }
 }
 
-// ============================================
-// 🚪 LOGOUT & INIT
-// ============================================
-window.handleLogout = function() {
-  sessionStorage.clear();
-  window.location.href = 'login.html';
-};
+async function approveTutor(userId) {
+  if(!confirm('Approve this tutor?')) return;
+  try {
+    await fetch(`${API_BASE}/api/admin/tutors/${userId}/approve`, {
+      method: 'PUT',
+      headers: authHeaders(),
+      body: JSON.stringify(adminAuth)
+    });
+    toast('Tutor approved');
+    loadPendingTutors();
+    loadStats();
+  } catch(e) { toast('Failed', true); }
+}
 
-document.addEventListener('DOMContentLoaded', () => {
-  loadStats();
-  loadGrades();
-  loadGradesForSelect();
-  // Initialize question type toggle
-  document.getElementById('qType')?.addEventListener('change', toggleQuestionTypeFields);
-});
+async function rejectTutor(userId) {
+  if(!confirm('Reject this tutor?')) return;
+  try {
+    await fetch(`${API_BASE}/api/admin/tutors/${userId}/reject`, {
+      method: 'PUT',
+      headers: authHeaders(),
+      body: JSON.stringify(adminAuth)
+    });
+    toast('Tutor rejected');
+    loadPendingTutors();
+  } catch(e) { toast('Failed', true); }
+}
+
+async function revokeTutor(userId) {
+  if(!confirm('Revoke this tutor\'s access?')) return;
+  try {
+    await fetch(`${API_BASE}/api/admin/users/${userId}`, {
+      method: 'DELETE',
+      headers: authHeaders(),
+      body: JSON.stringify(adminAuth)
+    });
+    toast('Access revoked');
+    loadApprovedTutors();
+  } catch(e) { toast('Failed', true); }
+}
+
+// UPLOAD
+async function handleUpload(e) {
+  e.preventDefault();
+  const file = document.getElementById('upFile').files[0];
+  if(!file) return toast('Select a file', true);
+  
+  const fd = new FormData();
+  fd.append('file', file);
+  fd.append('title', document.getElementById('upTitle').value);
+  fd.append('subject', document.getElementById('upSubject').value);
+  fd.append('grade', document.getElementById('upGrade').value);
+  fd.append('topic', document.getElementById('upTopic').value);
+  fd.append('doc_type', document.getElementById('upDocType').value);
+  fd.append('description', document.getElementById('upDesc').value);
+  fd.append('generate_flashcards', document.getElementById('genFlashcards').checked);
+  fd.append('generate_questions', document.getElementById('genQuestions').checked);
+  fd.append('adminEmail', ADMIN_EMAIL);
+  fd.append('adminPassword', ADMIN_PASSWORD);
+  
+  const btn = e.target.querySelector('button[type="submit"]');
+  btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Processing...';
+  btn.disabled = true;
+  
+  try {
+    const res = await fetch(`${API_BASE}/api/admin/upload`, {
+      method: 'POST',
+      headers: authHeaders(),
+      body: fd
+    });
+    const data = await res.json();
+    if(!res.ok) throw new Error(data.error);
+    toast(data.message || 'Document uploaded successfully');
+    e.target.reset();
+    loadStats();
+  } catch(e) { toast(e.message, true); }
+  finally {
+    btn.innerHTML = '<i class="fas fa-upload"></i> Upload & Generate';
+    btn.disabled = false;
+  }
+}
+
+// FLASHCARDS
+async function createFlashcard(e) {
+  e.preventDefault();
+  try {
+    const res = await fetch(`${API_BASE}/api/admin/flashcards`, {
+      method: 'POST',
+      headers: authHeaders(),
+      body: JSON.stringify({
+        ...adminAuth,
+        subject: document.getElementById('fcSubject').value,
+        grade: parseInt(document.getElementById('fcGrade').value),
+        topic: document.getElementById('fcTopic').value,
+        scope: document.getElementById('fcScope').value,
+        front_text: document.getElementById('fcFront').value,
+        back_text: document.getElementById('fcBack').value,
+        generation_method: document.getElementById('fcMethod').value
+      })
+    });
+    const data = await res.json();
+    if(!res.ok) throw new Error(data.error);
+    toast('Flashcard created');
+    e.target.reset();
+    loadFlashcards();
+  } catch(e) { toast(e.message, true); }
+}
+
+async function loadFlashcards() {
+  const grade = document.getElementById('fcFilterGrade').value;
+  const subject = document.getElementById('fcFilterSubject').value;
+  try {
+    const res = await fetch(`${API_BASE}/api/admin/flashcards?grade=${grade}&subject=${subject}`, {
+      method: 'GET',
+      headers: authHeaders()
+    });
+    const data = await res.json();
+    const list = document.getElementById('flashcardList');
+    list.innerHTML = '';
+    
+    if(!data.flashcards?.length) { list.innerHTML = '<p class="section-desc" style="text-align:center">No flashcards found.</p>'; return; }
+    
+    data.flashcards.forEach(c => {
+      const item = document.createElement('div');
+      item.className = 'card-item';
+      item.innerHTML = `
+        <div class="card-content">
+          <h4>${c.front_text}</h4>
+          <p><strong>A:</strong> ${c.back_text}</p>
+          <div class="card-meta">
+            <span class="meta-tag">${c.subject}</span>
+            <span class="meta-tag">Grade ${c.grade}</span>
+            <span class="meta-tag">${c.topic}</span>
+            <span class="meta-tag">${c.generation_method}</span>
+          </div>
+        </div>
+        <div class="card-actions">
+          <button class="btn-icon danger" onclick="deleteFlashcard('${c.id}')"><i class="fas fa-trash"></i></button>
+        </div>`;
+      list.appendChild(item);
+    });
+  } catch(e) { toast('Failed to load', true); }
+}
+
+async function deleteFlashcard(id) {
+  if(!confirm('Delete this flashcard?')) return;
+  try {
+    await fetch(`${API_BASE}/api/admin/flashcards/${id}`, {
+      method: 'DELETE',
+      headers: authHeaders(),
+      body: JSON.stringify(adminAuth)
+    });
+    toast('Deleted');
+    loadFlashcards();
+  } catch(e) { toast('Failed', true); }
+}
+
+// QUESTIONS
+function toggleQuestionType() {
+  const type = document.getElementById('qType').value;
+  document.getElementById('mcqOptions').style.display = (type === 'mcq' || type === 'true_false') ? 'block' : 'none';
+  document.getElementById('shortAnswerGroup').style.display = type === 'short_answer' ? 'block' : 'none';
+  if(type === 'true_false') {
+    document.getElementById('qOptA').value = 'True';
+    document.getElementById('qOptB').value = 'False';
+    document.getElementById('qOptC').value = '';
+    document.getElementById('qOptD').value = '';
+  }
+}
+
+async function createQuestion(e) {
+  e.preventDefault();
+  const type = document.getElementById('qType').value;
+  const payload = {
+    ...adminAuth,
+    subject: document.getElementById('qSubject').value,
+    grade: parseInt(document.getElementById('qGrade').value),
+    topic: document.getElementById('qTopic').value,
+    question_type: type,
+    difficulty: document.getElementById('qDifficulty').value,
+    points: parseInt(document.getElementById('qPoints').value),
+    question_text: document.getElementById('qText').value,
+    explanation: document.getElementById('qExplanation').value
+  };
+  
+  if(type === 'mcq' || type === 'true_false') {
+    payload.answers = [
+      { answer_text: document.getElementById('qOptA').value, is_correct: document.getElementById('qCorrect').value === 'A' },
+      { answer_text: document.getElementById('qOptB').value, is_correct: document.getElementById('qCorrect').value === 'B' },
+      { answer_text: document.getElementById('qOptC').value, is_correct: document.getElementById('qCorrect').value === 'C' },
+      { answer_text: document.getElementById('qOptD').value, is_correct: document.getElementById('qCorrect').value === 'D' }
+    ].filter(a => a.answer_text);
+  } else if(type === 'short_answer') {
+    payload.correct_answer = document.getElementById('qShortAnswer').value;
+  }
+  
+  try {
+    const res = await fetch(`${API_BASE}/api/admin/questions`, {
+      method: 'POST',
+      headers: authHeaders(),
+      body: JSON.stringify(payload)
+    });
+    const data = await res.json();
+    if(!res.ok) throw new Error(data.error);
+    toast('Question created');
+    e.target.reset();
+    loadQuestions();
+  } catch(e) { toast(e.message, true); }
+}
+
+async function loadQuestions() {
+  const grade = document.getElementById('qFilterGrade').value;
+  const subject = document.getElementById('qFilterSubject').value;
+  try {
+    const res = await fetch(`${API_BASE}/api/admin/questions?grade=${grade}&subject=${subject}`, {
+      method: 'GET',
+      headers: authHeaders()
+    });
+    const data = await res.json();
+    const list = document.getElementById('questionList');
+    list.innerHTML = '';
+    
+    if(!data.questions?.length) { list.innerHTML = '<p class="section-desc" style="text-align:center">No questions found.</p>'; return; }
+    
+    data.questions.forEach(q => {
+      const item = document.createElement('div');
+      item.className = 'card-item';
+      item.innerHTML = `
+        <div class="card-content">
+          <h4>${q.question_text}</h4>
+          <p><strong>Type:</strong> ${q.question_type} · <strong>Answer:</strong> ${q.correct_answer || 'See options'}</p>
+          <div class="card-meta">
+            <span class="meta-tag">${q.subject}</span>
+            <span class="meta-tag">Grade ${q.grade}</span>
+            <span class="meta-tag">${q.topic}</span>
+            <span class="meta-tag">${q.difficulty}</span>
+          </div>
+        </div>
+        <div class="card-actions">
+          <button class="btn-icon danger" onclick="deleteQuestion('${q.id}')"><i class="fas fa-trash"></i></button>
+        </div>`;
+      list.appendChild(item);
+    });
+  } catch(e) { toast('Failed to load', true); }
+}
+
+async function deleteQuestion(id) {
+  if(!confirm('Delete this question?')) return;
+  try {
+    await fetch(`${API_BASE}/api/admin/questions/${id}`, {
+      method: 'DELETE',
+      headers: authHeaders(),
+      body: JSON.stringify(adminAuth)
+    });
+    toast('Deleted');
+    loadQuestions();
+  } catch(e) { toast('Failed', true); }
+}
+
+// AUDIT LOG
+async function loadAuditLog() {
+  try {
+    const res = await fetch(`${API_BASE}/api/admin/audit`, {
+      method: 'GET',
+      headers: authHeaders()
+    });
+    const data = await res.json();
+    const tbody = document.getElementById('auditTableBody');
+    tbody.innerHTML = '';
+    
+    (data.logs || []).forEach(log => {
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td>${new Date(log.created_at).toLocaleString()}</td>
+        <td>${log.admin_id?.slice(0,8)}...</td>
+        <td><span class="meta-tag">${log.action}</span></td>
+        <td>${log.target_type || '—'} ${log.target_id ? '('+log.target_id.slice(0,8)+'...)' : ''}</td>
+        <td style="max-width:300px;overflow:hidden;text-overflow:ellipsis">${log.details || '—'}</td>`;
+      tbody.appendChild(tr);
+    });
+  } catch(e) { toast('Failed to load audit log', true); }
+}
+
+// UTILS
+function populateGradeDropdowns() {
+  ['upGrade','fcGrade','qGrade','fcFilterGrade','qFilterGrade'].forEach(id => {
+    const sel = document.getElementById(id);
+    if(!sel) return;
+    for(let i=1;i<=12;i++) { const o=document.createElement('option'); o.value=i; o.textContent=`Grade ${i}`; sel.appendChild(o); }
+  });
+}
+
+function toast(msg, isError=false) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = 'toast show' + (isError ? ' error' : '');
+  setTimeout(() => t.classList.remove('show'), 3000);
+}
+
+function logout() { sessionStorage.clear(); window.location.href = 'login.html'; }
+
+function initBackground(){
+  const c=document.getElementById('bgCanvas'),x=c.getContext('2d');let w,h,m={x:0,y:0},p=[];
+  const syms=['🛡️','⚙️','📊','👥','📚','🔒'];
+  const rs=()=>{w=c.width=innerWidth;h=c.height=innerHeight};rs();addEventListener('resize',rs);addEventListener('mousemove',e=>{m.x=e.clientX;m.y=e.clientY});
+  class P{constructor(){this.x=Math.random()*w;this.y=Math.random()*h;this.s=Math.random()*20+15;this.vx=(Math.random()-.5)*.5;this.vy=(Math.random()-.5)*.5;this.sym=syms[Math.random()*syms.length|0];this.o=Math.random()*.25+.08}u(){const dx=m.x-this.x,dy=m.y-this.y,d=Math.hypot(dx,dy);if(d<140){this.x-=dx*.02;this.y-=dy*.02}this.x+=this.vx;this.y+=this.vy;if(this.x<0)this.x=w;if(this.x>w)this.x=0;if(this.y<0)this.y=h;if(this.y>h)this.y=0}d(){x.save();x.globalAlpha=this.o;x.font=this.s+'px Arial';x.textAlign='center';x.textBaseline='middle';x.fillText(this.sym,this.x,this.y);x.restore()}}
+  for(let i=0;i<25;i++)p.push(new P());
+  (function loop(){x.clearRect(0,0,w,h);p.forEach(q=>{q.u();q.d()});requestAnimationFrame(loop)})();
+}

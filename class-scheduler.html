@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Book a Class | Peer-2-Peer PRO</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="class-scheduler.css">
+<!-- Paystack Inline JS -->
+<script src="https://js.paystack.co/v1/inline.js"></script>
+</head>
+<body>
+
+<canvas id="bgCanvas"></canvas>
+<div class="bg-gradient"></div>
+
+<nav class="glass-nav">
+  <a href="student-portal.html" class="logo-container">
+    <div class="logo-badge">P2P</div>
+    <span class="logo-glow">Peer-2-Peer <span class="premium">PRO</span></span>
+  </a>
+  <a href="student-portal.html" class="back-button"><i class="fas fa-arrow-left"></i><span>Back</span></a>
+</nav>
+
+<main class="container">
+  <header class="page-header">
+    <h1><i class="fas fa-calendar-plus"></i> Book a Class</h1>
+    <p>Schedule your one-on-one or group sessions and pay securely via Paystack.</p>
+  </header>
+
+  <div class="scheduler-wrapper">
+    <!-- STEP 1: CONFIGURATION -->
+    <section id="step-config" class="glass-card step active">
+      <h2><i class="fas fa-cog"></i> Class Configuration</h2>
+      <div class="form-grid">
+        <div class="field">
+          <label>How many classes are you booking?</label>
+          <input type="number" id="classCount" min="1" max="10" value="1" onchange="updateForm()">
+        </div>
+        <div class="field">
+          <label>Class Type</label>
+          <select id="classType" onchange="updateForm()">
+            <option value="one-on-one">One-on-One (R120/hr)</option>
+            <option value="group">Group Session (R20/hr)</option>
+          </select>
+        </div>
+      </div>
+      <button class="btn-primary" onclick="goToStep(2)">Next: Enter Details <i class="fas fa-arrow-right"></i></button>
+    </section>
+
+    <!-- STEP 2: DETAILS -->
+    <section id="step-details" class="glass-card step hidden">
+      <h2><i class="fas fa-list-alt"></i> Class Details</h2>
+      <div id="dynamicForms"></div>
+      
+      <div class="summary-box">
+        <h3>Booking Summary</h3>
+        <div class="summary-row"><span>Classes:</span> <span id="sumCount">1</span></div>
+        <div class="summary-row"><span>Type:</span> <span id="sumType">One-on-One</span></div>
+        <div class="summary-row"><span>Rate:</span> <span id="sumRate">R120/hr</span></div>
+        <div class="summary-row total"><span>Total Amount:</span> <span id="sumTotal">R120.00</span></div>
+      </div>
+
+      <div class="step-actions">
+        <button class="btn-secondary" onclick="goToStep(1)"><i class="fas fa-arrow-left"></i> Back</button>
+        <button class="btn-primary" onclick="processBooking()"><i class="fas fa-lock"></i> Schedule & Pay</button>
+      </div>
+    </section>
+
+    <!-- STEP 3: SUCCESS / GROUP INFO -->
+    <section id="step-success" class="glass-card step hidden">
+      <div class="success-content">
+        <i class="fas fa-check-circle success-icon"></i>
+        <h2 id="successTitle">Booking Scheduled!</h2>
+        <p id="successMessage">Redirecting to payment...</p>
+        <div id="groupMessage" class="hidden" style="background:rgba(127,223,240,0.1); border:1px solid var(--sky); padding:15px; border-radius:12px; margin-top:20px;">
+          <h4 style="color:var(--sky); margin-bottom:10px;"><i class="fas fa-users"></i> Group Session Note</h4>
+          <p style="font-size:0.9rem; color:rgba(255,255,255,0.8);">Since you booked a Group Session, our team will contact you shortly at <strong id="contactEmail"></strong> to coordinate the final schedule with other learners.</p>
+        </div>
+        <button class="btn-primary" style="margin-top:20px;" onclick="location.href='student-portal.html'">Back to Portal</button>
+      </div>
+    </section>
+  </div>
+</main>
+
+<script src="class-scheduler.js"></script>
+</body>
+</html>

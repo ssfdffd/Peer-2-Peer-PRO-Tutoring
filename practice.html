@@ -1,16 +1,125 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Peer-2-Peer PRO · Practice</title>
-  <link rel="stylesheet" href="practice.css">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Practice Questions | Peer-2-Peer PRO</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="practice.css">
 </head>
 <body>
-  <div id="practice-app"></div>
-  <script>
-    window.P2P_API_BASE = "https://peer2peer-flashcards.YOUR-SUBDOMAIN.workers.dev";
-  </script>
-  <script src="practice.js"></script>
+
+<canvas id="bgCanvas"></canvas>
+<div class="bg-gradient"></div>
+
+<nav class="glass-nav">
+  <a href="student-portal.html" class="logo-container">
+    <div class="logo-badge">P2P</div>
+    <span class="logo-glow">Peer-2-Peer <span class="premium">PRO</span></span>
+  </a>
+  <a href="student-portal.html" class="back-button"><i class="fas fa-arrow-left"></i><span>Back to Portal</span></a>
+</nav>
+
+<main class="container">
+  <header class="page-header">
+    <h1><i class="fas fa-question-circle"></i> Practice Questions</h1>
+    <p>Test your knowledge with instant feedback. No login required — just pick your grade and go!</p>
+  </header>
+
+  <!-- SETUP PANEL -->
+  <section id="setupPanel" class="glass-card">
+    <h2><i class="fas fa-cog"></i> Configure Your Practice</h2>
+
+    <div class="source-toggle">
+      <button class="source-btn active" data-source="math"><i class="fas fa-calculator"></i> Math Practice</button>
+      <button class="source-btn" data-source="theory"><i class="fas fa-book"></i> Theory Practice</button>
+    </div>
+
+    <div class="form-grid">
+      <div class="field">
+        <label><i class="fas fa-graduation-cap"></i> Grade</label>
+        <select id="pGrade"></select>
+      </div>
+      <div class="field" id="subjectField" style="display:none">
+        <label><i class="fas fa-book"></i> Subject</label>
+        <select id="pSubject">
+          <option value="">Any Subject</option>
+          <option>Mathematics</option>
+          <option>English</option>
+          <option>Life Sciences</option>
+          <option>Physical Science</option>
+          <option>History</option>
+          <option>Geography</option>
+          <option>Accounting</option>
+          <option>Business Studies</option>
+        </select>
+      </div>
+      <div class="field" id="topicField" style="display:none">
+        <label><i class="fas fa-tag"></i> Topic (optional)</label>
+        <input type="text" id="pTopic" placeholder="e.g. Photosynthesis">
+      </div>
+      <div class="field">
+        <label><i class="fas fa-list-ol"></i> Number of Questions</label>
+        <select id="pCount">
+          <option value="5">5 questions</option>
+          <option value="10" selected>10 questions</option>
+          <option value="15">15 questions</option>
+          <option value="20">20 questions</option>
+        </select>
+      </div>
+    </div>
+
+    <button id="startBtn" class="btn-primary btn-large"><i class="fas fa-play"></i> Start Practice</button>
+  </section>
+
+  <!-- QUIZ PANEL -->
+  <section id="quizPanel" class="glass-card hidden">
+    <div class="quiz-header">
+      <div class="quiz-meta">
+        <span class="pill" id="qNum">Question 1 / 10</span>
+        <span class="pill ghost" id="qSource">Math</span>
+        <span class="pill ghost" id="qGrade">Grade 7</span>
+      </div>
+      <button class="btn-secondary" id="quitBtn"><i class="fas fa-times"></i> Quit</button>
+    </div>
+
+    <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+
+    <div class="question-card">
+      <div class="q-front" id="qFront">Loading question...</div>
+      <div class="answer-row">
+        <input type="text" id="answerInput" placeholder="Type your answer..." autocomplete="off">
+        <button class="btn-primary" id="checkBtn"><i class="fas fa-check"></i> Check</button>
+      </div>
+      <div class="feedback hidden" id="feedback"></div>
+      <button class="btn-primary hidden" id="nextBtn"><i class="fas fa-arrow-right"></i> Next Question</button>
+    </div>
+  </section>
+
+  <!-- RESULTS PANEL -->
+  <section id="resultsPanel" class="glass-card hidden">
+    <div class="result-hero">
+      <div class="score-ring" id="scoreRing">
+        <div class="score-value" id="scoreValue">0%</div>
+        <div class="score-label">Score</div>
+      </div>
+      <h2 id="resultTitle">Practice Complete!</h2>
+      <p id="resultSubtitle">0 out of 0 correct</p>
+    </div>
+
+    <div class="result-actions">
+      <button class="btn-primary" id="retryBtn"><i class="fas fa-redo"></i> Try Again</button>
+      <button class="btn-secondary" id="backBtn"><i class="fas fa-arrow-left"></i> Back to Setup</button>
+    </div>
+
+    <h3 style="margin-top:30px"><i class="fas fa-clipboard-list"></i> Review Your Answers</h3>
+    <ul class="result-list" id="resultList"></ul>
+  </section>
+</main>
+
+<div id="toastHost"></div>
+
+<script src="practice.js"></script>
 </body>
 </html>

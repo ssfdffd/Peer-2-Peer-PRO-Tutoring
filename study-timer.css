@@ -87,7 +87,132 @@ body { font-family: 'Inter', sans-serif; background: linear-gradient(135deg, var
   .time-text { font-size: 3rem; }
   .whiteboard-toolbar { flex-direction: column; align-items: stretch; }
 }
+/* ---------- TIMETABLE ---------- */
+.timetable-toolbar {
+  display: flex; flex-wrap: wrap; gap: 15px;
+  margin-bottom: 15px; align-items: center; justify-content: space-between;
+}
+.timetable-toolbar label { font-size: 0.85rem; color: var(--sky); margin-right: 4px; }
+.timetable-toolbar input[type="time"],
+.timetable-toolbar select {
+  background: rgba(255,255,255,0.08);
+  border: 1px solid var(--border);
+  color: var(--white);
+  padding: 8px 10px; border-radius: 8px; font-family: inherit;
+}
+.timetable-toolbar input[type="time"]::-webkit-calendar-picker-indicator { filter: invert(1); opacity: 0.7; }
 
+.timetable-legend {
+  display: flex; flex-wrap: wrap; gap: 12px;
+  margin-bottom: 12px; font-size: 0.85rem; opacity: 0.9;
+}
+.legend-chip { display: flex; align-items: center; gap: 6px; }
+.legend-dot { width: 14px; height: 14px; border-radius: 4px; display: inline-block; }
+
+.timetable-wrap {
+  overflow-x: auto;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: rgba(0,0,0,0.15);
+}
+.timetable-grid {
+  display: grid;
+  grid-template-columns: 80px repeat(7, minmax(110px, 1fr));
+  min-width: 860px;
+}
+.tt-cell {
+  border-right: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+  padding: 6px 8px;
+  font-size: 0.8rem;
+  min-height: 40px;
+  cursor: pointer;
+  transition: var(--t);
+  position: relative;
+  user-select: none;
+}
+.tt-cell:hover { background: rgba(50,205,50,0.08); }
+.tt-header {
+  background: rgba(0,0,51,0.6);
+  color: var(--sky);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  font-size: 0.75rem;
+  cursor: default;
+  text-align: center;
+}
+.tt-header:hover { background: rgba(0,0,51,0.6); }
+.tt-time {
+  background: rgba(0,0,51,0.4);
+  color: var(--sky);
+  font-size: 0.75rem;
+  font-family: 'Courier New', monospace;
+  cursor: default;
+  display: flex; align-items: center; justify-content: center;
+}
+.tt-time:hover { background: rgba(0,0,51,0.4); }
+.tt-slot {
+  color: var(--navy);
+  font-weight: 600;
+  font-size: 0.8rem;
+  display: flex; align-items: center; justify-content: center;
+  text-align: center;
+  border-radius: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  padding: 4px 6px;
+}
+.tt-slot.empty { background: transparent; }
+.tt-slot.filled { cursor: pointer; }
+.tt-slot.filled:hover { filter: brightness(1.1); }
+
+.timetable-footer {
+  display: flex; justify-content: space-between; align-items: center;
+  flex-wrap: wrap; gap: 12px; margin-top: 15px;
+}
+.tt-summary { font-size: 0.9rem; color: var(--sky); }
+
+/* Modal */
+.modal-overlay {
+  position: fixed; inset: 0; z-index: 1000;
+  background: rgba(0,0,0,0.6);
+  backdrop-filter: blur(6px);
+  display: none; align-items: center; justify-content: center;
+  padding: 20px;
+}
+.modal-overlay.open { display: flex; }
+.modal-card {
+  background: #12123f;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 24px;
+  width: 100%; max-width: 380px;
+  display: flex; flex-direction: column; gap: 14px;
+  box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+}
+.modal-card h3 { font-family: 'Fredoka', sans-serif; color: var(--sky); }
+.modal-card label {
+  display: flex; flex-direction: column; gap: 6px;
+  font-size: 0.9rem; color: rgba(255,255,255,0.85);
+}
+.modal-card input[type="text"],
+.modal-card input[type="number"] {
+  background: rgba(255,255,255,0.08);
+  border: 1px solid var(--border);
+  color: var(--white);
+  padding: 10px 12px; border-radius: 8px; font-family: inherit;
+  outline: none;
+}
+.modal-card input[type="text"]:focus,
+.modal-card input[type="number"]:focus { border-color: var(--green); }
+.modal-card input[type="color"] {
+  height: 40px; border: 1px solid var(--border); border-radius: 8px;
+  background: transparent; cursor: pointer;
+}
+.modal-actions { display: flex; gap: 10px; justify-content: flex-end; margin-top: 6px; }
+.tool-btn.primary { background: var(--green); color: var(--navy); font-weight: 700; border-color: var(--green); }
 
 /* ============================================================
    Focus Zone refinement — responsive timer, clearer time visuals

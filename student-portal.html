@@ -282,30 +282,12 @@ body{
         <div class="feature-content"><h3>Study Planner</h3><p>Make a to-do list and check off tasks as you complete them!</p></div>
         <div class="feature-cta"><span>Open Planner</span><i class="fas fa-arrow-right"></i></div>
       </div>
-      <div class="feature-card" onclick="window.location.href='resources.html'">
+      <div class="feature-card" onclick="window.location.href='timetable.html.html'">
         <div class="feature-icon-wrapper"><div class="feature-icon"><i class="fas fa-calendar-alt"></i></div></div>
         <div class="feature-content"><h3>Class Schedule</h3><p>See when your classes are so you never miss a lesson!</p></div>
         <div class="feature-cta"><span>View Schedule</span><i class="fas fa-arrow-right"></i></div>
       </div>
-      <div class="feature-card" onclick="openModal('notesModal')">
-        <div class="feature-icon-wrapper"><div class="feature-icon"><i class="fas fa-sticky-note"></i></div></div>
-        <div class="feature-content"><h3>Note Taker</h3><p>Write down important things you learn. Save them forever!</p></div>
-        <div class="feature-cta"><span>Take Notes</span><i class="fas fa-arrow-right"></i></div>
-      </div>
-      <div class="feature-card" onclick="openModal('whiteboardModal')">
-        <div class="feature-icon-wrapper"><div class="feature-icon"><i class="fas fa-chalkboard"></i></div></div>
-        <div class="feature-content"><h3>Whiteboard</h3><p>Draw, write, and solve problems on your own digital board!</p></div>
-        <div class="feature-cta"><span>Open Board</span><i class="fas fa-arrow-right"></i></div>
-      </div>
-      <div class="feature-card" onclick="openModal('achievementsModal')">
-        <div class="feature-icon-wrapper">
-          <div class="feature-icon"><i class="fas fa-trophy"></i></div>
-          <span class="feature-badge new">FUN</span>
-        </div>
-        <div class="feature-content"><h3>Achievements</h3><p>Earn badges and stars as you learn. Collect them all!</p></div>
-        <div class="feature-cta"><span>View Badges</span><i class="fas fa-arrow-right"></i></div>
-      </div>
-    </div>
+    
   </section>
 </main>
 
@@ -363,50 +345,6 @@ body{
   <div class="modal">
     <div class="modal-header"><h2><i class="fas fa-calendar-alt"></i> Class Schedule</h2><button class="modal-close" onclick="closeModal('scheduleModal')"><i class="fas fa-times"></i></button></div>
     <div class="schedule-grid" id="scheduleList"></div>
-  </div>
-</div>
-
-<!-- Notes Modal -->
-<div class="modal-overlay" id="notesModal">
-  <div class="modal">
-    <div class="modal-header"><h2><i class="fas fa-sticky-note"></i> My Notes</h2><button class="modal-close" onclick="closeModal('notesModal')"><i class="fas fa-times"></i></button></div>
-    <div class="form-group"><label>Note Title</label><input type="text" id="noteTitle" placeholder="e.g. Math Lesson - Addition"></div>
-    <div class="form-group"><label>Your Notes</label><textarea id="noteContent" rows="5" placeholder="Write what you learned today..."></textarea></div>
-    <button class="btn-primary" onclick="saveNote()" style="width:100%;margin-bottom:20px"><i class="fas fa-save"></i> Save Note</button>
-    <div class="notes-list" id="notesList"></div>
-  </div>
-</div>
-
-<!-- Whiteboard Modal -->
-<div class="modal-overlay" id="whiteboardModal">
-  <div class="modal">
-    <div class="modal-header"><h2><i class="fas fa-chalkboard"></i> Whiteboard</h2><button class="modal-close" onclick="closeModal('whiteboardModal')"><i class="fas fa-times"></i></button></div>
-    <div class="whiteboard-tools">
-      <div class="color-btn active" style="background:#000" onclick="setColor('#000',this)"></div>
-      <div class="color-btn" style="background:#e74c3c" onclick="setColor('#e74c3c',this)"></div>
-      <div class="color-btn" style="background:#3498db" onclick="setColor('#3498db',this)"></div>
-      <div class="color-btn" style="background:#2ecc71" onclick="setColor('#2ecc71',this)"></div>
-      <div class="color-btn" style="background:#f39c12" onclick="setColor('#f39c12',this)"></div>
-      <input type="range" class="size-slider" id="brushSize" min="2" max="30" value="5">
-      <button class="btn-secondary" onclick="clearCanvas()"><i class="fas fa-trash"></i> Clear</button>
-      <button class="btn-secondary" onclick="saveCanvas()"><i class="fas fa-download"></i> Save</button>
-    </div>
-    <canvas id="whiteboardCanvas" width="700" height="400"></canvas>
-  </div>
-</div>
-
-<!-- Achievements Modal -->
-<div class="modal-overlay" id="achievementsModal">
-  <div class="modal">
-    <div class="modal-header"><h2><i class="fas fa-trophy"></i> My Achievements</h2><button class="modal-close" onclick="closeModal('achievementsModal')"><i class="fas fa-times"></i></button></div>
-    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:15px">
-      <div class="feature-card" style="text-align:center"><div style="font-size:3rem;margin-bottom:10px">🌟</div><h4 style="color:var(--green);margin-bottom:5px">First Login</h4><small style="color:rgba(255,255,255,0.6)">Welcome to P2P!</small></div>
-      <div class="feature-card" style="text-align:center"><div style="font-size:3rem;margin-bottom:10px">📚</div><h4 style="color:var(--green);margin-bottom:5px">Bookworm</h4><small style="color:rgba(255,255,255,0.6)">Read 5 resources</small></div>
-      <div class="feature-card" style="text-align:center"><div style="font-size:3rem;margin-bottom:10px">⏰</div><h4 style="color:var(--green);margin-bottom:5px">Time Master</h4><small style="color:rgba(255,255,255,0.6)">Complete a timer</small></div>
-      <div class="feature-card" style="text-align:center;opacity:.4"><div style="font-size:3rem;margin-bottom:10px">🎨</div><h4 style="margin-bottom:5px">Artist</h4><small>Create art on whiteboard</small></div>
-      <div class="feature-card" style="text-align:center;opacity:.4"><div style="font-size:3rem;margin-bottom:10px">🧠</div><h4 style="margin-bottom:5px">Brainiac</h4><small>Complete 10 flashcards</small></div>
-      <div class="feature-card" style="text-align:center;opacity:.4"><div style="font-size:3rem;margin-bottom:10px">🏆</div><h4 style="margin-bottom:5px">Champion</h4><small>Finish a full week</small></div>
-    </div>
   </div>
 </div>
 

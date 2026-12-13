@@ -25,58 +25,73 @@
 </nav>
 
 <main class="admin-layout">
-  <!-- SIDEBAR -->
   <aside class="sidebar">
     <div class="sidebar-section">
       <div class="sidebar-label">Dashboard</div>
-      <button class="nav-btn active" data-section="overview"><i class="fas fa-chart-line"></i> Overview</button>
-      <button class="nav-btn" data-section="database"><i class="fas fa-database"></i> View Database</button>
+      <button class="nav-btn active" onclick="switchTab('overview')"><i class="fas fa-chart-line"></i> Overview</button>
+      <button class="nav-btn" onclick="switchTab('database')"><i class="fas fa-database"></i> View Database</button>
     </div>
     <div class="sidebar-section">
       <div class="sidebar-label">User Management</div>
-      <button class="nav-btn" data-section="users"><i class="fas fa-users"></i> All Users</button>
-      <button class="nav-btn" data-section="tutors-pending"><i class="fas fa-user-clock"></i> Pending Tutors <span class="badge-count" id="pendingCount">0</span></button>
-      <button class="nav-btn" data-section="tutors-approved"><i class="fas fa-user-check"></i> Approved Tutors</button>
+      <button class="nav-btn" onclick="switchTab('users')"><i class="fas fa-users"></i> All Users</button>
+      <button class="nav-btn" onclick="switchTab('tutors-pending')"><i class="fas fa-user-clock"></i> Pending Tutors <span class="badge-count" id="pendingCount">0</span></button>
+      <button class="nav-btn" onclick="switchTab('tutors-approved')"><i class="fas fa-user-check"></i> Approved Tutors</button>
     </div>
     <div class="sidebar-section">
       <div class="sidebar-label">Content</div>
-      <button class="nav-btn" data-section="upload"><i class="fas fa-cloud-upload-alt"></i> Upload Document</button>
-      <button class="nav-btn" data-section="flashcards"><i class="fas fa-clone"></i> Flashcards</button>
-      <button class="nav-btn" data-section="questions"><i class="fas fa-question-circle"></i> Practice Questions</button>
+      <button class="nav-btn" onclick="switchTab('upload')"><i class="fas fa-cloud-upload-alt"></i> Upload Document</button>
+      <button class="nav-btn" onclick="switchTab('flashcards')"><i class="fas fa-clone"></i> Flashcards</button>
+      <button class="nav-btn" onclick="switchTab('questions')"><i class="fas fa-question-circle"></i> Practice Questions</button>
     </div>
     <div class="sidebar-section">
       <div class="sidebar-label">System</div>
-      <button class="nav-btn" data-section="audit"><i class="fas fa-history"></i> Audit Log</button>
+      <button class="nav-btn" onclick="switchTab('audit')"><i class="fas fa-history"></i> Audit Log</button>
     </div>
   </aside>
 
-  <!-- MAIN CONTENT -->
   <section class="content-area">
-
     <!-- OVERVIEW -->
-    <div id="section-overview" class="section active">
+    <div id="overview-tab" class="tab-content active">
       <h1><i class="fas fa-tachometer-alt"></i> Admin Overview</h1>
       <div class="stats-grid">
-        <div class="stat-card"><div class="stat-icon" style="background:rgba(50,205,50,0.2);color:var(--green)"><i class="fas fa-users"></i></div><div class="stat-info"><h3>Total Users</h3><div class="stat-value" id="statUsers">0</div></div></div>
-        <div class="stat-card"><div class="stat-icon" style="background:rgba(127,223,240,0.2);color:var(--sky)"><i class="fas fa-user-graduate"></i></div><div class="stat-info"><h3>Active Tutors</h3><div class="stat-value" id="statTutors">0</div></div></div>
-        <div class="stat-card"><div class="stat-icon" style="background:rgba(255,107,157,0.2);color:var(--accent)"><i class="fas fa-user-clock"></i></div><div class="stat-info"><h3>Pending Tutors</h3><div class="stat-value" id="statPending">0</div></div></div>
-        <div class="stat-card"><div class="stat-icon" style="background:rgba(255,215,0,0.2);color:#ffd700"><i class="fas fa-clone"></i></div><div class="stat-info"><h3>Flashcards</h3><div class="stat-value" id="statCards">0</div></div></div>
-        <div class="stat-card"><div class="stat-icon" style="background:rgba(255,107,157,0.2);color:var(--accent)"><i class="fas fa-question-circle"></i></div><div class="stat-info"><h3>Questions</h3><div class="stat-value" id="statQuestions">0</div></div></div>
-        <div class="stat-card"><div class="stat-icon" style="background:rgba(127,223,240,0.2);color:var(--sky)"><i class="fas fa-file-alt"></i></div><div class="stat-info"><h3>Documents</h3><div class="stat-value" id="statDocs">0</div></div></div>
+        <div class="stat-card">
+          <div class="stat-icon" style="background:rgba(50,205,50,0.2);color:var(--green)"><i class="fas fa-users"></i></div>
+          <div class="stat-info"><h3>Total Users</h3><div class="stat-value" id="statUsers">0</div></div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon" style="background:rgba(127,223,240,0.2);color:var(--sky)"><i class="fas fa-user-graduate"></i></div>
+          <div class="stat-info"><h3>Active Tutors</h3><div class="stat-value" id="statTutors">0</div></div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon" style="background:rgba(255,107,157,0.2);color:var(--accent)"><i class="fas fa-user-clock"></i></div>
+          <div class="stat-info"><h3>Pending Tutors</h3><div class="stat-value" id="statPending">0</div></div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon" style="background:rgba(255,215,0,0.2);color:#ffd700"><i class="fas fa-clone"></i></div>
+          <div class="stat-info"><h3>Flashcards</h3><div class="stat-value" id="statCards">0</div></div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon" style="background:rgba(255,107,157,0.2);color:var(--accent)"><i class="fas fa-question-circle"></i></div>
+          <div class="stat-info"><h3>Questions</h3><div class="stat-value" id="statQuestions">0</div></div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon" style="background:rgba(127,223,240,0.2);color:var(--sky)"><i class="fas fa-file-alt"></i></div>
+          <div class="stat-info"><h3>Documents</h3><div class="stat-value" id="statDocs">0</div></div>
+        </div>
       </div>
       <div class="glass-card">
         <h2><i class="fas fa-bolt"></i> Quick Actions</h2>
         <div class="quick-actions">
-          <button class="action-btn" onclick="navigateTo('tutors-pending')"><i class="fas fa-user-check"></i> Review Pending Tutors</button>
-          <button class="action-btn" onclick="navigateTo('upload')"><i class="fas fa-cloud-upload-alt"></i> Upload Document</button>
-          <button class="action-btn" onclick="navigateTo('questions')"><i class="fas fa-plus"></i> Add Question</button>
-          <button class="action-btn" onclick="navigateTo('flashcards')"><i class="fas fa-clone"></i> Create Flashcard</button>
+          <button class="action-btn" onclick="switchTab('tutors-pending')"><i class="fas fa-user-check"></i> Review Pending Tutors</button>
+          <button class="action-btn" onclick="switchTab('upload')"><i class="fas fa-cloud-upload-alt"></i> Upload Document</button>
+          <button class="action-btn" onclick="switchTab('questions')"><i class="fas fa-plus"></i> Add Question</button>
+          <button class="action-btn" onclick="switchTab('flashcards')"><i class="fas fa-clone"></i> Create Flashcard</button>
         </div>
       </div>
     </div>
 
     <!-- DATABASE VIEWER -->
-    <div id="section-database" class="section">
+    <div id="database-tab" class="tab-content">
       <h1><i class="fas fa-database"></i> Database Explorer</h1>
       <div class="glass-card">
         <div class="toolbar">
@@ -86,14 +101,12 @@
             <option value="students">students</option>
             <option value="teachers">teachers</option>
             <option value="schools">schools</option>
-            <option value="user_sessions">user_sessions</option>
             <option value="resources">resources</option>
             <option value="documents">documents</option>
             <option value="flashcards">flashcards</option>
             <option value="practice_questions">practice_questions</option>
             <option value="admin_audit_log">admin_audit_log</option>
           </select>
-          <input type="text" id="dbSearch" placeholder="Search records...">
           <button class="btn-primary" onclick="loadTableData()"><i class="fas fa-sync"></i> Load</button>
         </div>
         <div class="table-wrapper">
@@ -106,8 +119,8 @@
       </div>
     </div>
 
-    <!-- USERS MANAGEMENT -->
-    <div id="section-users" class="section">
+    <!-- USERS -->
+    <div id="users-tab" class="tab-content">
       <h1><i class="fas fa-users"></i> User Management</h1>
       <div class="glass-card">
         <div class="toolbar">
@@ -118,12 +131,11 @@
             <option value="school">Schools</option>
             <option value="admin">Admins</option>
           </select>
-          <input type="text" id="userSearch" placeholder="Search by email or name...">
           <button class="btn-primary" onclick="openAddUserModal()"><i class="fas fa-user-plus"></i> Add User</button>
         </div>
         <div class="table-wrapper">
           <table id="usersTable">
-            <thead><tr><th>Email</th><th>Type</th><th>Unique ID</th><th>Access</th><th>Online</th><th>Actions</th></tr></thead>
+            <thead><tr><th>Email</th><th>Type</th><th>Unique ID</th><th>Access</th><th>Actions</th></tr></thead>
             <tbody id="usersTableBody"></tbody>
           </table>
         </div>
@@ -131,38 +143,45 @@
     </div>
 
     <!-- PENDING TUTORS -->
-    <div id="section-tutors-pending" class="section">
+    <div id="tutors-pending-tab" class="tab-content">
       <h1><i class="fas fa-user-clock"></i> Pending Tutor Applications</h1>
       <div class="glass-card">
-        <p class="section-desc">Review and approve tutor applications. Click "View Profile" to see full details.</p>
+        <p class="section-desc">Review and approve tutor applications.</p>
         <div id="pendingTutorsList" class="tutor-list"></div>
       </div>
     </div>
 
     <!-- APPROVED TUTORS -->
-    <div id="section-tutors-approved" class="section">
+    <div id="tutors-approved-tab" class="tab-content">
       <h1><i class="fas fa-user-check"></i> Approved Tutors</h1>
       <div class="glass-card">
-        <div class="toolbar">
-          <input type="text" id="tutorSearch" placeholder="Search tutors...">
-          <button class="btn-primary" onclick="loadApprovedTutors()"><i class="fas fa-sync"></i> Refresh</button>
-        </div>
         <div id="approvedTutorsList" class="tutor-list"></div>
       </div>
     </div>
 
     <!-- UPLOAD DOCUMENT -->
-    <div id="section-upload" class="section">
-      <h1><i class="fas fa-cloud-upload-alt"></i> Upload Document to Library</h1>
+    <div id="upload-tab" class="tab-content">
+      <h1><i class="fas fa-cloud-upload-alt"></i> Upload Document & Generate Content</h1>
       <div class="glass-card">
         <form id="uploadForm" onsubmit="handleUpload(event)">
           <div class="form-grid">
             <div class="form-group"><label>Document Title *</label><input type="text" id="upTitle" required></div>
-            <div class="form-group"><label>Subject *</label><select id="upSubject" required><option value="">Select...</option><option>Mathematics</option><option>English</option><option>Life Sciences</option><option>Physical Science</option><option>History</option><option>Geography</option><option>Accounting</option><option>Business Studies</option></select></div>
-            <div class="form-group"><label>Grade *</label><select id="upGrade" required><option value="">Select...</option></select></div>
+            <div class="form-group"><label>Subject *</label>
+              <select id="upSubject" required>
+                <option value="">Select...</option>
+                <option>Mathematics</option><option>English</option><option>Life Sciences</option>
+                <option>Physical Science</option><option>History</option><option>Geography</option>
+                <option>Accounting</option><option>Business Studies</option>
+              </select>
+            </div>
+            <div class="form-group"><label>Grade *</label><select id="upGrade" required></select></div>
             <div class="form-group"><label>Topic</label><input type="text" id="upTopic" placeholder="e.g. Algebra"></div>
-            <div class="form-group"><label>Document Type</label><select id="upDocType"><option value="notes">Notes</option><option value="worksheet">Worksheet</option><option value="past_paper">Past Paper</option><option value="memo">Memo</option><option value="study_guide">Study Guide</option></select></div>
-            <div class="form-group"><label>Scope</label><select id="upScope"><option value="platform">Platform (All)</option><option value="school">School Only</option></select></div>
+            <div class="form-group"><label>Document Type</label>
+              <select id="upDocType">
+                <option value="notes">Notes</option><option value="worksheet">Worksheet</option>
+                <option value="past_paper">Past Paper</option><option value="study_guide">Study Guide</option>
+              </select>
+            </div>
           </div>
           <div class="upload-zone" id="uploadZone">
             <i class="fas fa-cloud-upload-alt"></i>
@@ -170,27 +189,47 @@
             <p>PDF, DOCX, TXT — Max 12MB</p>
             <input type="file" id="upFile" accept=".pdf,.docx,.txt" required>
           </div>
-          <div class="form-group"><label>Description</label><textarea id="upDesc" rows="3" placeholder="Brief description..."></textarea></div>
-          <button type="submit" class="btn-primary btn-large"><i class="fas fa-upload"></i> Upload to Library</button>
+          <div class="form-group">
+            <label><input type="checkbox" id="genFlashcards" checked> Generate Flashcards from Document</label>
+          </div>
+          <div class="form-group">
+            <label><input type="checkbox" id="genQuestions" checked> Generate Practice Questions from Document</label>
+          </div>
+          <div class="form-group"><label>Description</label><textarea id="upDesc" rows="3"></textarea></div>
+          <button type="submit" class="btn-primary btn-large"><i class="fas fa-upload"></i> Upload & Generate</button>
         </form>
       </div>
     </div>
 
     <!-- FLASHCARDS -->
-    <div id="section-flashcards" class="section">
+    <div id="flashcards-tab" class="tab-content">
       <h1><i class="fas fa-clone"></i> Flashcard Management</h1>
       <div class="glass-card">
         <h2>Create New Flashcard</h2>
         <form id="flashcardForm" onsubmit="createFlashcard(event)">
           <div class="form-grid">
-            <div class="form-group"><label>Subject *</label><select id="fcSubject" required><option value="">Select...</option><option>Mathematics</option><option>English</option><option>Life Sciences</option><option>Physical Science</option><option>History</option><option>Geography</option></select></div>
-            <div class="form-group"><label>Grade *</label><select id="fcGrade" required><option value="">Select...</option></select></div>
-            <div class="form-group"><label>Topic *</label><input type="text" id="fcTopic" required placeholder="e.g. Photosynthesis"></div>
-            <div class="form-group"><label>Scope</label><select id="fcScope"><option value="platform">Platform</option><option value="school">School</option></select></div>
+            <div class="form-group"><label>Subject *</label>
+              <select id="fcSubject" required>
+                <option value="">Select...</option>
+                <option>Mathematics</option><option>English</option><option>Life Sciences</option>
+                <option>Physical Science</option><option>History</option><option>Geography</option>
+              </select>
+            </div>
+            <div class="form-group"><label>Grade *</label><select id="fcGrade" required></select></div>
+            <div class="form-group"><label>Topic *</label><input type="text" id="fcTopic" required></div>
+            <div class="form-group"><label>Scope</label>
+              <select id="fcScope"><option value="platform">Platform</option><option value="school">School</option></select>
+            </div>
           </div>
-          <div class="form-group"><label>Question (Front) *</label><textarea id="fcFront" rows="2" required placeholder="What is...?"></textarea></div>
+          <div class="form-group"><label>Question (Front) *</label><textarea id="fcFront" rows="2" required></textarea></div>
           <div class="form-group"><label>Answer (Back) *</label><textarea id="fcBack" rows="2" required></textarea></div>
-          <div class="form-group"><label>Method</label><select id="fcMethod"><option value="manual">Manual</option><option value="regex">Regex</option><option value="cloze">Cloze</option><option value="relationship">Relationship</option><option value="heading">Heading</option><option value="algorithmic">Algorithmic</option></select></div>
+          <div class="form-group"><label>Method</label>
+            <select id="fcMethod">
+              <option value="manual">Manual</option><option value="regex">Regex</option>
+              <option value="cloze">Cloze</option><option value="relationship">Relationship</option>
+              <option value="heading">Heading</option><option value="algorithmic">Algorithmic</option>
+            </select>
+          </div>
           <button type="submit" class="btn-primary"><i class="fas fa-plus"></i> Create Flashcard</button>
         </form>
       </div>
@@ -198,27 +237,54 @@
         <h2>Recent Flashcards</h2>
         <div class="toolbar">
           <select id="fcFilterGrade"><option value="">All Grades</option></select>
-          <select id="fcFilterSubject"><option value="">All Subjects</option><option>Mathematics</option><option>English</option><option>Life Sciences</option><option>Physical Science</option><option>History</option><option>Geography</option></select>
+          <select id="fcFilterSubject">
+            <option value="">All Subjects</option>
+            <option>Mathematics</option><option>English</option><option>Life Sciences</option>
+            <option>Physical Science</option><option>History</option><option>Geography</option>
+          </select>
           <button class="btn-secondary" onclick="loadFlashcards()"><i class="fas fa-sync"></i> Load</button>
         </div>
         <div id="flashcardList" class="card-list"></div>
       </div>
     </div>
 
-    <!-- PRACTICE QUESTIONS -->
-    <div id="section-questions" class="section">
+    <!-- QUESTIONS -->
+    <div id="questions-tab" class="tab-content">
       <h1><i class="fas fa-question-circle"></i> Practice Questions</h1>
       <div class="glass-card">
         <h2>Create New Question</h2>
         <form id="questionForm" onsubmit="createQuestion(event)">
           <div class="form-grid">
-            <div class="form-group"><label>Subject *</label><select id="qSubject" required><option value="">Select...</option><option>Mathematics</option><option>English</option><option>Life Sciences</option><option>Physical Science</option><option>History</option><option>Geography</option></select></div>
-            <div class="form-group"><label>Grade *</label><select id="qGrade" required><option value="">Select...</option></select></div>
+            <div class="form-group"><label>Subject *</label>
+              <select id="qSubject" required>
+                <option value="">Select...</option>
+                <option>Mathematics</option><option>English</option><option>Life Sciences</option>
+                <option>Physical Science</option><option>History</option><option>Geography</option>
+              </select>
+            </div>
+            <div class="form-group"><label>Grade *</label><select id="qGrade" required></select></div>
             <div class="form-group"><label>Topic *</label><input type="text" id="qTopic" required></div>
-            <div class="form-group"><label>Question Type *</label><select id="qType" onchange="toggleQuestionType()" required><option value="mcq">Multiple Choice</option><option value="true_false">True/False</option><option value="open">Open Answer</option></select></div>
-            <div class="form-group"><label>Difficulty</label><select id="qDifficulty"><option value="easy">Easy</option><option value="medium" selected>Medium</option><option value="hard">Hard</option></select></div>
+            <div class="form-group"><label>Question Type *</label>
+              <select id="qType" onchange="toggleQuestionType()" required>
+                <option value="mcq">Multiple Choice</option>
+                <option value="true_false">True/False</option>
+                <option value="short_answer">Short Answer</option>
+                <option value="essay">Essay</option>
+                <option value="matching">Matching</option>
+                <option value="comprehension">Comprehension</option>
+              </select>
+            </div>
+            <div class="form-group"><label>Difficulty</label>
+              <select id="qDifficulty">
+                <option value="easy">Easy</option>
+                <option value="medium" selected>Medium</option>
+                <option value="hard">Hard</option>
+              </select>
+            </div>
+            <div class="form-group"><label>Points</label><input type="number" id="qPoints" value="1" min="1"></div>
           </div>
           <div class="form-group"><label>Question *</label><textarea id="qText" rows="3" required></textarea></div>
+          
           <div id="mcqOptions">
             <div class="form-grid">
               <div class="form-group"><label>Option A *</label><input type="text" id="qOptA"></div>
@@ -226,10 +292,17 @@
               <div class="form-group"><label>Option C</label><input type="text" id="qOptC"></div>
               <div class="form-group"><label>Option D</label><input type="text" id="qOptD"></div>
             </div>
-            <div class="form-group"><label>Correct Answer *</label><select id="qCorrect"><option value="A">A</option><option value="B">B</option><option value="C">C</option><option value="D">D</option></select></div>
+            <div class="form-group"><label>Correct Answer *</label>
+              <select id="qCorrect"><option value="A">A</option><option value="B">B</option><option value="C">C</option><option value="D">D</option></select>
+            </div>
           </div>
-          <div class="form-group" id="openAnswerGroup" style="display:none"><label>Correct Answer *</label><textarea id="qOpenAnswer" rows="2"></textarea></div>
-          <div class="form-group"><label>Explanation (Optional)</label><textarea id="qExplanation" rows="2" placeholder="Explain why this is correct..."></textarea></div>
+          
+          <div class="form-group" id="shortAnswerGroup" style="display:none">
+            <label>Correct Answer *</label>
+            <textarea id="qShortAnswer" rows="2"></textarea>
+          </div>
+          
+          <div class="form-group"><label>Explanation (Optional)</label><textarea id="qExplanation" rows="2"></textarea></div>
           <button type="submit" class="btn-primary"><i class="fas fa-plus"></i> Create Question</button>
         </form>
       </div>
@@ -237,7 +310,11 @@
         <h2>Question Library</h2>
         <div class="toolbar">
           <select id="qFilterGrade"><option value="">All Grades</option></select>
-          <select id="qFilterSubject"><option value="">All Subjects</option><option>Mathematics</option><option>English</option><option>Life Sciences</option><option>Physical Science</option><option>History</option><option>Geography</option></select>
+          <select id="qFilterSubject">
+            <option value="">All Subjects</option>
+            <option>Mathematics</option><option>English</option><option>Life Sciences</option>
+            <option>Physical Science</option><option>History</option><option>Geography</option>
+          </select>
           <button class="btn-secondary" onclick="loadQuestions()"><i class="fas fa-sync"></i> Load</button>
         </div>
         <div id="questionList" class="card-list"></div>
@@ -245,7 +322,7 @@
     </div>
 
     <!-- AUDIT LOG -->
-    <div id="section-audit" class="section">
+    <div id="audit-tab" class="tab-content">
       <h1><i class="fas fa-history"></i> Admin Audit Log</h1>
       <div class="glass-card">
         <div class="table-wrapper">
@@ -256,30 +333,37 @@
         </div>
       </div>
     </div>
-
   </section>
 </main>
 
-<!-- MODALS -->
+<!-- ADD USER MODAL -->
 <div id="addUserModal" class="modal-overlay">
   <div class="modal">
-    <div class="modal-header"><h2><i class="fas fa-user-plus"></i> Add New User</h2><button class="modal-close" onclick="closeModal('addUserModal')"><i class="fas fa-times"></i></button></div>
+    <div class="modal-header">
+      <h2><i class="fas fa-user-plus"></i> Add New User</h2>
+      <button class="modal-close" onclick="closeModal('addUserModal')"><i class="fas fa-times"></i></button>
+    </div>
     <form onsubmit="addUser(event)">
       <div class="form-grid">
         <div class="form-group"><label>Email *</label><input type="email" id="newUserEmail" required></div>
-        <div class="form-group"><label>User Type *</label><select id="newUserType" required><option value="student">Student</option><option value="tutor">Tutor</option><option value="school">School</option><option value="admin">Admin</option></select></div>
+        <div class="form-group"><label>User Type *</label>
+          <select id="newUserType" required>
+            <option value="student">Student</option>
+            <option value="tutor">Tutor</option>
+            <option value="school">School</option>
+            <option value="admin">Admin</option>
+          </select>
+        </div>
         <div class="form-group"><label>Password *</label><input type="password" id="newUserPassword" required minlength="10"></div>
-        <div class="form-group"><label>Access</label><select id="newUserAccess"><option value="granted">Granted</option><option value="not granted">Not Granted</option></select></div>
+        <div class="form-group"><label>Access</label>
+          <select id="newUserAccess">
+            <option value="granted">Granted</option>
+            <option value="not granted">Not Granted</option>
+          </select>
+        </div>
       </div>
       <button type="submit" class="btn-primary btn-large"><i class="fas fa-save"></i> Create User</button>
     </form>
-  </div>
-</div>
-
-<div id="tutorProfileModal" class="modal-overlay">
-  <div class="modal large">
-    <div class="modal-header"><h2><i class="fas fa-user-graduate"></i> Tutor Profile</h2><button class="modal-close" onclick="closeModal('tutorProfileModal')"><i class="fas fa-times"></i></button></div>
-    <div id="tutorProfileContent"></div>
   </div>
 </div>
 

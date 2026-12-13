@@ -1,89 +1,255 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Book a Class | Peer-2-Peer PRO</title>
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="class-scheduler.css">
-<!-- Paystack Inline JS -->
-<script src="https://js.paystack.co/v1/inline.js"></script>
-</head>
-<body>
+// ============================================================
+// PEER-2-Peer PRO | Class Scheduler Frontend Logic (Final)
+// ============================================================
 
-<canvas id="bgCanvas"></canvas>
-<div class="bg-gradient"></div>
+const API_BASE = "https://p2p-class-scheduler.buhle-1ce.workers.dev"; // UPDATE IF YOUR WORKER URL CHANGES
+const PAYSTACK_PUBLIC_KEY = "pk_test_xxxxxxxxxxxxxxxxxxxxxxxx"; // MUST BE pk_test_ TO MATCH WORKER
 
-<nav class="glass-nav">
-  <a href="student-portal.html" class="logo-container">
-    <div class="logo-badge">P2P</div>
-    <span class="logo-glow">Peer-2-Peer <span class="premium">PRO</span></span>
-  </a>
-  <a href="student-portal.html" class="back-button"><i class="fas fa-arrow-left"></i><span>Back</span></a>
-</nav>
+const authHeaders = () => ({
+  "X-Session-Email": sessionStorage.getItem("p2p_email") || "",
+  "X-Session-Id": sessionStorage.getItem("p2p_sessionId") || "",
+  "Content-Type": "application/json"
+});
 
-<main class="container">
-  <header class="page-header">
-    <h1><i class="fas fa-calendar-plus"></i> Book a Class</h1>
-    <p>Schedule your one-on-one or group sessions and pay securely via Paystack.</p>
-  </header>
+let currentStep = 1;
 
-  <div class="scheduler-wrapper">
-    <!-- STEP 1: CONFIGURATION -->
-    <section id="step-config" class="glass-card step active">
-      <h2><i class="fas fa-cog"></i> Class Configuration</h2>
-      <div class="form-grid">
-        <div class="field">
-          <label>How many classes are you booking?</label>
-          <input type="number" id="classCount" min="1" max="10" value="1" onchange="updateForm()">
+document.addEventListener('DOMContentLoaded', () => {
+  initBackground();
+  updateForm();
+});
+
+function goToStep(step) {
+  document.querySelectorAll('.step').forEach(s => s.classList.add('hidden'));
+  const stepId = step === 1 ? 'config' : step === 2 ? 'details' : 'success';
+  document.getElementById(`step-${stepId}`).classList.remove('hidden');
+  currentStep = step;
+  
+  if (step === 2) {
+    updateForm();
+  }
+}
+
+function updateForm() {
+  const count = parseInt(document.getElementById('classCount').value) || 1;
+  const type = document.getElementById('classType').value;
+  const container = document.getElementById('dynamicForms');
+  
+  // Only rebuild the form if the number of classes changed
+  // This prevents losing typed data when just changing the class type
+  if (container.children.length !== count) {
+    container.innerHTML = '';
+    for (let i = 1; i <= count; i++) {
+      const div = document.createElement('div');
+      div.className = 'class-entry';
+      div.innerHTML = `
+        <h4>Class ${i}</h4>
+        <div class="form-grid">
+          <div class="field">
+            <label>Subject</label>
+            <input type="text" class="c-subject" placeholder="e.g. Mathematics" required>
+          </div>
+          <div class="field">
+            <label>Date</label>
+            <input type="date" class="c-date" required>
+          </div>
+          <div class="field">
+            <label>Time</label>
+            <input type="time" class="c-time" required>
+          </div>
+          <div class="field">
+            <label>Duration (Hours)</label>
+            <select class="c-duration" onchange="updateTotal()">
+              <option value="1">1 Hour</option>
+              <option value="1.5">1.5 Hours</option>
+              <option value="2">2 Hours</option>
+            </select>
+          </div>
         </div>
-        <div class="field">
-          <label>Class Type</label>
-          <select id="classType" onchange="updateForm()">
-            <option value="one-on-one">One-on-One (R120/hr)</option>
-            <option value="group">Group Session (R20/hr)</option>
-          </select>
-        </div>
-      </div>
-      <button class="btn-primary" onclick="goToStep(2)">Next: Enter Details <i class="fas fa-arrow-right"></i></button>
-    </section>
+      `;
+      container.appendChild(div);
+    }
+  }
 
-    <!-- STEP 2: DETAILS -->
-    <section id="step-details" class="glass-card step hidden">
-      <h2><i class="fas fa-list-alt"></i> Class Details</h2>
-      <div id="dynamicForms"></div>
-      
-      <div class="summary-box">
-        <h3>Booking Summary</h3>
-        <div class="summary-row"><span>Classes:</span> <span id="sumCount">1</span></div>
-        <div class="summary-row"><span>Type:</span> <span id="sumType">One-on-One</span></div>
-        <div class="summary-row"><span>Rate:</span> <span id="sumRate">R120/hr</span></div>
-        <div class="summary-row total"><span>Total Amount:</span> <span id="sumTotal">R120.00</span></div>
-      </div>
+  // Update Summary Info
+  const rate = type === 'one-on-one' ? 120 : 20;
+  const typeName = type === 'one-on-one' ? 'One-on-One' : 'Group Session';
 
-      <div class="step-actions">
-        <button class="btn-secondary" onclick="goToStep(1)"><i class="fas fa-arrow-left"></i> Back</button>
-        <button class="btn-primary" onclick="processBooking()"><i class="fas fa-lock"></i> Schedule & Pay</button>
-      </div>
-    </section>
+  document.getElementById('sumCount').textContent = count;
+  document.getElementById('sumType').textContent = typeName;
+  document.getElementById('sumRate').textContent = `R${rate}/hr`;
+  
+  updateTotal();
+}
 
-    <!-- STEP 3: SUCCESS / GROUP INFO -->
-    <section id="step-success" class="glass-card step hidden">
-      <div class="success-content">
-        <i class="fas fa-check-circle success-icon"></i>
-        <h2 id="successTitle">Booking Scheduled!</h2>
-        <p id="successMessage">Redirecting to payment...</p>
-        <div id="groupMessage" class="hidden" style="background:rgba(127,223,240,0.1); border:1px solid var(--sky); padding:15px; border-radius:12px; margin-top:20px;">
-          <h4 style="color:var(--sky); margin-bottom:10px;"><i class="fas fa-users"></i> Group Session Note</h4>
-          <p style="font-size:0.9rem; color:rgba(255,255,255,0.8);">Since you booked a Group Session, our team will contact you shortly at <strong id="contactEmail"></strong> to coordinate the final schedule with other learners.</p>
-        </div>
-        <button class="btn-primary" style="margin-top:20px;" onclick="location.href='student-portal.html'">Back to Portal</button>
-      </div>
-    </section>
-  </div>
-</main>
+function updateTotal() {
+  const type = document.getElementById('classType').value;
+  const rate = type === 'one-on-one' ? 120 : 20;
+  let totalHours = 0;
+  
+  document.querySelectorAll('.c-duration').forEach(sel => {
+    totalHours += parseFloat(sel.value) || 0;
+  });
+  
+  document.getElementById('sumTotal').textContent = `R${(totalHours * rate).toFixed(2)}`;
+}
 
-<script src="class-scheduler.js"></script>
-</body>
-</html>
+async function processBooking() {
+  const type = document.getElementById('classType').value;
+  const rate = type === 'one-on-one' ? 120 : 20;
+  
+  const classes = [];
+  let totalAmount = 0;
+  let valid = true;
+
+  // Validate and gather data from all forms
+  document.querySelectorAll('.class-entry').forEach(entry => {
+    const subject = entry.querySelector('.c-subject').value.trim();
+    const date = entry.querySelector('.c-date').value;
+    const time = entry.querySelector('.c-time').value;
+    const duration = parseFloat(entry.querySelector('.c-duration').value);
+
+    if (!subject || !date || !time) { 
+      valid = false; 
+      return; 
+    }
+    
+    classes.push({ type, subject, date, time, duration });
+    totalAmount += (rate * duration);
+  });
+
+  if (!valid) { 
+    alert("Please fill in all subject, date, and time fields."); 
+    return; 
+  }
+
+  const btn = document.querySelector('#step-details .btn-primary');
+  const originalBtnHtml = btn.innerHTML;
+  
+  // Set loading state
+  btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Processing...';
+  btn.disabled = true;
+
+  try {
+    // 1. Send booking to Worker
+    const res = await fetch(`${API_BASE}/api/classes/book`, {
+      method: 'POST',
+      headers: authHeaders(),
+      body: JSON.stringify({ classes, total_amount: totalAmount })
+    });
+    
+    const data = await res.json();
+    
+    if (!res.ok) {
+      throw new Error(data.details || data.error || "Booking failed");
+    }
+
+    // 2. Handle Group vs One-on-One UI
+    if (type === 'group') {
+      document.getElementById('groupMessage').classList.remove('hidden');
+      document.getElementById('contactEmail').textContent = sessionStorage.getItem('p2p_email');
+      document.getElementById('successTitle').textContent = "Request Received!";
+      document.getElementById('successMessage').textContent = "We will contact you to finalize the group schedule.";
+    } else {
+      document.getElementById('groupMessage').classList.add('hidden');
+      document.getElementById('successTitle').textContent = "Booking Scheduled!";
+      document.getElementById('successMessage').textContent = "Opening secure payment...";
+    }
+
+    goToStep(3);
+
+    // 3. Trigger Paystack Inline Popup
+    if (data.access_code) {
+      const handler = PaystackPop.setup({
+        key: PAYSTACK_PUBLIC_KEY,
+        email: sessionStorage.getItem("p2p_email"),
+        amount: Math.round(totalAmount * 100), // Amount in cents
+        currency: 'ZAR',
+        ref: data.reference,
+        callback: function(response) {
+          // Show verifying state on success page
+          document.getElementById('successMessage').innerHTML = '<i class="fas fa-spinner fa-spin"></i> Verifying payment...';
+          
+          // Redirect to Worker verify endpoint
+          window.location.href = `${API_BASE}/api/classes/verify?reference=${response.reference}`;
+        },
+        onClose: function() {
+          alert('Payment window closed. Your booking is pending payment.');
+          // Reset button and go back to details step
+          btn.innerHTML = originalBtnHtml;
+          btn.disabled = false;
+          goToStep(2);
+        }
+      });
+      handler.openIframe();
+    } else {
+      throw new Error("No access code received from server.");
+    }
+
+  } catch (err) {
+    alert(err.message);
+    btn.innerHTML = originalBtnHtml;
+    btn.disabled = false;
+    goToStep(2); // Return to details on error
+  }
+}
+
+// Simple background animation
+function initBackground() {
+  const c = document.getElementById('bgCanvas'), x = c.getContext('2d');
+  let w, h, m = { x: 0, y: 0 }, p = [];
+  const syms = ["📅", "⏰", "📚", "✏️", "🎓"];
+  
+  const rs = () => { 
+    w = c.width = innerWidth; 
+    h = c.height = innerHeight; 
+  };
+  
+  rs();
+  addEventListener("resize", rs);
+  addEventListener("mousemove", e => { 
+    m.x = e.clientX; 
+    m.y = e.clientY; 
+  });
+  
+  class P {
+    constructor() {
+      this.x = Math.random() * w;
+      this.y = Math.random() * h;
+      this.s = Math.random() * 20 + 15;
+      this.vx = (Math.random() - .5) * .5;
+      this.vy = (Math.random() - .5) * .5;
+      this.sym = syms[Math.random() * syms.length | 0];
+      this.o = Math.random() * .25 + .08;
+    }
+    u() {
+      const dx = m.x - this.x, dy = m.y - this.y, d = Math.hypot(dx, dy);
+      if (d < 140) { 
+        this.x -= dx * .02; 
+        this.y -= dy * .02; 
+      }
+      this.x += this.vx; 
+      this.y += this.vy;
+      if (this.x < 0) this.x = w;
+      if (this.x > w) this.x = 0;
+      if (this.y < 0) this.y = h;
+      if (this.y > h) this.y = 0;
+    }
+    d() {
+      x.save();
+      x.globalAlpha = this.o;
+      x.font = this.s + "px Arial";
+      x.textAlign = "center";
+      x.textBaseline = "middle";
+      x.fillText(this.sym, this.x, this.y);
+      x.restore();
+    }
+  }
+  
+  for (let i = 0; i < 20; i++) p.push(new P());
+  
+  (function loop() {
+    x.clearRect(0, 0, w, h);
+    p.forEach(q => { q.u(); q.d(); });
+    requestAnimationFrame(loop);
+  })();
+}

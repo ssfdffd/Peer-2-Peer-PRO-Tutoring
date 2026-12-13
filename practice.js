@@ -1,233 +1,247 @@
 // ============================================================
-// PEER-2-Peer PRO — Practice Questions Frontend
+// PEER-2-Peer PRO — Practice Questions Frontend (FINAL)
 // No login required. Grade + Topic -> Practice.
+// All syntax errors fixed. API endpoints aligned to worker.
 // ============================================================
 
-const API_BASE = "https://p2p-flashcard-worker.buhle-1ce.workers.dev"; // Update to your worker URL
-
-// ---------- State ----------
-const State = {
-  phase: "setup",        // setup | quiz | results
-  source: "math",        // math | theory
-  questions: [],
-  index: 0,
-  responses: [],         // { question, given, correct, expected }
-  startedAt: 0,
-  grade: 7,
-  count: 10
-};
-
-const GRADES = Array.from({length:12}, (_,i)=>i+1);
-const SUBJECTS = ["Mathematics","English","Life Sciences","Physical Science","History","Geography","Accounting","Business Studies"];
+const API_BASE = (window.P2P_API_BASE || "https://p2p-flashcard-worker.buhle-1ce.workers.dev").replace(/\/$/, "");
 
 // ---------- DOM helpers ----------
-const $  = (s,r=document) => r.querySelector(s);
-const $$ = (s,r=document) => Array.from(r.querySelectorAll(s));
+const $ = (s, r) => (r || document).querySelector(s);
+const $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
 
-function el(tag, attrs={}, ...kids){
+function el(tag, attrs, ...kids) {
   const n = document.createElement(tag);
-  for(const [k,v] of Object.entries(attrs)){
-    if(k === "class") n.className = v;
-    else if(k === "html") n.innerHTML = v;
-    else if(k.startsWith("on") && typeof v === "function") n.addEventListener(k.slice(2).toLowerCase(), v);
-    else if(v != null) n.setAttribute(k, v);
+  if (attrs) {
+    for (const k in attrs) {
+      if (k === "class") n.className = attrs[k];
+      else if (k === "html") n.innerHTML = attrs[k];
+      else if (k.startsWith("on") && typeof attrs[k] === "function") {
+        n.addEventListener(k.slice(2).toLowerCase(), attrs[k]);
+      }
+      else if (attrs[k] != null) n.setAttribute(k, attrs[k]);
+    }
   }
-  for(const c of kids) if(c != null) n.appendChild(typeof c === "string" ? document.createTextNode(c) : c);
+  for (const c of kids) {
+    if (c != null) n.appendChild(typeof c === "string" ? document.createTextNode(c) : c);
+  }
   return n;
 }
 
-function toast(msg, kind="info"){
-  const host = $("#toastHost");
-  const t = el("div", {class: "toast "+kind}, msg);
+function toast(msg, kind) {
+  let host = $("#toast-host");
+  if (!host) {
+    host = el("div", { id: "toast-host" });
+    document.body.appendChild(host);
+  }
+  const t = el("div", { class: "toast " + (kind || "info") }, msg);
   host.appendChild(t);
-  setTimeout(()=>{ t.style.opacity="0"; t.style.transition="opacity .3s"; setTimeout(()=>t.remove(),300); }, 3200);
+  setTimeout(() => {
+    t.classList.add("out");
+    setTimeout(() => t.remove(), 300);
+  }, 3200);
 }
+
+// ---------- App state ----------
+const State = {
+  phase: "setup",
+  questions: [],
+  index: 0,
+  responses: [],
+  startedAt: 0,
+  grade: 7,
+  source: "math",
+  count: 10
+};
+
+const GRADES = Array.from({ length: 12 }, (_, i) => i + 1);
 
 // ---------- API ----------
-async function api(path, body){
+async function api(path, opts) {
+  opts = opts || {};
   const res = await fetch(API_BASE + path, {
-    method: "POST",
-    headers: {"Content-Type":"application/json"},
-    body: JSON.stringify(body)
+    ...opts,
+    headers: Object.assign({ "Content-Type": "application/json" }, opts.headers || {})
   });
-  const data = await res.json();
-  if(!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
-  return data;
-}
-
-// ---------- Init ----------
-document.addEventListener("DOMContentLoaded", () => {
-  initBackground();
-  populateGrades();
-  setupSourceToggle();
-  setupStartButton();
-  setupQuizButtons();
-  setupResultsButtons();
-  setupAnswerInput();
-});
-
-function populateGrades(){
-  const sel = $("#pGrade");
-  GRADES.forEach(g => {
-    const o = document.createElement("option");
-    o.value = g; o.textContent = "Grade " + g;
-    if(g === 7) o.selected = true;
-    sel.appendChild(o);
-  });
-}
-
-function setupSourceToggle(){
-  $$(".source-btn").forEach(btn => {
-    btn.addEventListener("click", () => {
-      $$(".source-btn").forEach(b => b.classList.remove("active"));
-      btn.classList.add("active");
-      State.source = btn.dataset.source;
-      const isTheory = State.source === "theory";
-      $("#subjectField").style.display = isTheory ? "flex" : "none";
-      $("#topicField").style.display = isTheory ? "flex" : "none";
-    });
-  });
-}
-
-function setupStartButton(){
-  $("#startBtn").addEventListener("click", startPractice);
-}
-
-function setupQuizButtons(){
-  $("#checkBtn").addEventListener("click", submitAnswer);
-  $("#nextBtn").addEventListener("click", nextQuestion);
-  $("#quitBtn").addEventListener("click", () => {
-    if(confirm("Abandon this practice session?")) resetToSetup();
-  });
-}
-
-function setupResultsButtons(){
-  $("#retryBtn").addEventListener("click", () => {
-    if(State.source === "math") startMathPractice();
-    else startTheoryPractice();
-  });
-  $("#backBtn").addEventListener("click", resetToSetup);
-}
-
-function setupAnswerInput(){
-  const input = $("#answerInput");
-  input.addEventListener("keydown", e => {
-    if(e.key === "Enter"){
-      if(!$("#checkBtn").classList.contains("hidden")) submitAnswer();
-      else if(!$("#nextBtn").classList.contains("hidden")) nextQuestion();
-    }
-  });
-}
-
-// ---------- Flows ----------
-async function startPractice(){
-  State.grade = parseInt($("#pGrade").value, 10);
-  State.count = parseInt($("#pCount").value, 10);
-
-  if(State.source === "math"){
-    await startMathPractice();
-  } else {
-    await startTheoryPractice();
+  const ct = res.headers.get("content-type") || "";
+  const body = ct.includes("application/json") ? await res.json() : await res.text();
+  if (!res.ok) {
+    const msg = (body && body.error) ? body.error : (typeof body === "string" ? body : `HTTP ${res.status}`);
+    throw new Error(msg);
   }
+  return body;
 }
 
-async function startMathPractice(){
-  try{
-    toast("Generating math questions...", "info");
-    const r = await api("/api/practice/math", { grade: State.grade, count: State.count });
-    if(!r.questions || !r.questions.length){
-      toast("No questions generated. Try a different grade.", "warn");
-      return;
-    }
-    beginQuiz(r.questions, "Math");
-  }catch(err){
-    toast("Failed: " + err.message, "error");
-  }
+// ---------- Renderers ----------
+function render() {
+  const root = $("#practice-app");
+  if (!root) return;
+  root.innerHTML = "";
+  root.appendChild(topbar());
+  if (State.phase === "setup") root.appendChild(renderSetup());
+  if (State.phase === "quiz") root.appendChild(renderQuiz());
+  if (State.phase === "results") root.appendChild(renderResults());
 }
 
-async function startTheoryPractice(){
-  const subject = $("#pSubject").value;
-  const topic = $("#pTopic").value.trim();
-
-  try{
-    toast("Loading theory questions...", "info");
-    const r = await api("/api/practice/library", {
-      grade: State.grade,
-      subject: subject || null,
-      topic: topic || null,
-      count: State.count
-    });
-    if(!r.questions || !r.questions.length){
-      toast("No theory questions found for this filter. Try broadening your search or check that admin has uploaded documents.", "warn");
-      return;
-    }
-    beginQuiz(r.questions, subject || "Theory");
-  }catch(err){
-    toast("Failed: " + err.message, "error");
-  }
+function topbar() {
+  return el("header", { class: "topbar" },
+    el("div", { class: "brand" },
+      el("span", { class: "logo" }, "P2P"),
+      el("div", {},
+        el("h1", {}, "Practice Questions"),
+        el("p", { class: "tag" }, "Type your answer · deterministic grading · no AI")
+      )
+    ),
+    el("div", { class: "who" }, "No login required")
+  );
 }
 
-function beginQuiz(questions, subjectLabel){
-  State.questions = questions;
-  State.index = 0;
-  State.responses = new Array(questions.length).fill(null);
-  State.startedAt = Date.now();
-  State.subjectLabel = subjectLabel;
-  State.phase = "quiz";
+// ---------- Setup view ----------
+function renderSetup() {
+  const gradeSelect = el("select", { id: "setup-grade" },
+    ...GRADES.map(g => el("option", { value: String(g), selected: g === State.grade ? "selected" : null }, "Grade " + g))
+  );
 
-  $("#setupPanel").classList.add("hidden");
-  $("#resultsPanel").classList.add("hidden");
-  $("#quizPanel").classList.remove("hidden");
+  const countSelect = el("select", { id: "setup-count" },
+    el("option", { value: "5" }, "5 questions"),
+    el("option", { value: "10", selected: "selected" }, "10 questions"),
+    el("option", { value: "15" }, "15 questions"),
+    el("option", { value: "20" }, "20 questions")
+  );
 
-  $("#qSource").textContent = subjectLabel;
-  $("#qGrade").textContent = "Grade " + State.grade;
+  const subjectSelect = el("select", { id: "setup-subject" },
+    el("option", { value: "" }, "Any Subject"),
+    el("option", { value: "Mathematics" }, "Mathematics"),
+    el("option", { value: "English" }, "English"),
+    el("option", { value: "Life Sciences" }, "Life Sciences"),
+    el("option", { value: "Physical Science" }, "Physical Science"),
+    el("option", { value: "History" }, "History"),
+    el("option", { value: "Geography" }, "Geography"),
+    el("option", { value: "Accounting" }, "Accounting"),
+    el("option", { value: "Business Studies" }, "Business Studies")
+  );
 
-  renderQuestion();
+  const topicInput = el("input", { id: "setup-topic", type: "text", placeholder: "e.g. Photosynthesis (optional)" });
+
+  const mathPanel = el("section", { class: "panel" },
+    el("h2", {}, "🧮 Math Practice"),
+    el("p", { class: "hint" }, "Algorithmic questions generated on the fly. Each question is verified before being shown."),
+    el("div", { class: "form-grid" },
+      el("div", { class: "field" }, el("label", { for: "setup-grade" }, "Grade"), gradeSelect.cloneNode(true)),
+      el("div", { class: "field" }, el("label", { for: "setup-count" }, "Questions"), countSelect.cloneNode(true))
+    ),
+    el("div", { class: "actions" },
+      el("button", { class: "btn primary big", onclick: () => startMathPractice() }, "▶ Start Math Practice")
+    )
+  );
+
+  const theoryPanel = el("section", { class: "panel" },
+    el("h2", {}, "📚 Theory Practice"),
+    el("p", { class: "hint" }, "Questions from approved platform flashcards. Pick a subject and topic to filter."),
+    el("div", { class: "form-grid" },
+      el("div", { class: "field" }, el("label", { for: "setup-grade" }, "Grade"), gradeSelect.cloneNode(true)),
+      el("div", { class: "field" }, el("label", { for: "setup-subject" }, "Subject"), subjectSelect),
+      el("div", { class: "field" }, el("label", { for: "setup-topic" }, "Topic"), topicInput),
+      el("div", { class: "field" }, el("label", { for: "setup-count" }, "Questions"), countSelect.cloneNode(true))
+    ),
+    el("div", { class: "actions" },
+      el("button", { class: "btn primary big", onclick: () => startTheoryPractice() }, "▶ Start Theory Practice")
+    )
+  );
+
+  return el("div", {}, mathPanel, theoryPanel);
 }
 
-function renderQuestion(){
+// ---------- Quiz view ----------
+function renderQuiz() {
   const q = State.questions[State.index];
   const total = State.questions.length;
   const pct = Math.round((State.index / total) * 100);
 
-  $("#qNum").textContent = `Question ${State.index + 1} / ${total}`;
-  $("#progressFill").style.width = pct + "%";
-  $("#qFront").innerHTML = formatFront(q.front);
+  const header = el("div", {},
+    el("div", { class: "session-bar" },
+      el("span", {}, "Question ", el("b", {}, `${State.index + 1} / ${total}`),
+        " · ", el("b", {}, q.subject || "General"),
+        q.grade ? " · Grade " + q.grade : ""
+      ),
+      el("button", { class: "btn", onclick: () => { if (confirm("Abandon this session?")) resetToSetup(); } }, "✕ Quit")
+    ),
+    el("div", { class: "progress-bar" }, el("div", { style: "width: " + pct + "%" }))
+  );
 
-  const input = $("#answerInput");
-  input.value = "";
-  input.disabled = false;
-  input.placeholder = q.kind === "numeric" ? "Type a number (e.g. 12, 3.5, 1/2)" : "Type your answer";
-  input.focus();
+  const meta = el("div", { class: "q-meta" },
+    el("span", { class: "pill" }, q.subject || "General"),
+    q.grade ? el("span", { class: "pill" }, "Grade " + q.grade) : null,
+    el("span", { class: "pill ghost" }, q.kind === "numeric" ? "Number answer" : "Text answer"),
+    q.source ? el("span", { class: "pill ghost" }, q.source) : null
+  );
 
-  $("#checkBtn").classList.remove("hidden");
-  $("#nextBtn").classList.add("hidden");
-  $("#feedback").classList.remove("show", "ok", "bad");
-  $("#feedback").innerHTML = "";
+  const input = el("input", {
+    id: "answer-input",
+    type: "text",
+    inputmode: q.kind === "numeric" ? "decimal" : "text",
+    autocomplete: "off",
+    autocapitalize: "off",
+    spellcheck: "false",
+    placeholder: q.kind === "numeric" ? "Type a number (e.g. 12, 3.5, 1/2)" : "Type your answer"
+  });
+  input.addEventListener("keydown", e => { if (e.key === "Enter") submitAnswer(); });
+
+  const checkBtn = el("button", { class: "btn primary", onclick: submitAnswer }, "✓ Check answer");
+  const feedback = el("div", { id: "feedback", class: "feedback" });
+  const hintBtn = q.hint ? el("button", { class: "btn", onclick: () => toast("Hint: " + q.hint, "warn") }, "💡 Hint") : null;
+
+  const card = el("section", { class: "q-card" },
+    meta,
+    el("div", { class: "q-num" }, "Q " + (State.index + 1)),
+    el("div", { class: "q-front" }, formatFront(q.front)),
+    el("div", { class: "answer-row" }, input, checkBtn, hintBtn),
+    feedback
+  );
+
+  setTimeout(() => input.focus(), 50);
+  return el("div", {}, header, card);
 }
 
-function formatFront(text){
-  // Light math formatting: x^2 -> x², fractions, sqrt
-  let t = String(text);
-  t = t.replace(/\^2/g, "²").replace(/\^3/g, "³");
-  t = t.replace(/sqrt\(([^)]+)\)/gi, "√($1)");
-  t = t.replace(/\bpi\b/gi, "π");
-  // Wrap math expressions
-  t = t.replace(/(\d+\/\d+|[A-Za-z]\^\d+|\d+x\^\d+)/g, '<span class="formula">$1</span>');
-  return t;
+function formatFront(text) {
+  const frag = document.createDocumentFragment();
+  const parts = String(text).split(/(\b\d+\/\d+\b|[A-Za-z]\^\d+|\b\d+x\b)/g);
+  for (const p of parts) {
+    if (!p) continue;
+    if (/^\d+\/\d+$/.test(p) || /^[A-Za-z]\^\d+$/.test(p) || /^\d+x$/.test(p)) {
+      const span = el("span", { class: "formula" }, p.replace("^", "ⁿ").replace(/^([A-Za-z])/, m => m));
+      const m = p.match(/^([A-Za-z])\^(\d+)$/);
+      if (m) {
+        span.textContent = "";
+        span.appendChild(document.createTextNode(m[1]));
+        const sup = el("sup", {});
+        sup.textContent = m[2];
+        span.appendChild(sup);
+      }
+      frag.appendChild(span);
+    } else {
+      frag.appendChild(document.createTextNode(p));
+    }
+  }
+  return frag;
 }
 
-async function submitAnswer(){
-  const input = $("#answerInput");
+// ---------- Submit answer ----------
+async function submitAnswer() {
+  const input = $("#answer-input");
+  if (!input) return;
   const given = input.value.trim();
-  if(!given){ toast("Type an answer first", "warn"); return; }
+  if (!given) { toast("Type an answer first", "warn"); return; }
+
+  const btn = event && event.currentTarget;
+  if (btn) btn.disabled = true;
 
   const q = State.questions[State.index];
-  const checkBtn = $("#checkBtn");
-  checkBtn.disabled = true;
-
-  try{
-    const r = await api("/api/practice/check-public", { question: q, answer: given });
+  try {
+    const r = await api("/api/practice/check-public", {
+      method: "POST",
+      body: JSON.stringify({ question: q, answer: given })
+    });
 
     State.responses[State.index] = {
       question: q,
@@ -237,132 +251,160 @@ async function submitAnswer(){
     };
 
     const fb = $("#feedback");
-    fb.className = "feedback show " + (r.correct ? "ok" : "bad");
-    fb.innerHTML = "";
-
-    if(r.correct){
-      fb.appendChild(el("div", {}, "✓ Correct! Well done."));
-    } else {
-      fb.appendChild(el("div", {}, "✗ Not quite."));
-      fb.appendChild(el("div", {class:"expected"},
-        "Correct answer: ", el("code", {}, r.expected)
-      ));
+    if (fb) {
+      fb.className = "feedback show " + (r.correct ? "ok" : "bad");
+      fb.innerHTML = "";
+      fb.appendChild(el("div", {}, r.correct ? "✓ Correct!" : "✗ Not quite."));
+      if (!r.correct) {
+        fb.appendChild(el("div", { class: "expected" },
+          "Correct answer: ", el("code", {}, r.expected)
+        ));
+      }
+      if (q.hint && !r.correct) {
+        fb.appendChild(el("div", { class: "expected" }, "💡 Hint: ", q.hint));
+      }
     }
 
-    if(q.hint && !r.correct){
-      fb.appendChild(el("div", {class:"expected"}, "💡 Hint: ", q.hint));
+    const row = $(".answer-row");
+    if (row) {
+      const checkBtn = row.querySelector(".btn.primary");
+      if (checkBtn) {
+        checkBtn.replaceWith(el("button", {
+          class: "btn ok",
+          onclick: nextQuestion
+        }, State.index + 1 >= State.questions.length ? "🏁 See results" : "Next →"));
+      }
     }
-
     input.disabled = true;
-    checkBtn.classList.add("hidden");
-
-    const nextBtn = $("#nextBtn");
-    nextBtn.classList.remove("hidden");
-    nextBtn.innerHTML = State.index + 1 >= State.questions.length
-      ? '<i class="fas fa-flag-checkered"></i> See Results'
-      : '<i class="fas fa-arrow-right"></i> Next Question';
-    nextBtn.focus();
-
-  }catch(err){
+    input.blur();
+  } catch (err) {
     toast("Check failed: " + err.message, "error");
-    checkBtn.disabled = false;
+    if (btn) btn.disabled = false;
   }
 }
 
-function nextQuestion(){
-  if(State.index + 1 >= State.questions.length){
+function nextQuestion() {
+  if (State.index + 1 >= State.questions.length) {
     State.phase = "results";
-    renderResults();
+    render();
   } else {
     State.index++;
-    renderQuestion();
+    render();
   }
 }
 
-function renderResults(){
+// ---------- Results view ----------
+function renderResults() {
   const total = State.questions.length;
   const correct = State.responses.filter(r => r && r.correct).length;
-  const pct = total ? Math.round((correct/total)*100) : 0;
-  const elapsed = Math.round((Date.now() - State.startedAt)/1000);
-
-  $("#quizPanel").classList.add("hidden");
-  $("#resultsPanel").classList.remove("hidden");
-
-  // Animate score ring
-  const ring = $("#scoreRing");
-  const deg = (pct / 100) * 360;
-  setTimeout(() => {
-    ring.style.background = `conic-gradient(var(--green) ${deg}deg, rgba(255,255,255,.1) ${deg}deg)`;
-  }, 100);
-  $("#scoreValue").textContent = pct + "%";
+  const pct = total ? Math.round((correct / total) * 100) : 0;
+  const elapsed = Math.round((Date.now() - State.startedAt) / 1000);
 
   let title = "Keep Practicing!";
-  if(pct >= 80) title = "Excellent Work! 🌟";
-  else if(pct >= 60) title = "Good Job! 👍";
-  else if(pct >= 40) title = "Getting There! 💪";
-  $("#resultTitle").textContent = title;
-  $("#resultSubtitle").textContent = `${correct} out of ${total} correct · ${elapsed}s`;
+  if (pct >= 80) title = "Excellent Work! 🌟";
+  else if (pct >= 60) title = "Good Job! 👍";
+  else if (pct >= 40) title = "Getting There! 💪";
 
-  const list = $("#resultList");
-  list.innerHTML = "";
+  const hero = el("section", { class: "panel" },
+    el("div", { class: "result-hero" },
+      el("p", { class: "hint" }, "Session complete"),
+      el("h2", {}, pct + "%"),
+      el("p", {}, `${correct} / ${total} correct · ${elapsed}s`),
+      el("p", { style: "font-size:18px; margin-top:10px; color:var(--green);" }, title)
+    ),
+    el("div", { class: "actions" },
+      el("button", { class: "btn primary", onclick: () => {
+        if (State.source === "math") startMathPractice();
+        else startTheoryPractice();
+      } }, "🔄 Try again"),
+      el("button", { class: "btn", onclick: resetToSetup }, "← Back to setup")
+    )
+  );
+
+  const list = el("ul", { class: "result-list" });
   State.responses.forEach((r, i) => {
-    if(!r) return;
-    const li = el("li", {class: r.correct ? "ok" : "bad"});
-    li.appendChild(el("div", {class:"q"}, `Q${i+1}: ${r.question.front}`));
-    if(r.correct){
-      li.appendChild(el("div", {class:"a"}, "✓ ", r.given));
-    } else {
-      li.appendChild(el("div", {class:"a"},
-        "✗ You: ", el("strong", {}, r.given),
-        " · Correct: ", el("strong", {}, r.expected)
-      ));
-    }
-    list.appendChild(li);
+    if (!r) return;
+    list.appendChild(el("li", { class: r.correct ? "ok" : "bad" },
+      el("div", { class: "q" }, "Q" + (i + 1) + ": " + r.question.front),
+      el("div", { class: "a" }, r.correct ? "✓ " + r.given : "✗ You: " + r.given + " · Correct: " + r.expected)
+    ));
   });
+
+  return el("div", {}, hero, el("section", { class: "panel" },
+    el("h2", {}, "📋 Review"),
+    list
+  ));
 }
 
-function resetToSetup(){
+// ---------- Flows ----------
+async function startMathPractice() {
+  const grade = parseInt($("#setup-grade").value, 10) || State.grade;
+  const count = Math.max(1, Math.min(40, parseInt($("#setup-count").value || "10", 10)));
+
+  State.grade = grade;
+  State.count = count;
+  State.source = "math";
+
+  try {
+    toast("Generating math questions…", "info");
+    const r = await api("/api/practice/math", {
+      method: "POST",
+      body: JSON.stringify({ grade, count })
+    });
+    if (!r.questions || !r.questions.length) {
+      toast("No questions generated. Try a different grade.", "warn");
+      return;
+    }
+    beginQuiz(r.questions);
+  } catch (err) {
+    toast("Generate failed: " + err.message, "error");
+  }
+}
+
+async function startTheoryPractice() {
+  const grade = parseInt($("#setup-grade").value, 10) || State.grade;
+  const subject = ($("#setup-subject").value || "").trim();
+  const topic = ($("#setup-topic").value || "").trim();
+  const count = Math.max(1, Math.min(40, parseInt($("#setup-count").value || "10", 10)));
+
+  State.grade = grade;
+  State.count = count;
+  State.source = "theory";
+
+  try {
+    toast("Loading theory questions…", "info");
+    const r = await api("/api/practice/library", {
+      method: "POST",
+      body: JSON.stringify({ grade, subject: subject || null, topic: topic || null, count })
+    });
+    if (!r.questions || !r.questions.length) {
+      toast("No theory questions found. Try broadening your search or check that admin has uploaded documents.", "warn");
+      return;
+    }
+    beginQuiz(r.questions);
+  } catch (err) {
+    toast("Could not load questions: " + err.message, "error");
+  }
+}
+
+function beginQuiz(questions) {
+  State.questions = questions;
+  State.index = 0;
+  State.responses = new Array(questions.length).fill(null);
+  State.startedAt = Date.now();
+  State.phase = "quiz";
+  render();
+}
+
+function resetToSetup() {
   State.phase = "setup";
   State.questions = [];
   State.responses = [];
   State.index = 0;
-
-  $("#quizPanel").classList.add("hidden");
-  $("#resultsPanel").classList.add("hidden");
-  $("#setupPanel").classList.remove("hidden");
+  render();
 }
 
-// ---------- Background animation ----------
-function initBackground(){
-  const c = $("#bgCanvas"), x = c.getContext("2d");
-  let w, h, m = {x:0,y:0}, p = [];
-  const syms = ["❓","🧮","📚","✏️","🎯","💡","🔢","📐"];
-  const rs = () => { w = c.width = innerWidth; h = c.height = innerHeight; };
-  rs(); addEventListener("resize", rs);
-  addEventListener("mousemove", e => { m.x = e.clientX; m.y = e.clientY; });
-
-  class P {
-    constructor(){
-      this.x = Math.random()*w; this.y = Math.random()*h;
-      this.s = Math.random()*20+15;
-      this.vx = (Math.random()-.5)*.5; this.vy = (Math.random()-.5)*.5;
-      this.sym = syms[Math.random()*syms.length|0];
-      this.o = Math.random()*.25+.08;
-    }
-    u(){
-      const dx = m.x-this.x, dy = m.y-this.y, d = Math.hypot(dx,dy);
-      if(d<140){ this.x -= dx*.02; this.y -= dy*.02; }
-      this.x += this.vx; this.y += this.vy;
-      if(this.x<0)this.x=w; if(this.x>w)this.x=0;
-      if(this.y<0)this.y=h; if(this.y>h)this.y=0;
-    }
-    d(){
-      x.save(); x.globalAlpha = this.o;
-      x.font = this.s+"px Arial"; x.textAlign = "center"; x.textBaseline = "middle";
-      x.fillText(this.sym, this.x, this.y);
-      x.restore();
-    }
-  }
-  for(let i=0;i<30;i++) p.push(new P());
-  (function loop(){ x.clearRect(0,0,w,h); p.forEach(q=>{q.u();q.d()}); requestAnimationFrame(loop); })();
-}
+// ---------- Boot ----------
+document.addEventListener("DOMContentLoaded", () => {
+  render();
+});

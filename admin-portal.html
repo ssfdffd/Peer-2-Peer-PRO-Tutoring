@@ -28,24 +28,24 @@
   <aside class="sidebar">
     <div class="sidebar-section">
       <div class="sidebar-label">Dashboard</div>
-      <button class="nav-btn active" onclick="switchTab('overview')"><i class="fas fa-chart-line"></i> Overview</button>
-      <button class="nav-btn" onclick="switchTab('database')"><i class="fas fa-database"></i> View Database</button>
+      <button class="nav-btn active" onclick="switchTab('overview', event)"><i class="fas fa-chart-line"></i> Overview</button>
+      <button class="nav-btn" onclick="switchTab('database', event)"><i class="fas fa-database"></i> View Database</button>
     </div>
     <div class="sidebar-section">
       <div class="sidebar-label">User Management</div>
-      <button class="nav-btn" onclick="switchTab('users')"><i class="fas fa-users"></i> All Users</button>
-      <button class="nav-btn" onclick="switchTab('tutors-pending')"><i class="fas fa-user-clock"></i> Pending Tutors <span class="badge-count" id="pendingCount">0</span></button>
-      <button class="nav-btn" onclick="switchTab('tutors-approved')"><i class="fas fa-user-check"></i> Approved Tutors</button>
+      <button class="nav-btn" onclick="switchTab('users', event)"><i class="fas fa-users"></i> All Users</button>
+      <button class="nav-btn" onclick="switchTab('tutors-pending', event)"><i class="fas fa-user-clock"></i> Pending Tutors <span class="badge-count" id="pendingCount">0</span></button>
+      <button class="nav-btn" onclick="switchTab('tutors-approved', event)"><i class="fas fa-user-check"></i> Approved Tutors</button>
     </div>
     <div class="sidebar-section">
       <div class="sidebar-label">Content</div>
-      <button class="nav-btn" onclick="switchTab('upload')"><i class="fas fa-cloud-upload-alt"></i> Upload Document</button>
-      <button class="nav-btn" onclick="switchTab('flashcards')"><i class="fas fa-clone"></i> Flashcards</button>
-      <button class="nav-btn" onclick="switchTab('questions')"><i class="fas fa-question-circle"></i> Practice Questions</button>
+      <button class="nav-btn" onclick="switchTab('upload', event)"><i class="fas fa-cloud-upload-alt"></i> Upload Document</button>
+      <button class="nav-btn" onclick="switchTab('flashcards', event)"><i class="fas fa-clone"></i> Flashcards</button>
+      <button class="nav-btn" onclick="switchTab('questions', event)"><i class="fas fa-question-circle"></i> Practice Questions</button>
     </div>
     <div class="sidebar-section">
       <div class="sidebar-label">System</div>
-      <button class="nav-btn" onclick="switchTab('audit')"><i class="fas fa-history"></i> Audit Log</button>
+      <button class="nav-btn" onclick="switchTab('audit', event)"><i class="fas fa-history"></i> Audit Log</button>
     </div>
   </aside>
 
@@ -82,10 +82,10 @@
       <div class="glass-card">
         <h2><i class="fas fa-bolt"></i> Quick Actions</h2>
         <div class="quick-actions">
-          <button class="action-btn" onclick="switchTab('tutors-pending')"><i class="fas fa-user-check"></i> Review Pending Tutors</button>
-          <button class="action-btn" onclick="switchTab('upload')"><i class="fas fa-cloud-upload-alt"></i> Upload Document</button>
-          <button class="action-btn" onclick="switchTab('questions')"><i class="fas fa-plus"></i> Add Question</button>
-          <button class="action-btn" onclick="switchTab('flashcards')"><i class="fas fa-clone"></i> Create Flashcard</button>
+          <button class="action-btn" onclick="switchTab('tutors-pending', event)"><i class="fas fa-user-check"></i> Review Pending Tutors</button>
+          <button class="action-btn" onclick="switchTab('upload', event)"><i class="fas fa-cloud-upload-alt"></i> Upload Document</button>
+          <button class="action-btn" onclick="switchTab('questions', event)"><i class="fas fa-plus"></i> Add Question</button>
+          <button class="action-btn" onclick="switchTab('flashcards', event)"><i class="fas fa-clone"></i> Create Flashcard</button>
         </div>
       </div>
     </div>
@@ -369,6 +369,6 @@
 
 <div id="toast" class="toast"></div>
 
-<script src="admin-portal.js"></script>
+<script src="admin.js"></script>
 </body>
 </html>

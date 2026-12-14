@@ -6,7 +6,7 @@
 <title>Tutor Portal | Peer-2-Peer PRO</title>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="tutor.css">
+<link rel="stylesheet" href="tutor-portal.css">
 </head>
 <body>
 
@@ -50,20 +50,47 @@
       <div class="form-grid">
         <div class="form-group full-width">
           <label>Grades You Teach (Hold Ctrl/Cmd to select multiple)</label>
-          <select id="gradesTaught" multiple style="height: 100px;">
-            <option value="8">Grade 8</option><option value="9">Grade 9</option>
-            <option value="10">Grade 10</option><option value="11">Grade 11</option>
-            <option value="12">Grade 12</option>
+          <select id="gradesTaught" multiple style="height: 120px;">
+            <option value="1">Grade 1</option><option value="2">Grade 2</option><option value="3">Grade 3</option>
+            <option value="4">Grade 4</option><option value="5">Grade 5</option><option value="6">Grade 6</option>
+            <option value="7">Grade 7</option><option value="8">Grade 8</option><option value="9">Grade 9</option>
+            <option value="10">Grade 10</option><option value="11">Grade 11</option><option value="12">Grade 12</option>
           </select>
         </div>
+
         <div class="form-group full-width">
-          <label>Subjects You Teach</label>
-          <select id="subjectsTaught" multiple style="height: 100px;">
-            <option value="Mathematics">Mathematics</option><option value="Physical Science">Physical Science</option>
-            <option value="Life Sciences">Life Sciences</option><option value="English">English</option>
-            <option value="History">History</option><option value="Geography">Geography</option>
+          <label>Subjects You Teach (Hold Ctrl/Cmd to select multiple)</label>
+          <select id="subjectsTaught" multiple style="height: 200px;">
+            <option value="Home Language">Home Language</option>
+            <option value="First Additional Language">First Additional Language</option>
+            <option value="Mathematics">Mathematics</option>
+            <option value="Mathematical Literacy">Mathematical Literacy</option>
+            <option value="Natural Sciences">Natural Sciences</option>
+            <option value="Physical Sciences">Physical Sciences</option>
+            <option value="Life Sciences">Life Sciences</option>
+            <option value="Social Sciences">Social Sciences</option>
+            <option value="Geography">Geography</option>
+            <option value="History">History</option>
+            <option value="Life Orientation">Life Orientation</option>
+            <option value="Technology">Technology</option>
+            <option value="EMS">Economic Management Sciences</option>
+            <option value="Accounting">Accounting</option>
+            <option value="Business Studies">Business Studies</option>
+            <option value="Economics">Economics</option>
+            <option value="Visual Arts">Visual Arts</option>
+            <option value="Dramatic Arts">Dramatic Arts</option>
+            <option value="Music">Music</option>
+            <option value="Tourism">Tourism</option>
+            <option value="IT">Information Technology</option>
+            <option value="CAT">Computer Applications Tech</option>
+            <option value="Engineering Graphics">Engineering Graphics & Design</option>
+            <option value="Civil Technology">Civil Technology</option>
+            <option value="Electrical Technology">Electrical Technology</option>
+            <option value="Mechanical Technology">Mechanical Technology</option>
+            <option value="Agricultural Sciences">Agricultural Sciences</option>
           </select>
         </div>
+
         <div class="form-group full-width">
           <label>Professional Bio</label>
           <textarea id="bio" required placeholder="Tell students about your teaching style, experience, and qualifications..."></textarea>
@@ -219,6 +246,6 @@
 </main>
 
 <div id="toast" class="toast"></div>
-<script src="tutor.js"></script>
+<script src="tutor-portal.js"></script>
 </body>
 </html>

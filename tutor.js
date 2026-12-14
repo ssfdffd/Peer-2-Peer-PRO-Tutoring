@@ -1,5 +1,5 @@
 // ============================================================
-// PEER-2-Peer PRO | Tutor Portal Frontend
+// PEER-2-Peer PRO | Tutor Portal Frontend (FINAL)
 // ============================================================
 
 const API_BASE = "https://p2p-tutor-worker.buhle-1ce.workers.dev"; // UPDATE THIS
@@ -81,6 +81,7 @@ async function completeOnboarding(e) {
   if (imgFile) formData.append('profileImage', imgFile);
 
   try {
+    // Note: Do NOT set Content-Type header for FormData, browser sets boundary automatically
     const res = await fetch(`${API_BASE}/api/tutor/profile`, {
       method: 'POST',
       headers: { "X-Session-Email": authHeaders()["X-Session-Email"], "X-Session-Id": authHeaders()["X-Session-Id"] },
@@ -126,14 +127,10 @@ async function loadDashboardData() {
     }
   } catch(e) { console.error("Stats error", e); }
 
-  // Load Classes
   loadClasses();
-  // Load Schedule
   loadSchedule();
-  // Load Resources
   loadResources();
-  // Load Reviews (Mock for now as no endpoint yet)
-  document.getElementById('reviewList').innerHTML = '<p style="text-align:center; color:var(--muted);">No reviews yet. Complete your first class to get reviewed!</p>';
+  loadReviews();
 }
 
 // 4. CRUD OPERATIONS
@@ -151,7 +148,7 @@ async function loadClasses() {
         <h4>Grade ${c.grade} ${c.subject} - ${c.topic}</h4>
         <p><i class="fas fa-tag"></i> R ${c.price_per_hour}/hour · <i class="fas fa-clock"></i> ${c.duration_minutes} mins</p>
       </div>
-      <button class="btn-danger" onclick="deleteItem('classes', ${c.id})"><i class="fas fa-trash"></i></button>
+      <button class="btn-danger" onclick="deleteClass('${c.id}')"><i class="fas fa-trash"></i></button>
     </div>
   `).join('');
 }
@@ -171,6 +168,13 @@ async function addClass(e) {
   toast('Class added successfully');
 }
 
+async function deleteClass(id) {
+  if(!confirm('Delete this class?')) return;
+  await fetch(`${API_BASE}/api/tutor/classes/${id}`, { method: 'DELETE', headers: authHeaders() });
+  loadClasses();
+  toast('Class deleted');
+}
+
 async function loadSchedule() {
   const res = await fetch(`${API_BASE}/api/tutor/schedule`, { headers: authHeaders() });
   const data = await res.json();
@@ -183,6 +187,7 @@ async function loadSchedule() {
     <div class="slot-card">
       <h4>${s.day_of_week}</h4>
       <p style="font-size:1.2rem; font-weight:700;">${s.start_time} - ${s.end_time}</p>
+      <button class="btn-danger" style="margin-top:10px; font-size:0.8rem;" onclick="deleteSlot('${s.id}')">Remove</button>
     </div>
   `).join('');
 }
@@ -200,6 +205,13 @@ async function addSlot(e) {
   toast('Time slot added');
 }
 
+async function deleteSlot(id) {
+  if(!confirm('Remove this slot?')) return;
+  await fetch(`${API_BASE}/api/tutor/schedule/${id}`, { method: 'DELETE', headers: authHeaders() });
+  loadSchedule();
+  toast('Slot removed');
+}
+
 async function loadResources() {
   const res = await fetch(`${API_BASE}/api/tutor/resources`, { headers: authHeaders() });
   const data = await res.json();
@@ -214,7 +226,10 @@ async function loadResources() {
         <h4><i class="fas fa-file-${r.resource_type === 'video' ? 'video' : 'pdf'}"></i> ${r.title}</h4>
         <p>Type: ${r.resource_type.toUpperCase()}</p>
       </div>
-      <a href="${r.url}" target="_blank" class="btn-secondary"><i class="fas fa-external-link-alt"></i> View</a>
+      <div style="display:flex; gap:10px;">
+        <a href="${r.url}" target="_blank" class="btn-secondary"><i class="fas fa-external-link-alt"></i> View</a>
+        <button class="btn-danger" onclick="deleteResource('${r.id}')"><i class="fas fa-trash"></i></button>
+      </div>
     </div>
   `).join('');
 }
@@ -230,6 +245,32 @@ async function addResource(e) {
   e.target.reset();
   loadResources();
   toast('Resource added');
+}
+
+async function deleteResource(id) {
+  if(!confirm('Delete this resource?')) return;
+  await fetch(`${API_BASE}/api/tutor/resources/${id}`, { method: 'DELETE', headers: authHeaders() });
+  loadResources();
+  toast('Resource deleted');
+}
+
+async function loadReviews() {
+  const res = await fetch(`${API_BASE}/api/tutor/reviews`, { headers: authHeaders() });
+  const data = await res.json();
+  const list = document.getElementById('reviewList');
+  if (!data.reviews || data.reviews.length === 0) {
+    list.innerHTML = '<p style="text-align:center; color:var(--muted);">No reviews yet. Complete your first class to get reviewed!</p>';
+    return;
+  }
+  list.innerHTML = data.reviews.map(r => `
+    <div class="review-card">
+      <div class="review-header">
+        <strong>${r.student_name}</strong>
+        <div class="stars">${'★'.repeat(r.rating)}${'☆'.repeat(5-r.rating)}</div>
+      </div>
+      <p style="color:rgba(255,255,255,0.8); font-style:italic;">"${r.comment}"</p>
+    </div>
+  `).join('');
 }
 
 // UTILS

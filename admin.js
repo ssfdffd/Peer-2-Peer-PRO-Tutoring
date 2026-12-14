@@ -1,15 +1,12 @@
 // ============================================================
-// PEER-2-Peer PRO | Admin Portal Frontend (FINAL)
+// PEER-2-Peer PRO | Admin Portal Frontend (FINAL v2)
 // ============================================================
 
 const API_BASE = "https://p2p-admin-worker.buhle-1ce.workers.dev";
 const ADMIN_EMAIL = "admin@peer-2-peer.co.za";
 const ADMIN_PASSWORD = "Admin@2014";
 
-const authHeaders = () => ({
-  "Content-Type": "application/json"
-});
-
+const authHeaders = () => ({ "Content-Type": "application/json" });
 const adminAuth = { adminEmail: ADMIN_EMAIL, adminPassword: ADMIN_PASSWORD };
 
 function apiUrl(path){
@@ -17,13 +14,15 @@ function apiUrl(path){
   return `${API_BASE}${path}${sep}adminEmail=${encodeURIComponent(ADMIN_EMAIL)}&adminPassword=${encodeURIComponent(ADMIN_PASSWORD)}`;
 }
 
-document.addEventListener('DOMContentLoaded', async () => {
+// ---------- INIT (script is at end of body → DOM ready) ----------
+(async function init(){
   initBackground();
   populateGradeDropdowns();
   await loadStats();
   await loadPendingCount();
-});
+})();
 
+// ---------- TABS ----------
 function switchTab(tabName, evt) {
   document.querySelectorAll('.nav-btn').forEach(btn => btn.classList.remove('active'));
   document.querySelectorAll('.tab-content').forEach(tab => tab.classList.remove('active'));
@@ -42,7 +41,32 @@ function switchTab(tabName, evt) {
   if(tabName === 'database') loadTableData();
 }
 
-// STATS
+// ---------- GRADES ----------
+function populateGradeDropdowns() {
+  ['upGrade','fcGrade','qGrade','fcFilterGrade','qFilterGrade'].forEach(id => {
+    const sel = document.getElementById(id);
+    if(!sel) return;
+    // Remove all existing options except the empty placeholder
+    [...sel.querySelectorAll('option')].forEach(o => {
+      if(o.value !== '') o.remove();
+    });
+    // Ensure a placeholder exists
+    if(!sel.querySelector('option[value=""]')){
+      const ph = document.createElement('option');
+      ph.value = '';
+      ph.textContent = id.includes('Filter') ? 'All Grades' : 'Select Grade...';
+      sel.insertBefore(ph, sel.firstChild);
+    }
+    for(let i=1;i<=12;i++){
+      const o = document.createElement('option');
+      o.value = i;
+      o.textContent = `Grade ${i}`;
+      sel.appendChild(o);
+    }
+  });
+}
+
+// ---------- STATS ----------
 async function loadStats() {
   try {
     const res = await fetch(`${API_BASE}/api/admin/stats`, {
@@ -52,42 +76,40 @@ async function loadStats() {
     });
     const data = await res.json();
     if(data.success) {
-      document.getElementById('statUsers').textContent = data.stats.total_users || 0;
-      document.getElementById('statTutors').textContent = data.stats.total_tutors || 0;
-      document.getElementById('statPending').textContent = data.stats.pending_tutors || 0;
-      document.getElementById('statCards').textContent = data.stats.total_flashcards || 0;
-      document.getElementById('statQuestions').textContent = data.stats.total_questions || 0;
-      document.getElementById('statDocs').textContent = data.stats.total_documents || 0;
+      const set = (id, v) => { const el = document.getElementById(id); if(el) el.textContent = v; };
+      set('statUsers', data.stats.total_users || 0);
+      set('statTutors', data.stats.total_tutors || 0);
+      set('statPending', data.stats.pending_tutors || 0);
+      set('statCards', data.stats.total_flashcards || 0);
+      set('statQuestions', data.stats.total_questions || 0);
+      set('statDocs', data.stats.total_documents || 0);
     }
   } catch(e) { console.error("Stats error:", e); }
 }
 
 async function loadPendingCount() {
   try {
-    const res = await fetch(apiUrl('/api/admin/tutors/pending'), {
-      method: 'GET',
-      headers: authHeaders()
-    });
+    const res = await fetch(apiUrl('/api/admin/tutors/pending'), { method: 'GET', headers: authHeaders() });
     const data = await res.json();
-    if(data.success) document.getElementById('pendingCount').textContent = data.tutors?.length || 0;
+    if(data.success) {
+      const el = document.getElementById('pendingCount');
+      if(el) el.textContent = data.tutors?.length || 0;
+    }
   } catch(e) {}
 }
 
-// DATABASE VIEWER
+// ---------- DATABASE VIEWER ----------
 async function loadTableData() {
   const table = document.getElementById('dbTableSelect').value;
   try {
-    const res = await fetch(apiUrl(`/api/admin/db/${table}`), {
-      method: 'GET',
-      headers: authHeaders()
-    });
+    const res = await fetch(apiUrl(`/api/admin/db/${table}`), { method: 'GET', headers: authHeaders() });
     const data = await res.json();
     const thead = document.getElementById('dbTableHead');
     const tbody = document.getElementById('dbTableBody');
     thead.innerHTML = '';
     tbody.innerHTML = '';
 
-    if(data.columns) {
+    if(data.columns && data.columns.length) {
       data.columns.forEach(col => {
         const th = document.createElement('th');
         th.textContent = col;
@@ -105,21 +127,22 @@ async function loadTableData() {
       tbody.appendChild(tr);
     });
 
-    document.getElementById('tableInfo').textContent = `${data.rows?.length || 0} records loaded from "${table}"`;
-  } catch(e) { toast('Failed to load table', true); }
+    const info = document.getElementById('tableInfo');
+    if(info) {
+      let msg = `${data.rows?.length || 0} records loaded from "${table}"`;
+      if(data.warning) msg += ` (${data.warning})`;
+      info.textContent = msg;
+    }
+  } catch(e) { toast('Failed to load table: ' + e.message, true); }
 }
 
-// USERS
+// ---------- USERS ----------
 async function loadUsers() {
   try {
-    const res = await fetch(apiUrl('/api/admin/users'), {
-      method: 'GET',
-      headers: authHeaders()
-    });
+    const res = await fetch(apiUrl('/api/admin/users'), { method: 'GET', headers: authHeaders() });
     const data = await res.json();
     const tbody = document.getElementById('usersTableBody');
     tbody.innerHTML = '';
-
     (data.users || []).forEach(u => {
       const tr = document.createElement('tr');
       tr.innerHTML = `
@@ -127,9 +150,7 @@ async function loadUsers() {
         <td><span class="meta-tag">${u.user_type}</span></td>
         <td>${u.unique_id || '—'}</td>
         <td><span class="meta-tag" style="background:${u.access === 'granted' ? 'rgba(50,205,50,0.2)' : 'rgba(255,107,157,0.2)'};color:${u.access === 'granted' ? 'var(--green)' : 'var(--accent)'}">${u.access}</span></td>
-        <td>
-          <button class="btn-icon danger" onclick="deleteUser('${u.id}')"><i class="fas fa-trash"></i></button>
-        </td>`;
+        <td><button class="btn-icon danger" onclick="deleteUser('${u.id}')"><i class="fas fa-trash"></i></button></td>`;
       tbody.appendChild(tr);
     });
   } catch(e) { toast('Failed to load users', true); }
@@ -142,8 +163,7 @@ async function addUser(e) {
   e.preventDefault();
   try {
     const res = await fetch(`${API_BASE}/api/admin/users`, {
-      method: 'POST',
-      headers: authHeaders(),
+      method: 'POST', headers: authHeaders(),
       body: JSON.stringify({
         ...adminAuth,
         email: document.getElementById('newUserEmail').value,
@@ -158,6 +178,7 @@ async function addUser(e) {
     e.target.reset();
     toast('User created successfully');
     loadUsers();
+    loadStats();
   } catch(e) { toast(e.message, true); }
 }
 
@@ -165,31 +186,25 @@ async function deleteUser(userId) {
   if(!confirm('Delete this user?')) return;
   try {
     await fetch(apiUrl(`/api/admin/users/${userId}`), {
-      method: 'DELETE',
-      headers: authHeaders(),
-      body: JSON.stringify(adminAuth)
+      method: 'DELETE', headers: authHeaders(), body: JSON.stringify(adminAuth)
     });
     toast('User deleted');
     loadUsers();
+    loadStats();
   } catch(e) { toast('Failed', true); }
 }
 
-// TUTORS
+// ---------- TUTORS ----------
 async function loadPendingTutors() {
   try {
-    const res = await fetch(apiUrl('/api/admin/tutors/pending'), {
-      method: 'GET',
-      headers: authHeaders()
-    });
+    const res = await fetch(apiUrl('/api/admin/tutors/pending'), { method: 'GET', headers: authHeaders() });
     const data = await res.json();
     const list = document.getElementById('pendingTutorsList');
     list.innerHTML = '';
-
     if(!data.tutors?.length) {
       list.innerHTML = '<p class="section-desc" style="text-align:center">No pending tutor applications.</p>';
       return;
     }
-
     data.tutors.forEach(t => {
       const card = document.createElement('div');
       card.className = 'tutor-card';
@@ -210,19 +225,14 @@ async function loadPendingTutors() {
 
 async function loadApprovedTutors() {
   try {
-    const res = await fetch(apiUrl('/api/admin/tutors/approved'), {
-      method: 'GET',
-      headers: authHeaders()
-    });
+    const res = await fetch(apiUrl('/api/admin/tutors/approved'), { method: 'GET', headers: authHeaders() });
     const data = await res.json();
     const list = document.getElementById('approvedTutorsList');
     list.innerHTML = '';
-
     if(!data.tutors?.length) {
       list.innerHTML = '<p class="section-desc" style="text-align:center">No approved tutors.</p>';
       return;
     }
-
     data.tutors.forEach(t => {
       const card = document.createElement('div');
       card.className = 'tutor-card approved';
@@ -244,9 +254,7 @@ async function approveTutor(userId) {
   if(!confirm('Approve this tutor?')) return;
   try {
     await fetch(apiUrl(`/api/admin/tutors/${userId}/approve`), {
-      method: 'PUT',
-      headers: authHeaders(),
-      body: JSON.stringify(adminAuth)
+      method: 'PUT', headers: authHeaders(), body: JSON.stringify(adminAuth)
     });
     toast('Tutor approved');
     loadPendingTutors();
@@ -259,9 +267,7 @@ async function rejectTutor(userId) {
   if(!confirm('Reject this tutor?')) return;
   try {
     await fetch(apiUrl(`/api/admin/tutors/${userId}/reject`), {
-      method: 'PUT',
-      headers: authHeaders(),
-      body: JSON.stringify(adminAuth)
+      method: 'PUT', headers: authHeaders(), body: JSON.stringify(adminAuth)
     });
     toast('Tutor rejected');
     loadPendingTutors();
@@ -274,9 +280,7 @@ async function revokeTutor(userId) {
   if(!confirm('Revoke this tutor\'s access?')) return;
   try {
     await fetch(apiUrl(`/api/admin/users/${userId}`), {
-      method: 'DELETE',
-      headers: authHeaders(),
-      body: JSON.stringify(adminAuth)
+      method: 'DELETE', headers: authHeaders(), body: JSON.stringify(adminAuth)
     });
     toast('Access revoked');
     loadApprovedTutors();
@@ -284,7 +288,7 @@ async function revokeTutor(userId) {
   } catch(e) { toast('Failed', true); }
 }
 
-// UPLOAD
+// ---------- UPLOAD ----------
 async function handleUpload(e) {
   e.preventDefault();
   const file = document.getElementById('upFile').files[0];
@@ -304,34 +308,35 @@ async function handleUpload(e) {
   fd.append('adminPassword', ADMIN_PASSWORD);
 
   const btn = e.target.querySelector('button[type="submit"]');
+  const oldHtml = btn.innerHTML;
   btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Processing...';
   btn.disabled = true;
 
   try {
     const res = await fetch(`${API_BASE}/api/admin/upload`, {
       method: 'POST',
-      headers: authHeaders(),
+      headers: { 'Content-Type': 'multipart/form-data' },
       body: fd
     });
     const data = await res.json();
-    if(!res.ok) throw new Error(data.error);
+    if(!res.ok) throw new Error(data.error || 'Upload failed');
     toast(data.message || 'Document uploaded successfully');
     e.target.reset();
+    populateGradeDropdowns();
     loadStats();
   } catch(e) { toast(e.message, true); }
   finally {
-    btn.innerHTML = '<i class="fas fa-upload"></i> Upload & Generate';
+    btn.innerHTML = oldHtml;
     btn.disabled = false;
   }
 }
 
-// FLASHCARDS
+// ---------- FLASHCARDS ----------
 async function createFlashcard(e) {
   e.preventDefault();
   try {
     const res = await fetch(`${API_BASE}/api/admin/flashcards`, {
-      method: 'POST',
-      headers: authHeaders(),
+      method: 'POST', headers: authHeaders(),
       body: JSON.stringify({
         ...adminAuth,
         subject: document.getElementById('fcSubject').value,
@@ -347,6 +352,7 @@ async function createFlashcard(e) {
     if(!res.ok) throw new Error(data.error);
     toast('Flashcard created');
     e.target.reset();
+    populateGradeDropdowns();
     loadFlashcards();
     loadStats();
   } catch(e) { toast(e.message, true); }
@@ -356,16 +362,14 @@ async function loadFlashcards() {
   const grade = document.getElementById('fcFilterGrade').value;
   const subject = document.getElementById('fcFilterSubject').value;
   try {
-    const res = await fetch(apiUrl(`/api/admin/flashcards?grade=${grade}&subject=${subject}`), {
-      method: 'GET',
-      headers: authHeaders()
-    });
+    const res = await fetch(apiUrl(`/api/admin/flashcards?grade=${grade}&subject=${subject}`), { method: 'GET', headers: authHeaders() });
     const data = await res.json();
     const list = document.getElementById('flashcardList');
     list.innerHTML = '';
-
-    if(!data.flashcards?.length) { list.innerHTML = '<p class="section-desc" style="text-align:center">No flashcards found.</p>'; return; }
-
+    if(!data.flashcards?.length) {
+      list.innerHTML = '<p class="section-desc" style="text-align:center">No flashcards found.</p>';
+      return;
+    }
     data.flashcards.forEach(c => {
       const item = document.createElement('div');
       item.className = 'card-item';
@@ -392,9 +396,7 @@ async function deleteFlashcard(id) {
   if(!confirm('Delete this flashcard?')) return;
   try {
     await fetch(apiUrl(`/api/admin/flashcards/${id}`), {
-      method: 'DELETE',
-      headers: authHeaders(),
-      body: JSON.stringify(adminAuth)
+      method: 'DELETE', headers: authHeaders(), body: JSON.stringify(adminAuth)
     });
     toast('Deleted');
     loadFlashcards();
@@ -402,7 +404,7 @@ async function deleteFlashcard(id) {
   } catch(e) { toast('Failed', true); }
 }
 
-// QUESTIONS
+// ---------- QUESTIONS ----------
 function toggleQuestionType() {
   const type = document.getElementById('qType').value;
   document.getElementById('mcqOptions').style.display = (type === 'mcq' || type === 'true_false') ? 'block' : 'none';
@@ -429,7 +431,6 @@ async function createQuestion(e) {
     question_text: document.getElementById('qText').value,
     explanation: document.getElementById('qExplanation').value
   };
-
   if(type === 'mcq' || type === 'true_false') {
     payload.answers = [
       { answer_text: document.getElementById('qOptA').value, is_correct: document.getElementById('qCorrect').value === 'A' },
@@ -440,17 +441,16 @@ async function createQuestion(e) {
   } else if(type === 'short_answer') {
     payload.correct_answer = document.getElementById('qShortAnswer').value;
   }
-
   try {
     const res = await fetch(`${API_BASE}/api/admin/questions`, {
-      method: 'POST',
-      headers: authHeaders(),
+      method: 'POST', headers: authHeaders(),
       body: JSON.stringify(payload)
     });
     const data = await res.json();
     if(!res.ok) throw new Error(data.error);
     toast('Question created');
     e.target.reset();
+    populateGradeDropdowns();
     loadQuestions();
     loadStats();
   } catch(e) { toast(e.message, true); }
@@ -460,16 +460,14 @@ async function loadQuestions() {
   const grade = document.getElementById('qFilterGrade').value;
   const subject = document.getElementById('qFilterSubject').value;
   try {
-    const res = await fetch(apiUrl(`/api/admin/questions?grade=${grade}&subject=${subject}`), {
-      method: 'GET',
-      headers: authHeaders()
-    });
+    const res = await fetch(apiUrl(`/api/admin/questions?grade=${grade}&subject=${subject}`), { method: 'GET', headers: authHeaders() });
     const data = await res.json();
     const list = document.getElementById('questionList');
     list.innerHTML = '';
-
-    if(!data.questions?.length) { list.innerHTML = '<p class="section-desc" style="text-align:center">No questions found.</p>'; return; }
-
+    if(!data.questions?.length) {
+      list.innerHTML = '<p class="section-desc" style="text-align:center">No questions found.</p>';
+      return;
+    }
     data.questions.forEach(q => {
       const item = document.createElement('div');
       item.className = 'card-item';
@@ -496,9 +494,7 @@ async function deleteQuestion(id) {
   if(!confirm('Delete this question?')) return;
   try {
     await fetch(apiUrl(`/api/admin/questions/${id}`), {
-      method: 'DELETE',
-      headers: authHeaders(),
-      body: JSON.stringify(adminAuth)
+      method: 'DELETE', headers: authHeaders(), body: JSON.stringify(adminAuth)
     });
     toast('Deleted');
     loadQuestions();
@@ -506,22 +502,18 @@ async function deleteQuestion(id) {
   } catch(e) { toast('Failed', true); }
 }
 
-// AUDIT LOG
+// ---------- AUDIT ----------
 async function loadAuditLog() {
   try {
-    const res = await fetch(apiUrl('/api/admin/audit'), {
-      method: 'GET',
-      headers: authHeaders()
-    });
+    const res = await fetch(apiUrl('/api/admin/audit'), { method: 'GET', headers: authHeaders() });
     const data = await res.json();
     const tbody = document.getElementById('auditTableBody');
     tbody.innerHTML = '';
-
     (data.logs || []).forEach(log => {
       const tr = document.createElement('tr');
       tr.innerHTML = `
         <td>${new Date(log.created_at).toLocaleString()}</td>
-        <td>${log.admin_id?.slice(0,8)}...</td>
+        <td>${(log.admin_id || '').slice(0,8)}...</td>
         <td><span class="meta-tag">${log.action}</span></td>
         <td>${log.target_type || '—'} ${log.target_id ? '('+log.target_id.slice(0,8)+'...)' : ''}</td>
         <td style="max-width:300px;overflow:hidden;text-overflow:ellipsis">${log.details || '—'}</td>`;
@@ -530,17 +522,10 @@ async function loadAuditLog() {
   } catch(e) { toast('Failed to load audit log', true); }
 }
 
-// UTILS
-function populateGradeDropdowns() {
-  ['upGrade','fcGrade','qGrade','fcFilterGrade','qFilterGrade'].forEach(id => {
-    const sel = document.getElementById(id);
-    if(!sel) return;
-    for(let i=1;i<=12;i++) { const o=document.createElement('option'); o.value=i; o.textContent=`Grade ${i}`; sel.appendChild(o); }
-  });
-}
-
+// ---------- UTILS ----------
 function toast(msg, isError=false) {
   const t = document.getElementById('toast');
+  if(!t) return;
   t.textContent = msg;
   t.className = 'toast show' + (isError ? ' error' : '');
   setTimeout(() => t.classList.remove('show'), 3000);
@@ -549,10 +534,36 @@ function toast(msg, isError=false) {
 function logout() { sessionStorage.clear(); window.location.href = 'login.html'; }
 
 function initBackground(){
-  const c=document.getElementById('bgCanvas'),x=c.getContext('2d');let w,h,m={x:0,y:0},p=[];
-  const syms=['🛡️','⚙️','📊','👥','📚','🔒'];
-  const rs=()=>{w=c.width=innerWidth;h=c.height=innerHeight};rs();addEventListener('resize',rs);addEventListener('mousemove',e=>{m.x=e.clientX;m.y=e.clientY});
-  class P{constructor(){this.x=Math.random()*w;this.y=Math.random()*h;this.s=Math.random()*20+15;this.vx=(Math.random()-.5)*.5;this.vy=(Math.random()-.5)*.5;this.sym=syms[Math.random()*syms.length|0];this.o=Math.random()*.25+.08}u(){const dx=m.x-this.x,dy=m.y-this.y,d=Math.hypot(dx,dy);if(d<140){this.x-=dx*.02;this.y-=dy*.02}this.x+=this.vx;this.y+=this.vy;if(this.x<0)this.x=w;if(this.x>w)this.x=0;if(this.y<0)this.y=h;if(this.y>h)this.y=0}d(){x.save();x.globalAlpha=this.o;x.font=this.s+'px Arial';x.textAlign='center';x.textBaseline='middle';x.fillText(this.sym,this.x,this.y);x.restore()}}
-  for(let i=0;i<25;i++)p.push(new P());
-  (function loop(){x.clearRect(0,0,w,h);p.forEach(q=>{q.u();q.d()});requestAnimationFrame(loop)})();
+  const c = document.getElementById('bgCanvas');
+  if(!c) return;
+  const x = c.getContext('2d');
+  let w, h, m = {x:0, y:0}, p = [];
+  const syms = ['🛡️','⚙️','📊','👥','📚','🔒'];
+  const rs = () => { w = c.width = innerWidth; h = c.height = innerHeight; };
+  rs();
+  addEventListener('resize', rs);
+  addEventListener('mousemove', e => { m.x = e.clientX; m.y = e.clientY; });
+  class P {
+    constructor(){
+      this.x = Math.random()*w; this.y = Math.random()*h;
+      this.s = Math.random()*20+15;
+      this.vx = (Math.random()-.5)*.5; this.vy = (Math.random()-.5)*.5;
+      this.sym = syms[Math.random()*syms.length|0];
+      this.o = Math.random()*.25+.08;
+    }
+    u(){
+      const dx = m.x-this.x, dy = m.y-this.y, d = Math.hypot(dx, dy);
+      if(d < 140){ this.x -= dx*.02; this.y -= dy*.02; }
+      this.x += this.vx; this.y += this.vy;
+      if(this.x < 0) this.x = w; if(this.x > w) this.x = 0;
+      if(this.y < 0) this.y = h; if(this.y > h) this.y = 0;
+    }
+    d(){
+      x.save(); x.globalAlpha = this.o;
+      x.font = this.s+'px Arial'; x.textAlign = 'center'; x.textBaseline = 'middle';
+      x.fillText(this.sym, this.x, this.y); x.restore();
+    }
+  }
+  for(let i=0;i<25;i++) p.push(new P());
+  (function loop(){ x.clearRect(0,0,w,h); p.forEach(q=>{q.u();q.d();}); requestAnimationFrame(loop); })();
 }

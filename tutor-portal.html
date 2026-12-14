@@ -1,12 +1,17 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Tutor Portal | Peer-2-Peer PRO</title>
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="tutor.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tutor Portal | Peer-2-Peer PRO</title>
+
+  <link rel="stylesheet"
+    href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap"
+    rel="stylesheet">
+
+  <link rel="stylesheet" href="tutor.css">
 </head>
 <body>
 
@@ -19,6 +24,7 @@
     <div class="logo-badge">P2P</div>
     <span class="logo-glow">Tutor <span class="premium">Portal</span></span>
   </div>
+
   <div class="nav-right">
     <div class="user-profile">
       <div class="avatar-small" id="navAvatar">T</div>
@@ -27,40 +33,71 @@
         <span class="user-role">Tutor</span>
       </div>
     </div>
-    <button class="logout-btn" onclick="logout()"><i class="fas fa-sign-out-alt"></i> Logout</button>
+
+    <button class="logout-btn" onclick="logout()">
+      <i class="fas fa-sign-out-alt"></i> Logout
+    </button>
   </div>
 </nav>
 
 <!-- ONBOARDING OVERLAY -->
 <div id="onboardingOverlay" class="onboarding-overlay hidden">
   <div class="onboarding-card">
-    <h2 style="justify-content:center; font-size:2rem;"><i class="fas fa-user-graduate"></i> Welcome, Tutor!</h2>
-    <p style="text-align:center; color:rgba(255,255,255,0.7); margin-bottom:30px;">Complete your profile to start teaching on Peer-2-Peer PRO.</p>
-    
+
+    <h2 style="justify-content:center; font-size:2rem;">
+      <i class="fas fa-user-graduate"></i> Welcome, Tutor!
+    </h2>
+
+    <p style="text-align:center; color:rgba(255,255,255,0.7); margin-bottom:30px;">
+      Complete your profile to start teaching on Peer-2-Peer PRO.
+    </p>
+
     <form id="onboardingForm" onsubmit="completeOnboarding(event)">
+
       <div class="profile-upload">
         <label class="profile-preview" for="profileImage">
           <img id="imgPreview" src="" class="hidden">
           <i id="imgIcon" class="fas fa-camera"></i>
         </label>
-        <input type="file" id="profileImage" accept="image/*" onchange="previewImage(event)" style="display:none;">
-        <span style="font-size:0.9rem; color:var(--sky);">Upload Profile Picture</span>
+
+        <input
+          type="file"
+          id="profileImage"
+          accept="image/*"
+          onchange="previewImage(event)"
+          style="display:none;"
+        >
+
+        <span style="font-size:0.9rem; color:var(--sky);">
+          Upload Profile Picture
+        </span>
       </div>
 
       <div class="form-grid">
+
         <div class="form-group full-width">
           <label>Grades You Teach (Hold Ctrl/Cmd to select multiple)</label>
-          <select id="gradesTaught" multiple style="height: 120px;">
-            <option value="1">Grade 1</option><option value="2">Grade 2</option><option value="3">Grade 3</option>
-            <option value="4">Grade 4</option><option value="5">Grade 5</option><option value="6">Grade 6</option>
-            <option value="7">Grade 7</option><option value="8">Grade 8</option><option value="9">Grade 9</option>
-            <option value="10">Grade 10</option><option value="11">Grade 11</option><option value="12">Grade 12</option>
+
+          <select id="gradesTaught" multiple style="height:120px;">
+            <option value="1">Grade 1</option>
+            <option value="2">Grade 2</option>
+            <option value="3">Grade 3</option>
+            <option value="4">Grade 4</option>
+            <option value="5">Grade 5</option>
+            <option value="6">Grade 6</option>
+            <option value="7">Grade 7</option>
+            <option value="8">Grade 8</option>
+            <option value="9">Grade 9</option>
+            <option value="10">Grade 10</option>
+            <option value="11">Grade 11</option>
+            <option value="12">Grade 12</option>
           </select>
         </div>
 
         <div class="form-group full-width">
           <label>Subjects You Teach (Hold Ctrl/Cmd to select multiple)</label>
-          <select id="subjectsTaught" multiple style="height: 200px;">
+
+          <select id="subjectsTaught" multiple style="height:200px;">
             <option value="Home Language">Home Language</option>
             <option value="First Additional Language">First Additional Language</option>
             <option value="Mathematics">Mathematics</option>
@@ -93,13 +130,26 @@
 
         <div class="form-group full-width">
           <label>Professional Bio</label>
-          <textarea id="bio" required placeholder="Tell students about your teaching style, experience, and qualifications..."></textarea>
+          <textarea
+            id="bio"
+            required
+            placeholder="Tell students about your teaching style, experience, and qualifications..."
+          ></textarea>
         </div>
+
       </div>
 
-      <h3><i class="fas fa-file-contract"></i> Freelance Teacher Policy</h3>
+      <h3>
+        <i class="fas fa-file-contract"></i> Freelance Teacher Policy
+      </h3>
+
       <div class="policy-box">
-        <p>1. Professional Conduct: Maintain a respectful environment. 2. Punctuality: Join sessions 2 mins early. 3. Payment: 15% platform commission applies. 4. Cancellations: 24-hour notice required.</p>
+        <p>
+          1. Professional Conduct: Maintain a respectful environment.
+          2. Punctuality: Join sessions 2 mins early.
+          3. Payment: 15% platform commission applies.
+          4. Cancellations: 24-hour notice required.
+        </p>
       </div>
 
       <label class="checkbox-label">
@@ -107,137 +157,394 @@
         I have read and agree to the Freelance Teacher Policy.
       </label>
 
-      <button type="submit" class="btn-primary" style="width:100%; justify-content:center; margin-top:20px; padding:16px;">
+      <button
+        type="submit"
+        class="btn-primary"
+        style="width:100%; justify-content:center; margin-top:20px; padding:16px;"
+      >
         <i class="fas fa-check-circle"></i> Complete Profile
       </button>
+
     </form>
   </div>
 </div>
 
 <!-- MAIN DASHBOARD -->
 <main class="container hidden" id="mainDashboard">
+
   <div class="dashboard-layout">
+
     <!-- SIDEBAR -->
     <aside class="sidebar">
       <div class="sidebar-section">
+
         <div class="sidebar-label">Dashboard</div>
-        <button class="nav-btn active" onclick="switchSection('overview', this)"><i class="fas fa-chart-line"></i> Overview & Earnings</button>
-        <button class="nav-btn" onclick="switchSection('classes', this)"><i class="fas fa-chalkboard-teacher"></i> My Classes</button>
-        <button class="nav-btn" onclick="switchSection('resources', this)"><i class="fas fa-book-open"></i> Resources</button>
-        <button class="nav-btn" onclick="switchSection('schedule', this)"><i class="fas fa-calendar-alt"></i> Availability</button>
-        <button class="nav-btn" onclick="switchSection('reviews', this)"><i class="fas fa-star"></i> Reviews</button>
-        <button class="nav-btn" onclick="switchSection('conduct', this)"><i class="fas fa-gavel"></i> Conduct & Policy</button>
+
+        <button class="nav-btn active" onclick="switchSection('overview', this)">
+          <i class="fas fa-chart-line"></i> Overview & Earnings
+        </button>
+
+        <button class="nav-btn" onclick="switchSection('classes', this)">
+          <i class="fas fa-chalkboard-teacher"></i> My Classes
+        </button>
+
+        <button class="nav-btn" onclick="switchSection('resources', this)">
+          <i class="fas fa-book-open"></i> Resources
+        </button>
+
+        <button class="nav-btn" onclick="switchSection('schedule', this)">
+          <i class="fas fa-calendar-alt"></i> Availability
+        </button>
+
+        <button class="nav-btn" onclick="switchSection('reviews', this)">
+          <i class="fas fa-star"></i> Reviews
+        </button>
+
+        <button class="nav-btn" onclick="switchSection('conduct', this)">
+          <i class="fas fa-gavel"></i> Conduct & Policy
+        </button>
+
       </div>
     </aside>
 
     <!-- CONTENT AREA -->
     <div class="content-area">
-      
+
       <!-- OVERVIEW -->
       <div id="section-overview" class="section-content active">
-        <h1><i class="fas fa-tachometer-alt"></i> Overview</h1>
+        <h1>
+          <i class="fas fa-tachometer-alt"></i> Overview
+        </h1>
+
         <div class="stats-grid" id="statsGrid">
-          <!-- Populated by JS -->
+          <!-- Populated by JavaScript -->
         </div>
       </div>
 
       <!-- CLASSES -->
       <div id="section-classes" class="section-content">
-        <h1><i class="fas fa-chalkboard-teacher"></i> Manage Classes</h1>
+
+        <h1>
+          <i class="fas fa-chalkboard-teacher"></i> Manage Classes
+        </h1>
+
         <div class="glass-card">
+
           <h2>Create New Class</h2>
-          <form onsubmit="addClass(event)">
+
+          <form id="createClassForm" onsubmit="addClass(event)">
+
             <div class="form-grid">
-              <div class="form-group"><label>Subject</label><input type="text" id="classSubject" required></div>
-              <div class="form-group"><label>Grade</label><input type="number" id="classGrade" min="1" max="12" required></div>
-              <div class="form-group"><label>Topic</label><input type="text" id="classTopic" required></div>
-              <div class="form-group"><label>Price per Hour (ZAR)</label><input type="number" id="classPrice" required></div>
+
+              <div class="form-group">
+                <label for="classSubject">Subject</label>
+                <input
+                  type="text"
+                  id="classSubject"
+                  maxlength="100"
+                  required
+                >
+              </div>
+
+              <div class="form-group">
+                <label for="classGrade">Grade</label>
+                <select id="classGrade" required>
+                  <option value="">Select grade</option>
+                  <option value="1">Grade 1</option>
+                  <option value="2">Grade 2</option>
+                  <option value="3">Grade 3</option>
+                  <option value="4">Grade 4</option>
+                  <option value="5">Grade 5</option>
+                  <option value="6">Grade 6</option>
+                  <option value="7">Grade 7</option>
+                  <option value="8">Grade 8</option>
+                  <option value="9">Grade 9</option>
+                  <option value="10">Grade 10</option>
+                  <option value="11">Grade 11</option>
+                  <option value="12">Grade 12</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label for="classTopic">Topic</label>
+                <input
+                  type="text"
+                  id="classTopic"
+                  maxlength="150"
+                  required
+                >
+              </div>
+
+              <div class="form-group">
+                <label for="classType">Class Type</label>
+                <select
+                  id="classType"
+                  onchange="updateClassPrice()"
+                  required
+                >
+                  <option value="group">Group Class</option>
+                  <option value="one_on_one">One-on-One</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label for="classCode">Class Code (6 characters)</label>
+                <input
+                  type="text"
+                  id="classCode"
+                  minlength="6"
+                  maxlength="6"
+                  pattern="[A-Za-z0-9]{6}"
+                  autocomplete="off"
+                  required
+                  placeholder="e.g. MATH26"
+                >
+              </div>
+
+              <div class="form-group">
+                <label for="schoolCode">School Code (optional)</label>
+                <input
+                  type="text"
+                  id="schoolCode"
+                  maxlength="30"
+                  placeholder="Enter if teaching under a school"
+                >
+              </div>
+
+              <div class="form-group">
+                <label for="classDateTime">Class Date & Time</label>
+                <input
+                  type="datetime-local"
+                  id="classDateTime"
+                  required
+                >
+              </div>
+
+              <div class="form-group">
+                <label for="classDuration">Duration</label>
+                <select id="classDuration">
+                  <option value="60">60 minutes (1 hour)</option>
+                  <option value="90">90 minutes</option>
+                  <option value="120">120 minutes</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label>Session Price</label>
+                <input
+                  type="text"
+                  id="classPriceDisplay"
+                  value="R20 per student"
+                  readonly
+                >
+                <small class="field-hint">
+                  Group: R20 per student per 1-hour session.
+                  One-on-One: R120 per session.
+                </small>
+              </div>
+
             </div>
-            <button type="submit" class="btn-primary"><i class="fas fa-plus"></i> Add Class</button>
+
+            <button
+              type="submit"
+              class="btn-primary"
+              id="createClassButton"
+            >
+              <i class="fas fa-plus"></i> Create & Schedule Class
+            </button>
+
           </form>
         </div>
+
         <div class="glass-card">
           <h2>Your Active Classes</h2>
           <div class="item-list" id="classList"></div>
         </div>
+
       </div>
 
       <!-- RESOURCES -->
       <div id="section-resources" class="section-content">
-        <h1><i class="fas fa-book-open"></i> Teaching Resources</h1>
+
+        <h1>
+          <i class="fas fa-book-open"></i> Teaching Resources
+        </h1>
+
         <div class="glass-card">
           <h2>Upload Resource</h2>
+
           <form onsubmit="addResource(event)">
             <div class="form-grid">
-              <div class="form-group"><label>Resource Title</label><input type="text" id="resTitle" required></div>
-              <div class="form-group"><label>Type</label>
-                <select id="resType"><option value="pdf">PDF Document</option><option value="video">Video Link</option><option value="worksheet">Worksheet</option></select>
+
+              <div class="form-group">
+                <label>Resource Title</label>
+                <input type="text" id="resTitle" required>
               </div>
-              <div class="form-group full-width"><label>File URL or Link</label><input type="text" id="resUrl" required placeholder="https://..."></div>
+
+              <div class="form-group">
+                <label>Type</label>
+                <select id="resType">
+                  <option value="pdf">PDF Document</option>
+                  <option value="video">Video Link</option>
+                  <option value="worksheet">Worksheet</option>
+                </select>
+              </div>
+
+              <div class="form-group full-width">
+                <label>File URL or Link</label>
+                <input
+                  type="text"
+                  id="resUrl"
+                  required
+                  placeholder="https://..."
+                >
+              </div>
+
             </div>
-            <button type="submit" class="btn-primary"><i class="fas fa-upload"></i> Add Resource</button>
+
+            <button type="submit" class="btn-primary">
+              <i class="fas fa-upload"></i> Add Resource
+            </button>
           </form>
         </div>
+
         <div class="glass-card">
           <h2>Your Library</h2>
           <div class="item-list" id="resourceList"></div>
         </div>
+
       </div>
 
       <!-- SCHEDULE -->
       <div id="section-schedule" class="section-content">
-        <h1><i class="fas fa-calendar-alt"></i> Availability Schedule</h1>
+
+        <h1>
+          <i class="fas fa-calendar-alt"></i> Availability Schedule
+        </h1>
+
         <div class="glass-card">
           <h2>Add Time Slot</h2>
+
           <form onsubmit="addSlot(event)">
             <div class="form-grid">
-              <div class="form-group"><label>Day</label>
-                <select id="slotDay"><option>Monday</option><option>Tuesday</option><option>Wednesday</option><option>Thursday</option><option>Friday</option><option>Saturday</option><option>Sunday</option></select>
+
+              <div class="form-group">
+                <label>Day</label>
+                <select id="slotDay">
+                  <option>Monday</option>
+                  <option>Tuesday</option>
+                  <option>Wednesday</option>
+                  <option>Thursday</option>
+                  <option>Friday</option>
+                  <option>Saturday</option>
+                  <option>Sunday</option>
+                </select>
               </div>
-              <div class="form-group"><label>Start Time</label><input type="time" id="slotStart" required></div>
-              <div class="form-group"><label>End Time</label><input type="time" id="slotEnd" required></div>
+
+              <div class="form-group">
+                <label>Start Time</label>
+                <input type="time" id="slotStart" required>
+              </div>
+
+              <div class="form-group">
+                <label>End Time</label>
+                <input type="time" id="slotEnd" required>
+              </div>
+
             </div>
-            <button type="submit" class="btn-primary"><i class="fas fa-clock"></i> Add Slot</button>
+
+            <button type="submit" class="btn-primary">
+              <i class="fas fa-clock"></i> Add Slot
+            </button>
           </form>
         </div>
+
         <div class="glass-card">
           <h2>Your Weekly Availability</h2>
           <div class="schedule-grid" id="scheduleList"></div>
         </div>
+
       </div>
 
       <!-- REVIEWS -->
       <div id="section-reviews" class="section-content">
-        <h1><i class="fas fa-star"></i> Student Reviews</h1>
+
+        <h1>
+          <i class="fas fa-star"></i> Student Reviews
+        </h1>
+
         <div class="glass-card" id="reviewList">
-          <!-- Populated by JS -->
+          <!-- Populated by JavaScript -->
         </div>
+
       </div>
 
       <!-- CONDUCT -->
       <div id="section-conduct" class="section-content">
-        <h1><i class="fas fa-gavel"></i> Conduct & Application Policy</h1>
+
+        <h1>
+          <i class="fas fa-gavel"></i> Conduct & Application Policy
+        </h1>
+
         <div class="glass-card">
-          <h3><i class="fas fa-user-shield"></i> Teacher Code of Conduct</h3>
+
+          <h3>
+            <i class="fas fa-user-shield"></i> Teacher Code of Conduct
+          </h3>
+
           <ul style="margin-left:20px; line-height:1.8; color:rgba(255,255,255,0.8);">
-            <li><strong>Professionalism:</strong> Maintain appropriate boundaries and language at all times.</li>
-            <li><strong>Preparation:</strong> Arrive prepared with lesson plans and necessary resources.</li>
-            <li><strong>Confidentiality:</strong> Student data and progress must remain strictly confidential.</li>
-            <li><strong>Fairness:</strong> Treat all students with equal respect and encouragement.</li>
+            <li>
+              <strong>Professionalism:</strong>
+              Maintain appropriate boundaries and language at all times.
+            </li>
+            <li>
+              <strong>Preparation:</strong>
+              Arrive prepared with lesson plans and necessary resources.
+            </li>
+            <li>
+              <strong>Confidentiality:</strong>
+              Student data and progress must remain strictly confidential.
+            </li>
+            <li>
+              <strong>Fairness:</strong>
+              Treat all students with equal respect and encouragement.
+            </li>
           </ul>
-          
-          <h3 style="margin-top:30px;"><i class="fas fa-file-signature"></i> Platform Policies</h3>
+
+          <h3 style="margin-top:30px;">
+            <i class="fas fa-file-signature"></i> Platform Policies
+          </h3>
+
           <ul style="margin-left:20px; line-height:1.8; color:rgba(255,255,255,0.8);">
-            <li><strong>Commission:</strong> Peer-2-Peer PRO takes a 15% commission on all completed sessions.</li>
-            <li><strong>Cancellations:</strong> Less than 24 hours notice results in a 50% penalty fee.</li>
-            <li><strong>Disputes:</strong> All student-tutor disputes are mediated by the P2P Admin team.</li>
-            <li><strong>Termination:</strong> Repeated policy violations will result in permanent account suspension.</li>
+            <li>
+              <strong>Commission:</strong>
+              Peer-2-Peer PRO takes a 15% commission on all completed sessions.
+            </li>
+            <li>
+              <strong>Cancellations:</strong>
+              Less than 24 hours notice results in a 50% penalty fee.
+            </li>
+            <li>
+              <strong>Disputes:</strong>
+              All student-tutor disputes are mediated by the P2P Admin team.
+            </li>
+            <li>
+              <strong>Termination:</strong>
+              Repeated policy violations will result in permanent account suspension.
+            </li>
           </ul>
 
           <div style="margin-top:30px; padding:20px; background:rgba(50,205,50,0.1); border-radius:12px; border:1px solid var(--green);">
-            <p style="color:var(--green); font-weight:700;"><i class="fas fa-check-circle"></i> Status: Policy Agreed & Active</p>
-            <p style="font-size:0.9rem; margin-top:5px;">You agreed to the terms upon completing your profile.</p>
+            <p style="color:var(--green); font-weight:700;">
+              <i class="fas fa-check-circle"></i>
+              Status: Policy Agreed & Active
+            </p>
+
+            <p style="font-size:0.9rem; margin-top:5px;">
+              You agreed to the terms upon completing your profile.
+            </p>
           </div>
+
         </div>
       </div>
 
@@ -245,7 +552,39 @@
   </div>
 </main>
 
+<!-- JITSI CLASSROOM -->
+<div
+  id="classroomModal"
+  class="classroom-modal hidden"
+  role="dialog"
+  aria-modal="true"
+  aria-labelledby="classroomTitle"
+>
+  <div class="classroom-panel">
+
+    <div class="classroom-heading">
+      <h2 id="classroomTitle">Live Class</h2>
+
+      <button
+        class="btn-danger"
+        onclick="closeClassroom()"
+        type="button"
+      >
+        Close classroom
+      </button>
+    </div>
+
+    <div id="jitsiContainer" class="jitsi-container"></div>
+
+    <p class="classroom-note">
+      The class status changes to Live when the tutor joins the meeting.
+    </p>
+
+  </div>
+</div>
+
 <div id="toast" class="toast"></div>
-<script src="tutor.js"></script>
+
+<script src="tutor.js" defer></script>
 </body>
 </html>

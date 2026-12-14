@@ -33,7 +33,7 @@ body { font-family: 'Inter', sans-serif; background: linear-gradient(135deg, var
 .sidebar-section { margin-bottom: 20px; }
 .sidebar-label { padding: 8px 20px; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 1px; color: var(--sky); font-weight: 700; }
 .nav-btn { width: 100%; text-align: left; background: var(--glass); border: 1px solid var(--glass-border); padding: 14px 20px; border-radius: 12px; cursor: pointer; transition: var(--t); display: flex; align-items: center; gap: 12px; font-weight: 600; color: rgba(255,255,255,0.7); font-size: 0.95rem; }
-.nav-btn:hover { background: var(--glass-hover); color: var(--white); }
+.nav-btn:hover { background: rgba(255,255,255,0.1); color: var(--white); }
 .nav-btn.active { background: var(--green); color: var(--navy); border-color: var(--green); }
 .nav-btn i { width: 20px; text-align: center; }
 

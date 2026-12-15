@@ -1,5 +1,5 @@
 // ============================================================
-// PEER-2-Peer PRO | Tutor Portal Frontend
+// PEER-2-PEER PRO | Tutor Portal Frontend
 // ============================================================
 
 // IMPORTANT:
@@ -417,6 +417,9 @@ async function loadClasses() {
               · ${price}
               · ${Number(cls.duration_minutes)} mins
             </p>
+            // ============================================================
+// CONTINUED: CLASS MANAGEMENT
+// ============================================================
 
             <p>
               Class code:
@@ -785,7 +788,6 @@ async function openClassroom(classId) {
       }
     );
 
-    // When the tutor joins Jitsi, mark the class as started.
     activeJitsi.addListener(
       "videoConferenceJoined",
       async () => {
@@ -808,7 +810,6 @@ async function openClassroom(classId) {
       }
     );
 
-    // When the tutor leaves, mark the class as ended.
     activeJitsi.addListener(
       "videoConferenceLeft",
       async () => {
@@ -818,7 +819,405 @@ async function openClassroom(classId) {
             method: "POST",
             headers: authHeaders()
           }
+                      <p>
+              Class code:
+              <strong>${escapeHtml(cls.class_code || "")}</strong>
+
+              ${
+                cls.school_code
+                  ? ` · School code: ${escapeHtml(cls.school_code)}`
+                  : ""
+              }
+            </p>
+
+            <p>
+              Scheduled: ${escapeHtml(when)}
+            </p>
+
+            <p class="class-status">
+              Status: <strong>${status}</strong>
+            </p>
+
+            <p
+              class="countdown"
+              data-class-countdown="${escapeAttr(cls.id)}"
+              data-scheduled="${escapeAttr(cls.scheduled_at || "")}"
+              data-started="${cls.started_at ? "1" : "0"}"
+              data-ended="${cls.ended_at ? "1" : "0"}"
+            ></p>
+
+            <p>
+              <a
+                href="${escapeAttr(cls.meeting_url || "#")}"
+                target="_blank"
+                rel="noopener"
+              >
+                Open meeting link
+              </a>
+            </p>
+
+          </div>
+
+          <div class="class-actions">
+            ${joinButton}
+            ${rejoinButton}
+
+            <button
+              class="btn-danger"
+              onclick="deleteClass('${escapeAttr(cls.id)}')"
+            >
+              <i class="fas fa-trash"></i> Delete
+            </button>
+          </div>
+
+        </div>
+      `;
+    }).join("");
+
+    updateClassCountdowns();
+
+  } catch (error) {
+    console.error("Class loading error", error);
+
+    list.innerHTML = `
+      <p class="error-text">
+        ${escapeHtml(error.message)}
+      </p>
+    `;
+  }
+}
+
+// ============================================================
+// 8. AUTOMATIC CLASS PRICE DISPLAY
+// ============================================================
+
+function updateClassPrice() {
+  const type =
+    document.getElementById("classType")?.value || "group";
+
+  const display =
+    document.getElementById("classPriceDisplay");
+
+  if (!display) return;
+
+  display.value =
+    type === "one_on_one"
+      ? "R120 per session"
+      : "R20 per student";
+}
+
+// ============================================================
+// 9. CREATE AND SCHEDULE CLASS
+// ============================================================
+
+async function addClass(event) {
+  event.preventDefault();
+
+  const button =
+    document.getElementById("createClassButton");
+
+  button.disabled = true;
+
+  button.innerHTML =
+    '<i class="fas fa-spinner fa-spin"></i> Creating class...';
+
+  const localDate =
+    document.getElementById("classDateTime").value;
+
+  const payload = {
+    subject:
+      document.getElementById("classSubject").value.trim(),
+
+    grade:
+      Number(document.getElementById("classGrade").value),
+
+    topic:
+      document.getElementById("classTopic").value.trim(),
+
+    class_type:
+      document.getElementById("classType").value,
+
+    class_code:
+      document.getElementById("classCode")
+        .value.trim().toUpperCase(),
+
+    school_code:
+      document.getElementById("schoolCode")
+        .value.trim().toUpperCase(),
+
+    scheduled_at:
+      localDate
+        ? new Date(localDate).toISOString()
+        : "",
+
+    duration:
+      Number(document.getElementById("classDuration").value)
+  };
+
+  try {
+    const res = await fetch(
+      `${API_BASE}/api/tutor/classes`,
+      {
+        method: "POST",
+
+        headers: {
+          ...authHeaders(),
+          "Content-Type": "application/json"
+        },
+
+        body: JSON.stringify(payload)
+      }
+    );
+
+    const data = await res.json();
+
+    if (!res.ok) {
+      throw new Error(
+        data.error || "Class could not be created"
+      );
+    }
+
+    event.target.reset();
+
+    updateClassPrice();
+
+    toast(
+      "Class scheduled. Your Jitsi meeting link has been created."
+    );
+
+    await loadClasses();
+
+  } catch (error) {
+    alert(error.message);
+
+  } finally {
+    button.disabled = false;
+
+    button.innerHTML =
+      '<i class="fas fa-plus"></i> Create &amp; Schedule Class';
+  }
+}
+
+// ============================================================
+// 10. SAFE HTML OUTPUT
+// ============================================================
+
+function escapeHtml(value) {
+  return String(value ?? "").replace(
+    /[&<>"']/g,
+    character => ({
+      "&": "&amp;",
+      "<": "&lt;",
+      ">": "&gt;",
+      '"': "&quot;",
+      "'": "&#39;"
+    })[character]
+  );
+}
+
+function escapeAttr(value) {
+  return escapeHtml(value);
+}
+
+// ============================================================
+// 11. CLASS COUNTDOWN AND LATE TIMER
+// ============================================================
+
+function updateClassCountdowns() {
+  document
+    .querySelectorAll("[data-class-countdown]")
+    .forEach(element => {
+
+      const scheduled =
+        new Date(element.dataset.scheduled).getTime();
+
+      if (!Number.isFinite(scheduled)) {
+        element.textContent = "";
+        return;
+      }
+
+      if (element.dataset.ended === "1") {
+        element.textContent = "Class completed";
+        return;
+      }
+
+      if (element.dataset.started === "1") {
+        element.textContent = "Class is currently live";
+        return;
+      }
+
+      const difference = scheduled - Date.now();
+
+      if (difference > 0) {
+        const totalSeconds =
+          Math.floor(difference / 1000);
+
+        const days =
+          Math.floor(totalSeconds / 86400);
+
+        const hours =
+          Math.floor((totalSeconds % 86400) / 3600);
+
+        const minutes =
+          Math.floor((totalSeconds % 3600) / 60);
+
+        const seconds =
+          totalSeconds % 60;
+
+        element.textContent =
+          `Starts in: ${
+            days ? days + "d " : ""
+          }${hours}h ${minutes}m ${seconds}s`;
+
+      } else {
+        const lateSeconds =
+          Math.floor(Math.abs(difference) / 1000);
+
+        const hours =
+          Math.floor(lateSeconds / 3600);
+
+        const minutes =
+          Math.floor((lateSeconds % 3600) / 60);
+
+        const seconds =
+          lateSeconds % 60;
+
+        element.textContent =
+          `Class Not Started · Late by ${hours}h ${minutes}m ${seconds}s`;
+      }
+    });
+}
+
+// ============================================================
+// 12. OPEN JITSI CLASSROOM
+// ============================================================
+
+let activeJitsi = null;
+let activeClassId = null;
+
+async function openClassroom(classId) {
+  try {
+    const response = await fetch(
+      `${API_BASE}/api/tutor/classes`,
+      {
+        headers: authHeaders()
+      }
+    );
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(
+        data.error || "Unable to load class"
+      );
+    }
+
+    const cls = (data.classes || []).find(
+      item => item.id === classId
+    );
+
+    if (!cls || !cls.meeting_url) {
+      throw new Error("Meeting link not found");
+    }
+
+    const scheduled =
+      new Date(cls.scheduled_at).getTime();
+
+    if (
+      !cls.started_at &&
+      Date.now() < scheduled - 15 * 60 * 1000
+    ) {
+      throw new Error(
+        "You can enter the classroom 15 minutes before the scheduled start."
+      );
+    }
+
+    activeClassId = classId;
+
+    document.getElementById("classroomTitle").textContent =
+      `Grade ${cls.grade} ${cls.subject} — ${cls.topic}`;
+
+    document
+      .getElementById("classroomModal")
+      .classList.remove("hidden");
+
+    const container =
+      document.getElementById("jitsiContainer");
+
+    container.innerHTML = "";
+
+    if (!window.JitsiMeetExternalAPI) {
+      await new Promise((resolve, reject) => {
+        const script = document.createElement("script");
+
+        script.src =
+          "https://meet.jit.si/external_api.js";
+
+        script.onload = resolve;
+
+        script.onerror = () => {
+          reject(
+            new Error("Could not load Jitsi Meet.")
+          );
+        };
+
+        document.head.appendChild(script);
+      });
+    }
+
+    const room =
+      new URL(cls.meeting_url).pathname.replace(/^\//, "");
+
+    activeJitsi = new JitsiMeetExternalAPI(
+      "meet.jit.si",
+      {
+        roomName: room,
+        parentNode: container,
+        width: "100%",
+        height: "100%",
+
+        configOverwrite: {
+          prejoinPageEnabled: true
+        },
+
+        interfaceConfigOverwrite: {
+          MOBILE_APP_PROMO: false
+        }
+      }
+    );
+
+    activeJitsi.addListener(
+      "videoConferenceJoined",
+      async () => {
+        const result = await fetch(
+          `${API_BASE}/api/tutor/classes/${classId}/start`,
+          {
+            method: "POST",
+            headers: authHeaders()
+          }
         );
+
+        if (!result.ok) {
+          console.error(
+            "Could not update class start status",
+            await result.text()
+          );
+        }
+
+        await loadClasses();
+      }
+    );
+
+    activeJitsi.addListener(
+      "videoConferenceLeft",
+      async () => {
+        const result = await fetch(
+          `${API_BASE}/api/tutor/classes/${classId}/end`,
+          {
+            method: "POST",
+            headers: authHeaders()
+          }
+                  );
 
         if (!result.ok) {
           console.error(
@@ -980,131 +1379,398 @@ async function deleteSlot(id) {
 }
 
 // ============================================================
-// 18. LOAD RESOURCES
+// 18. RESOURCE LIBRARY
 // ============================================================
 
-async function loadResources() {
-  const res = await fetch(
-    `${API_BASE}/api/tutor/resources`,
-    {
-      headers: authHeaders()
-    }
-  );
+const RESOURCE_MAX_BYTES = 25 * 1024 * 1024;
 
-  const data = await res.json();
+const RESOURCE_ACCEPT =
+  ".pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.txt,.png,.jpg,.jpeg";
 
-  const list =
-    document.getElementById("resourceList");
+function formatFileSize(bytes) {
+  const size = Number(bytes) || 0;
 
-  if (!data.resources || data.resources.length === 0) {
-    list.innerHTML = `
-      <p style="text-align:center; color:var(--muted);">
-        No resources uploaded.
-      </p>
-    `;
+  if (size < 1024) return `${size} B`;
 
-    return;
+  if (size < 1024 * 1024) {
+    return `${(size / 1024).toFixed(1)} KB`;
   }
 
-  list.innerHTML = data.resources.map(resource => `
-    <div class="item-card">
+  return `${(size / (1024 * 1024)).toFixed(2)} MB`;
+}
 
-      <div class="item-info">
+async function loadResources() {
+  const list = document.getElementById("resourceList");
 
-        <h4>
-          <i class="fas fa-file-${
-            resource.resource_type === "video"
-              ? "video"
-              : "pdf"
-          }"></i>
+  if (!list) return;
 
-          ${resource.title}
-        </h4>
+  list.innerHTML =
+    '<p class="field-hint">Loading your resources...</p>';
 
-        <p>
-          Type: ${resource.resource_type.toUpperCase()}
-        </p>
+  try {
+    const res = await fetch(
+      `${API_BASE}/api/tutor/resources`,
+      {
+        headers: authHeaders()
+      }
+    );
 
-      </div>
+    const data = await res.json();
 
-      <div style="display:flex; gap:10px;">
+    if (!res.ok) {
+      throw new Error(
+        data.error || "Could not load resources."
+      );
+    }
 
-        <a
-          href="${resource.url}"
-          target="_blank"
-          class="btn-secondary"
-        >
-          <i class="fas fa-external-link-alt"></i> View
-        </a>
+    if (
+      !Array.isArray(data.resources) ||
+      data.resources.length === 0
+    ) {
+      list.innerHTML =
+        '<p class="field-hint">No resources uploaded yet.</p>';
 
-        <button
-          class="btn-danger"
-          onclick="deleteResource('${resource.id}')"
-        >
-          <i class="fas fa-trash"></i>
-        </button>
+      return;
+    }
 
-      </div>
-    </div>
-  `).join("");
+    list.innerHTML = data.resources.map(resource => {
+      const isFile =
+        Boolean(resource.is_file) ||
+        String(resource.url || "").startsWith("r2://");
+
+      const type = escapeHtml(
+        String(resource.resource_type || "resource").toUpperCase()
+      );
+
+      const title = escapeHtml(
+        resource.title || "Untitled resource"
+      );
+
+      const fileName = escapeHtml(
+        resource.file_name || ""
+      );
+
+      const viewAction = isFile
+        ? `<button type="button" class="btn-secondary" onclick="downloadResource('${escapeAttr(resource.id)}')">
+             <i class="fas fa-download"></i> Download
+           </button>`
+        : `<a href="${escapeAttr(resource.url || "#")}" target="_blank" rel="noopener noreferrer" class="btn-secondary">
+             <i class="fas fa-external-link-alt"></i> Open link
+           </a>`;
+
+      return `
+        <div class="item-card resource-item-card">
+
+          <div class="item-info">
+
+            <h4>
+              <i class="fas ${
+                isFile ? "fa-file-arrow-down" : "fa-link"
+              }"></i>
+              ${title}
+            </h4>
+
+            <p>
+              Type: ${type}
+              ${fileName ? ` · ${fileName}` : ""}
+            </p>
+
+          </div>
+
+          <div class="resource-actions">
+
+            ${viewAction}
+
+            <button
+              type="button"
+              class="btn-danger"
+              onclick="deleteResource('${escapeAttr(resource.id)}')"
+            >
+              <i class="fas fa-trash"></i>
+            </button>
+
+          </div>
+
+        </div>
+      `;
+    }).join("");
+
+  } catch (error) {
+    list.innerHTML = `
+      <p class="error-text">
+        ${escapeHtml(error.message)}
+      </p>
+    `;
+  }
 }
 
 // ============================================================
-// 19. ADD RESOURCE
+// 19. ADD RESOURCE: LOCAL FILE OR EXTERNAL LINK
 // ============================================================
 
 async function addResource(event) {
   event.preventDefault();
 
-  const payload = {
-    title: document.getElementById("resTitle").value,
-    type: document.getElementById("resType").value,
-    url: document.getElementById("resUrl").value
-  };
+  const form = event.currentTarget;
 
-  await fetch(
-    `${API_BASE}/api/tutor/resources`,
-    {
-      method: "POST",
+  const titleInput =
+    document.getElementById("resTitle");
 
-      headers: {
-        ...authHeaders(),
-        "Content-Type": "application/json"
-      },
+  const typeInput =
+    document.getElementById("resType");
 
-      body: JSON.stringify(payload)
+  const urlInput =
+    document.getElementById("resUrl");
+
+  const fileInput =
+    document.getElementById("resFile");
+
+  const button =
+    form.querySelector('button[type="submit"]');
+
+  const status =
+    document.getElementById("resourceUploadStatus");
+
+  const title = titleInput.value.trim();
+
+  const file = fileInput?.files?.[0] || null;
+
+  const externalUrl = urlInput.value.trim();
+
+  if (!title) {
+    toast("Please enter a resource title.");
+    titleInput.focus();
+    return;
+  }
+
+  if (!file && !externalUrl) {
+    toast("Choose a file or enter an external link.");
+    return;
+  }
+
+  if (file && externalUrl) {
+    toast(
+      "Choose either a file upload or an external link, not both."
+    );
+    return;
+  }
+
+  if (file) {
+    const allowed =
+      /\.(pdf|doc|docx|ppt|pptx|xls|xlsx|txt|png|jpe?g)$/i;
+
+    if (!allowed.test(file.name)) {
+      toast("That file format is not supported.");
+      return;
     }
-  );
 
-  event.target.reset();
+    if (file.size > RESOURCE_MAX_BYTES) {
+      toast("The maximum file size is 25 MB.");
+      return;
+    }
 
-  loadResources();
+  } else {
+    try {
+      const parsed = new URL(externalUrl);
 
-  toast("Resource added");
+      if (!["http:", "https:"].includes(parsed.protocol)) {
+        throw new Error();
+      }
+
+    } catch {
+      toast("Enter a valid HTTP or HTTPS link.");
+      return;
+    }
+  }
+
+  button.disabled = true;
+
+  button.innerHTML =
+    '<i class="fas fa-spinner fa-spin"></i> Saving resource...';
+
+  if (status) {
+    status.textContent = file
+      ? `Uploading ${file.name} (${formatFileSize(file.size)})...`
+      : "Saving external link...";
+  }
+
+  try {
+    let response;
+
+    if (file) {
+      const formData = new FormData();
+
+      formData.append("title", title);
+      formData.append("type", typeInput.value);
+      formData.append("file", file, file.name);
+
+      response = await fetch(
+        `${API_BASE}/api/tutor/resources`,
+        {
+          method: "POST",
+          headers: authHeaders(),
+          body: formData
+        }
+      );
+
+    } else {
+      response = await fetch(
+        `${API_BASE}/api/tutor/resources`,
+        {
+          method: "POST``,
+          headers: {
+            ...authHeaders(),
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify({
+            title,
+            type: typeInput.value,
+            url: externalUrl
+          })
+        }
+      );
+    }
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(
+        data.error || "Resource could not be saved."
+      );
+    }
+
+    form.reset();
+
+    if (status) status.textContent = "";
+
+    toast(
+      file
+        ? "File uploaded successfully."
+        : "Resource link added."
+    );
+
+    await loadResources();
+
+  } catch (error) {
+    if (status) {
+      status.textContent = error.message;
+    }
+
+    toast(error.message);
+
+  } finally {
+    button.disabled = false;
+
+    button.innerHTML =
+      '<i class="fas fa-upload"></i> Add Resource';
+  }
+}
+    toast(error.message);
+
+  } finally {
+    button.disabled = false;
+
+    button.innerHTML =
+      '<i class="fas fa-upload"></i> Add Resource';
+  }
 }
 
 // ============================================================
-// 20. DELETE RESOURCE
+// 20. DOWNLOAD PRIVATE RESOURCE
+// ============================================================
+
+async function downloadResource(id) {
+  try {
+    const response = await fetch(
+      `${API_BASE}/api/tutor/resources/${encodeURIComponent(id)}/file`,
+      {
+        headers: authHeaders()
+      }
+    );
+
+    if (!response.ok) {
+      let message = "Could not download this resource.";
+
+      try {
+        const data = await response.json();
+        message = data.error || message;
+      } catch {}
+
+      throw new Error(message);
+    }
+
+    const blob = await response.blob();
+
+    const disposition =
+      response.headers.get("Content-Disposition") || "";
+
+    const match = disposition.match(
+      /filename\*=UTF-8''([^;]+)|filename="([^"]+)"/i
+    );
+
+    let filename = match
+      ? decodeURIComponent(match[1] || match[2])
+      : "resource-download";
+
+    filename = filename.replace(/[\\/:*?"<>|]/g, "_");
+
+    const objectUrl = URL.createObjectURL(blob);
+
+    const anchor = document.createElement("a");
+
+    anchor.href = objectUrl;
+    anchor.download = filename;
+
+    document.body.appendChild(anchor);
+
+    anchor.click();
+
+    anchor.remove();
+
+    URL.revokeObjectURL(objectUrl);
+
+  } catch (error) {
+    toast(error.message);
+  }
+}
+
+// ============================================================
+// 21. DELETE RESOURCE
 // ============================================================
 
 async function deleteResource(id) {
-  if (!confirm("Delete this resource?")) return;
+  if (!confirm("Delete this resource permanently?")) {
+    return;
+  }
 
-  await fetch(
-    `${API_BASE}/api/tutor/resources/${id}`,
-    {
-      method: "DELETE",
-      headers: authHeaders()
+  try {
+    const response = await fetch(
+      `${API_BASE}/api/tutor/resources/${encodeURIComponent(id)}`,
+      {
+        method: "DELETE",
+        headers: authHeaders()
+      }
+    );
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(
+        data.error || "Resource could not be deleted."
+      );
     }
-  );
 
-  loadResources();
+    await loadResources();
 
-  toast("Resource deleted");
+    toast("Resource deleted.");
+
+  } catch (error) {
+    toast(error.message);
+  }
 }
 
 // ============================================================
-// 21. LOAD REVIEWS
+// 22. LOAD REVIEWS
 // ============================================================
 
 async function loadReviews() {
@@ -1153,7 +1819,7 @@ async function loadReviews() {
 }
 
 // ============================================================
-// 22. TOAST MESSAGE
+// 23. TOAST MESSAGE
 // ============================================================
 
 function toast(message) {
@@ -1169,7 +1835,7 @@ function toast(message) {
 }
 
 // ============================================================
-// 23. LOGOUT
+// 24. LOGOUT
 // ============================================================
 
 function logout() {
@@ -1179,12 +1845,14 @@ function logout() {
 }
 
 // ============================================================
-// 24. ANIMATED BACKGROUND
+// 25. ANIMATED BACKGROUND
 // ============================================================
 
 function initBackground() {
   const canvas =
     document.getElementById("bgCanvas");
+
+  if (!canvas) return;
 
   const context = canvas.getContext("2d");
 

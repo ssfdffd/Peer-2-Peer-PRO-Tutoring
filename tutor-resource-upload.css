@@ -1,21 +1,16 @@
-/* Peer-2-Peer PRO Tutor Portal additions.
-   Keep your existing tutor.css unchanged. */
-
+/* Peer-2-Peer PRO Tutor Portal additions — keep your existing tutor.css unchanged. */
 .resource-item-card {
   align-items: center;
   gap: 18px;
 }
-
 .resource-item-card .item-info {
   min-width: 0;
   flex: 1;
 }
-
 .resource-item-card .item-info p {
   overflow-wrap: anywhere;
   margin-top: 6px;
 }
-
 .resource-actions {
   display: flex;
   align-items: center;
@@ -23,14 +18,12 @@
   flex-wrap: wrap;
   gap: 10px;
 }
-
 #resFile {
   cursor: pointer;
   padding: 14px;
   border: 1px dashed rgba(127, 223, 240, .55);
   background: rgba(0, 0, 0, .22);
 }
-
 #resFile::file-selector-button {
   margin-right: 12px;
   border: 0;
@@ -41,19 +34,16 @@
   font-weight: 700;
   cursor: pointer;
 }
-
 #resourceUploadStatus {
   min-height: 1.4em;
   margin: 0 0 14px;
   overflow-wrap: anywhere;
 }
-
 .policy-list {
   margin-left: 20px;
   line-height: 1.8;
   color: rgba(255, 255, 255, .8);
 }
-
 .policy-status {
   margin-top: 30px;
   padding: 20px;
@@ -61,13 +51,11 @@
   border-radius: 12px;
   border: 1px solid var(--green);
 }
-
 @media (max-width: 700px) {
   .resource-item-card {
     flex-direction: column;
     align-items: stretch;
   }
-
   .resource-actions {
     width: 100%;
     justify-content: flex-start;

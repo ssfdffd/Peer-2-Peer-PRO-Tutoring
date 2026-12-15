@@ -10,7 +10,6 @@ const authHeaders = () => ({
   "X-Session-Id": sessionStorage.getItem("p2p_sessionId") || "",
   "Content-Type": "application/json"
 });
-
 let currentStep = 1;
 
 document.addEventListener('DOMContentLoaded', () => {

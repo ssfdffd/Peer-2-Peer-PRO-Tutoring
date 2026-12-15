@@ -1,1243 +1,485 @@
 // ============================================================
-// PEER-2-PEER PRO | Tutor Portal Frontend
+// PEER-2-PEER PRO | TUTOR PORTAL FRONTEND
+// File: tutor-portal.js
 // ============================================================
 
-// IMPORTANT:
-// Change this URL if your deployed Worker has a different URL.
-const API_BASE =
-  "https://p2p-tutor-worker.buhle-1ce.workers.dev";
+const API_BASE = "https://p2p-tutor-worker.buhle-1ce.workers.dev";
 
-const authHeaders = () => ({
-  "X-Session-Email":
-    sessionStorage.getItem("p2p_email") || "",
-
-  "X-Session-Id":
-    sessionStorage.getItem("p2p_sessionId") || ""
-});
+const $ = id => document.getElementById(id);
 
 let currentUser = null;
+let activeJitsi = null;
+let countdownTimer = null;
 
-// ============================================================
-// PAGE INITIALISATION
-// ============================================================
+function authHeaders() {
+  return {
+    "X-Session-Email": sessionStorage.getItem("p2p_email") || "",
+    "X-Session-Id": sessionStorage.getItem("p2p_sessionId") || ""
+  };
+}
+
+async function api(path, options = {}) {
+  const headers = {
+    ...authHeaders(),
+    ...(options.headers || {})
+  };
+
+  const response = await fetch(`${API_BASE}${path}`, {
+    ...options,
+    headers
+  });
+
+  const contentType = response.headers.get("content-type") || "";
+  const data = contentType.includes("application/json")
+    ? await response.json()
+    : { error: await response.text() };
+
+  if (!response.ok) {
+    if (response.status === 401) {
+      showPageMessage("Your session has expired. Please log in again.");
+    }
+    throw new Error(data.error || `Request failed (${response.status})`);
+  }
+
+  return data;
+}
 
 document.addEventListener("DOMContentLoaded", async () => {
   initBackground();
+  bindForms();
+  updateClassPrice();
+
+  $("classType")?.addEventListener("change", updateClassPrice);
+
+  $("profileImage")?.addEventListener("change", previewImage);
+
+  $("resFile")?.addEventListener("change", () => {
+    const file = $("resFile").files?.[0];
+    if (file && !$("resFileName").value.trim()) {
+      $("resFileName").value = file.name;
+    }
+  });
 
   await checkOnboardingStatus();
 
-  updateClassPrice();
-
-  setInterval(updateClassCountdowns, 1000);
+  countdownTimer = setInterval(updateClassCountdowns, 1000);
 });
 
-// ============================================================
-// 1. CHECK ONBOARDING STATUS
-// ============================================================
+function bindForms() {
+  $("onboardingForm")?.addEventListener("submit", completeOnboarding);
+  $("createClassForm")?.addEventListener("submit", addClass);
+  $("resourceForm")?.addEventListener("submit", addResource);
+  $("scheduleForm")?.addEventListener("submit", addSlot);
+}
+
+function showPageMessage(message, isError = false) {
+  const element = $("pageMessage");
+  if (!element) return;
+
+  element.classList.remove("hidden");
+  element.innerHTML = isError
+    ? `<i class="fas fa-exclamation-circle"></i> ${escapeHtml(message)}`
+    : `<i class="fas fa-spinner fa-spin"></i> ${escapeHtml(message)}`;
+
+  element.classList.toggle("error-text", isError);
+}
+
+function hidePageMessage() {
+  $("pageMessage")?.classList.add("hidden");
+}
 
 async function checkOnboardingStatus() {
+  showPageMessage("Connecting to your tutor account...");
+
   try {
-    const res = await fetch(
-      `${API_BASE}/api/tutor/profile`,
-      {
-        headers: authHeaders()
-      }
-    );
+    const data = await api("/api/tutor/profile");
 
-    const data = await res.json();
-
-    if (
-      data.success &&
-      data.profile &&
-      data.profile.onboarding_complete === 1
-    ) {
-      document
-        .getElementById("onboardingOverlay")
-        .classList.add("hidden");
-
-      document
-        .getElementById("mainDashboard")
-        .classList.remove("hidden");
-
+    if (data.profile && Number(data.profile.onboarding_complete) === 1) {
       currentUser = data.profile;
-
-      updateNavProfile();
-
-      loadDashboardData();
-
+      showDashboard();
+      await loadDashboardData();
     } else {
-      document
-        .getElementById("onboardingOverlay")
-        .classList.remove("hidden");
-
-      document
-        .getElementById("mainDashboard")
-        .classList.add("hidden");
+      showOnboarding();
     }
 
+    hidePageMessage();
   } catch (error) {
-    console.error("Profile check failed", error);
+    console.error("Tutor profile check failed:", error);
+    showPageMessage(error.message, true);
 
-    document
-      .getElementById("onboardingOverlay")
-      .classList.remove("hidden");
+    // Do not silently show an onboarding form when authentication or
+    // the backend has failed. The user must know why the page is blocked.
   }
 }
 
-// ============================================================
-// 2. UPDATE NAVIGATION PROFILE
-// ============================================================
+function showOnboarding() {
+  $("onboardingOverlay")?.classList.remove("hidden");
+  $("mainDashboard")?.classList.add("hidden");
+}
+
+function showDashboard() {
+  $("onboardingOverlay")?.classList.add("hidden");
+  $("mainDashboard")?.classList.remove("hidden");
+  updateNavProfile();
+}
 
 function updateNavProfile() {
-  const name =
-    sessionStorage.getItem("p2p_name") || "Tutor";
+  const name = sessionStorage.getItem("p2p_name") || "Tutor";
+  const navName = $("navName");
+  const avatar = $("navAvatar");
 
-  document.getElementById("navName").textContent = name;
+  if (navName) navName.textContent = name;
 
-  document.getElementById("navAvatar").textContent =
-    name.charAt(0).toUpperCase();
+  if (avatar) {
+    avatar.textContent = name.charAt(0).toUpperCase();
 
-  if (
-    currentUser &&
-    currentUser.profile_image_url
-  ) {
-    document.getElementById("navAvatar").innerHTML =
-      `<img src="${currentUser.profile_image_url}" alt="Profile">`;
+    if (currentUser?.profile_image_url) {
+      const img = document.createElement("img");
+      img.src = currentUser.profile_image_url;
+      img.alt = "Tutor profile";
+      avatar.replaceChildren(img);
+    }
   }
 }
 
-// ============================================================
-// 3. PROFILE IMAGE PREVIEW
-// ============================================================
-
 function previewImage(event) {
-  const file = event.target.files[0];
-
+  const file = event.target.files?.[0];
   if (!file) return;
+
+  if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
+    toast("Please select a JPG, PNG or WEBP image.");
+    event.target.value = "";
+    return;
+  }
+
+  if (file.size > 5 * 1024 * 1024) {
+    toast("Profile image must be 5 MB or smaller.");
+    event.target.value = "";
+    return;
+  }
 
   const reader = new FileReader();
 
-  reader.onload = function (e) {
-    document.getElementById("imgPreview").src =
-      e.target.result;
-
-    document
-      .getElementById("imgPreview")
-      .classList.remove("hidden");
-
-    document
-      .getElementById("imgIcon")
-      .classList.add("hidden");
+  reader.onload = e => {
+    $("imgPreview").src = e.target.result;
+    $("imgPreview").classList.remove("hidden");
+    $("imgIcon").classList.add("hidden");
   };
 
   reader.readAsDataURL(file);
 }
 
-// ============================================================
-// 4. COMPLETE TUTOR ONBOARDING
-// ============================================================
-
 async function completeOnboarding(event) {
   event.preventDefault();
 
-  const button =
-    event.target.querySelector('button[type="submit"]');
+  const button = $("onboardingSubmit");
+  const errorBox = $("onboardingError");
 
-  button.innerHTML =
-    '<i class="fas fa-spinner fa-spin"></i> Saving Profile...';
+  errorBox.textContent = "";
+
+  const grades = [...$("gradesTaught").selectedOptions].map(o => o.value);
+  const subjects = [...$("subjectsTaught").selectedOptions].map(o => o.value);
+
+  if (!grades.length || !subjects.length) {
+    errorBox.textContent = "Select at least one grade and one subject.";
+    return;
+  }
+
+  if (!$("policyAgree").checked) {
+    errorBox.textContent = "You must agree to the policy to continue.";
+    return;
+  }
+
+  const form = new FormData();
+  form.append("bio", $("bio").value.trim());
+  form.append("grades", JSON.stringify(grades));
+  form.append("subjects", JSON.stringify(subjects));
+  form.append("policy_agreed", "true");
+
+  const image = $("profileImage").files?.[0];
+  if (image) form.append("profileImage", image);
 
   button.disabled = true;
-
-  const formData = new FormData();
-
-  formData.append(
-    "bio",
-    document.getElementById("bio").value
-  );
-
-  formData.append(
-    "policy_agreed",
-    document.getElementById("policyAgree").checked
-  );
-
-  const grades = Array.from(
-    document.getElementById("gradesTaught").selectedOptions
-  ).map(option => option.value);
-
-  const subjects = Array.from(
-    document.getElementById("subjectsTaught").selectedOptions
-  ).map(option => option.value);
-
-  formData.append("grades", JSON.stringify(grades));
-
-  formData.append("subjects", JSON.stringify(subjects));
-
-  const imageFile =
-    document.getElementById("profileImage").files[0];
-
-  if (imageFile) {
-    formData.append("profileImage", imageFile);
-  }
+  button.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Saving Profile...';
 
   try {
-    const res = await fetch(
-      `${API_BASE}/api/tutor/profile`,
-      {
-        method: "POST",
-        headers: authHeaders(),
-        body: formData
-      }
-    );
-
-    const data = await res.json();
-
-    if (!res.ok) {
-      throw new Error(data.error || "Profile could not be saved");
-    }
-
-    document
-      .getElementById("onboardingOverlay")
-      .classList.add("hidden");
-
-    document
-      .getElementById("mainDashboard")
-      .classList.remove("hidden");
+    const data = await api("/api/tutor/profile", {
+      method: "POST",
+      body: form
+    });
 
     currentUser = data.profile;
-
-    updateNavProfile();
-
-    loadDashboardData();
-
-    toast("Profile completed successfully");
-
+    showDashboard();
+    await loadDashboardData();
+    toast("Your tutor profile has been saved.");
   } catch (error) {
-    alert("Error: " + error.message);
-
-    button.innerHTML =
-      '<i class="fas fa-check-circle"></i> Complete Profile';
-
+    errorBox.textContent = error.message;
+  } finally {
     button.disabled = false;
+    button.innerHTML = '<i class="fas fa-check-circle"></i> Complete Profile';
   }
 }
-
-// ============================================================
-// 5. DASHBOARD NAVIGATION
-// ============================================================
 
 function switchSection(sectionId, navElement) {
-  document
-    .querySelectorAll(".section-content")
-    .forEach(section => {
-      section.classList.remove("active");
-    });
+  document.querySelectorAll(".section-content").forEach(section => {
+    section.classList.remove("active");
+  });
 
-  document
-    .querySelectorAll(".nav-btn")
-    .forEach(button => {
-      button.classList.remove("active");
-    });
+  document.querySelectorAll(".nav-btn").forEach(button => {
+    button.classList.remove("active");
+  });
 
-  document
-    .getElementById("section-" + sectionId)
-    .classList.add("active");
-
-  navElement.classList.add("active");
+  $(`section-${sectionId}`)?.classList.add("active");
+  navElement?.classList.add("active");
 }
-
-// ============================================================
-// 6. LOAD DASHBOARD DATA
-// ============================================================
 
 async function loadDashboardData() {
-  try {
-    const res = await fetch(
-      `${API_BASE}/api/tutor/dashboard`,
-      {
-        headers: authHeaders()
-      }
-    );
-
-    const data = await res.json();
-
-    if (data.success) {
-      const stats = data.stats;
-
-      document.getElementById("statsGrid").innerHTML = `
-        <div class="stat-card">
-          <h3>Earnings (30 Days)</h3>
-          <div class="stat-val">
-            R ${stats.earnings_30d || 0}
-          </div>
-        </div>
-
-        <div class="stat-card">
-          <h3>Active Classes</h3>
-          <div class="stat-val">
-            ${stats.active_classes || 0}
-          </div>
-        </div>
-
-        <div class="stat-card">
-          <h3>Availability Slots</h3>
-          <div class="stat-val">
-            ${stats.availability_slots || 0}
-          </div>
-        </div>
-
-        <div class="stat-card">
-          <h3>Average Rating</h3>
-          <div class="stat-val">
-            ${
-              stats.avg_rating
-                ? stats.avg_rating.toFixed(1)
-                : "0.0"
-            }
-
-            <i
-              class="fas fa-star"
-              style="font-size:1rem; color:#ffd700;"
-            ></i>
-          </div>
-        </div>
-      `;
-    }
-
-  } catch (error) {
-    console.error("Stats error", error);
-  }
-
-  loadClasses();
-  loadSchedule();
-  loadResources();
-  loadReviews();
+  await Promise.allSettled([
+    loadStats(),
+    loadClasses(),
+    loadSchedule(),
+    loadResources(),
+    loadReviews()
+  ]);
 }
 
-// ============================================================
-// 7. LOAD TUTOR CLASSES
-// ============================================================
+async function loadStats() {
+  try {
+    const data = await api("/api/tutor/dashboard");
+    const s = data.stats || {};
 
-async function loadClasses() {
-  const list = document.getElementById("classList");
+    $("statsGrid").innerHTML = `
+      <div class="stat-card">
+        <h3>Earnings (30 Days)</h3>
+        <div class="stat-val">R ${money(s.earnings_30d)}</div>
+      </div>
+      <div class="stat-card">
+        <h3>Active Classes</h3>
+        <div class="stat-val">${Number(s.active_classes || 0)}</div>
+      </div>
+      <div class="stat-card">
+        <h3>Availability Slots</h3>
+        <div class="stat-val">${Number(s.availability_slots || 0)}</div>
+      </div>
+      <div class="stat-card">
+        <h3>Average Rating</h3>
+        <div class="stat-val">${Number(s.avg_rating || 0).toFixed(1)} <i class="fas fa-star"></i></div>
+      </div>
+    `;
+  } catch (error) {
+    $("statsGrid").innerHTML = `<p class="error-text">${escapeHtml(error.message)}</p>`;
+  }
+}
+
+function money(value) {
+  return Number(value || 0).toFixed(2);
+}
+
+function updateClassPrice() {
+  const type = $("classType")?.value || "group";
+  const display = $("classPriceDisplay");
+  if (!display) return;
+
+  display.value = type === "one_on_one"
+    ? "R120 per session"
+    : "R20 per student";
+}
+
+async function addClass(event) {
+  event.preventDefault();
+
+  const button = $("createClassButton");
+  const errorBox = $("classError");
+  errorBox.textContent = "";
+
+  const localDate = $("classDateTime").value;
+
+  if (!localDate) {
+    errorBox.textContent = "Please select the class date and time.";
+    return;
+  }
+
+  const payload = {
+    subject: $("classSubject").value.trim(),
+    grade: Number($("classGrade").value),
+    topic: $("classTopic").value.trim(),
+    class_type: $("classType").value,
+    class_code: $("classCode").value.trim().toUpperCase(),
+    school_code: $("schoolCode").value.trim().toUpperCase(),
+    scheduled_at: new Date(localDate).toISOString(),
+    duration: Number($("classDuration").value)
+  };
+
+  button.disabled = true;
+  button.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Creating...';
 
   try {
-    const res = await fetch(
-      `${API_BASE}/api/tutor/classes`,
-      {
-        headers: authHeaders()
-      }
-    );
+    const data = await api("/api/tutor/classes", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload)
+    });
 
-    const data = await res.json();
+    $("createClassForm").reset();
+    updateClassPrice();
+    toast(`Class created. Price: R${data.price_per_hour}.`);
+    await loadClasses();
+    await loadStats();
+  } catch (error) {
+    errorBox.textContent = error.message;
+  } finally {
+    button.disabled = false;
+    button.innerHTML = '<i class="fas fa-plus"></i> Create & Schedule Class';
+  }
+}
 
-    if (!res.ok) {
-      throw new Error(
-        data.error || "Could not load classes"
-      );
-    }
+async function loadClasses() {
+  const list = $("classList");
 
-    if (!data.classes || data.classes.length === 0) {
-      list.innerHTML = `
-        <p style="text-align:center; color:var(--muted);">
-          No classes created yet.
-        </p>
-      `;
+  try {
+    const data = await api("/api/tutor/classes");
+    const classes = data.classes || [];
 
+    if (!classes.length) {
+      list.innerHTML = '<p class="field-hint">No classes created yet.</p>';
       return;
     }
 
-    list.innerHTML = data.classes.map(cls => {
-      const kind =
-        cls.class_type === "one_on_one"
-          ? "One-on-One"
-          : "Group Class";
-
-      const price =
-        cls.class_type === "one_on_one"
-          ? "R120 per session"
-          : "R20 per student";
-
-      const when = cls.scheduled_at
-        ? new Date(cls.scheduled_at).toLocaleString()
-        : "Not scheduled";
-
-      let status = "Scheduled";
-
-      if (cls.ended_at || cls.class_status === "completed") {
-        status = "Completed";
-      } else if (cls.started_at) {
-        status = "Live";
-      } else if (
-        new Date(cls.scheduled_at).getTime() <= Date.now()
-      ) {
-        status = "Class Not Started";
-      }
-
-      const joinButton =
-        cls.meeting_url &&
-        !cls.started_at &&
-        !cls.ended_at
-          ? `
-            <button
-              class="btn-primary"
-              onclick="openClassroom('${escapeAttr(cls.id)}')"
-            >
-              <i class="fas fa-video"></i> Join class
-            </button>
-          `
-          : "";
-
-      const rejoinButton =
-        cls.meeting_url &&
-        cls.started_at &&
-        !cls.ended_at
-          ? `
-            <button
-              class="btn-primary"
-              onclick="openClassroom('${escapeAttr(cls.id)}')"
-            >
-              <i class="fas fa-video"></i> Rejoin class
-            </button>
-          `
-          : "";
+    list.innerHTML = classes.map(cls => {
+      const one = cls.class_type === "one_on_one";
+      const price = one ? "R120 per session" : "R20 per student";
+      const ended = Boolean(cls.ended_at);
+      const live = Boolean(cls.started_at) && !ended;
+      const status = ended ? "Completed" : live ? "Live" : "Scheduled";
 
       return `
         <div class="item-card class-item-card">
-
           <div class="item-info">
-
-            <h4>
-              Grade ${escapeHtml(cls.grade)}
-              · ${escapeHtml(cls.subject)}
-              — ${escapeHtml(cls.topic)}
-            </h4>
-
-            <p>
-              ${kind}
-              · ${price}
-              · ${Number(cls.duration_minutes)} mins
+            <h4>Grade ${escapeHtml(cls.grade)} · ${escapeHtml(cls.subject)} — ${escapeHtml(cls.topic)}</h4>
+            <p>${one ? "One-on-One" : "Group Class"} · ${price} · ${Number(cls.duration_minutes)} minutes</p>
+            <p>Class code: <strong>${escapeHtml(cls.class_code)}</strong>
+              ${cls.school_code ? ` · School code: ${escapeHtml(cls.school_code)}` : ""}
             </p>
-            // ============================================================
-// CONTINUED: CLASS MANAGEMENT
-// ============================================================
-
-            <p>
-              Class code:
-              <strong>${escapeHtml(cls.class_code || "")}</strong>
-
-              ${
-                cls.school_code
-                  ? ` · School code: ${escapeHtml(cls.school_code)}`
-                  : ""
-              }
-            </p>
-
-            <p>
-              Scheduled: ${escapeHtml(when)}
-            </p>
-
-            <p class="class-status">
-              Status: <strong>${status}</strong>
-            </p>
-
-            <p
-              class="countdown"
-              data-class-countdown="${escapeAttr(cls.id)}"
-              data-scheduled="${escapeAttr(cls.scheduled_at || "")}"
-              data-started="${cls.started_at ? "1" : "0"}"
-              data-ended="${cls.ended_at ? "1" : "0"}"
-            ></p>
-
-            <p>
-              <a
-                href="${escapeAttr(cls.meeting_url || "#")}"
-                target="_blank"
-                rel="noopener"
-              >
-                Open meeting link
-              </a>
-            </p>
-
+            <p>Scheduled: ${escapeHtml(formatDate(cls.scheduled_at))}</p>
+            <p class="class-status">Status: <strong>${status}</strong></p>
+            <p class="countdown" data-class-countdown
+              data-scheduled="${escapeHtml(cls.scheduled_at || "")}"
+              data-started="${live ? "1" : "0"}"
+              data-ended="${ended ? "1" : "0"}"></p>
           </div>
-
           <div class="class-actions">
-            ${joinButton}
-            ${rejoinButton}
-
-            <button
-              class="btn-danger"
-              onclick="deleteClass('${escapeAttr(cls.id)}')"
-            >
-              <i class="fas fa-trash"></i> Delete
-            </button>
+            ${!ended ? `<button class="btn-primary" type="button" onclick="openClassroom('${escapeAttr(cls.id)}')"><i class="fas fa-video"></i> ${live ? "Rejoin" : "Join"} Class</button>` : ""}
+            <button class="btn-danger" type="button" onclick="deleteClass('${escapeAttr(cls.id)}')"><i class="fas fa-trash"></i> Delete</button>
           </div>
-
         </div>
       `;
     }).join("");
 
     updateClassCountdowns();
-
   } catch (error) {
-    console.error("Class loading error", error);
-
-    list.innerHTML = `
-      <p class="error-text">
-        ${escapeHtml(error.message)}
-      </p>
-    `;
+    list.innerHTML = `<p class="error-text">${escapeHtml(error.message)}</p>`;
   }
 }
 
-// ============================================================
-// 8. AUTOMATIC CLASS PRICE DISPLAY
-// ============================================================
-
-function updateClassPrice() {
-  const type =
-    document.getElementById("classType")?.value || "group";
-
-  const display =
-    document.getElementById("classPriceDisplay");
-
-  if (!display) return;
-
-  display.value =
-    type === "one_on_one"
-      ? "R120 per session"
-      : "R20 per student";
+function formatDate(value) {
+  if (!value) return "Not scheduled";
+  const date = new Date(value);
+  return Number.isNaN(date.getTime()) ? "Invalid date" : date.toLocaleString();
 }
-
-// ============================================================
-// 9. CREATE AND SCHEDULE CLASS
-// ============================================================
-
-async function addClass(event) {
-  event.preventDefault();
-
-  const button =
-    document.getElementById("createClassButton");
-
-  button.disabled = true;
-
-  button.innerHTML =
-    '<i class="fas fa-spinner fa-spin"></i> Creating class...';
-
-  const localDate =
-    document.getElementById("classDateTime").value;
-
-  const payload = {
-    subject:
-      document.getElementById("classSubject").value.trim(),
-
-    grade:
-      Number(document.getElementById("classGrade").value),
-
-    topic:
-      document.getElementById("classTopic").value.trim(),
-
-    class_type:
-      document.getElementById("classType").value,
-
-    class_code:
-      document.getElementById("classCode")
-        .value.trim().toUpperCase(),
-
-    school_code:
-      document.getElementById("schoolCode")
-        .value.trim().toUpperCase(),
-
-    scheduled_at:
-      localDate
-        ? new Date(localDate).toISOString()
-        : "",
-
-    duration:
-      Number(document.getElementById("classDuration").value)
-  };
-
-  try {
-    const res = await fetch(
-      `${API_BASE}/api/tutor/classes`,
-      {
-        method: "POST",
-
-        headers: {
-          ...authHeaders(),
-          "Content-Type": "application/json"
-        },
-
-        body: JSON.stringify(payload)
-      }
-    );
-
-    const data = await res.json();
-
-    if (!res.ok) {
-      throw new Error(
-        data.error || "Class could not be created"
-      );
-    }
-
-    event.target.reset();
-
-    updateClassPrice();
-
-    toast(
-      "Class scheduled. Your Jitsi meeting link has been created."
-    );
-
-    await loadClasses();
-
-  } catch (error) {
-    alert(error.message);
-
-  } finally {
-    button.disabled = false;
-
-    button.innerHTML =
-      '<i class="fas fa-plus"></i> Create &amp; Schedule Class';
-  }
-}
-
-// ============================================================
-// 10. SAFE HTML OUTPUT
-// ============================================================
-
-function escapeHtml(value) {
-  return String(value ?? "").replace(
-    /[&<>"']/g,
-    character => ({
-      "&": "&amp;",
-      "<": "&lt;",
-      ">": "&gt;",
-      '"': "&quot;",
-      "'": "&#39;"
-    })[character]
-  );
-}
-
-function escapeAttr(value) {
-  return escapeHtml(value);
-}
-
-// ============================================================
-// 11. CLASS COUNTDOWN AND LATE TIMER
-// ============================================================
 
 function updateClassCountdowns() {
-  document
-    .querySelectorAll("[data-class-countdown]")
-    .forEach(element => {
+  document.querySelectorAll("[data-class-countdown]").forEach(el => {
+    const target = new Date(el.dataset.scheduled).getTime();
 
-      const scheduled =
-        new Date(element.dataset.scheduled).getTime();
+    if (!Number.isFinite(target)) {
+      el.textContent = "";
+      return;
+    }
 
-      if (!Number.isFinite(scheduled)) {
-        element.textContent = "";
-        return;
-      }
+    if (el.dataset.ended === "1") {
+      el.textContent = "Class completed";
+      return;
+    }
 
-      if (element.dataset.ended === "1") {
-        element.textContent = "Class completed";
-        return;
-      }
+    if (el.dataset.started === "1") {
+      el.textContent = "Class is currently live";
+      return;
+    }
 
-      if (element.dataset.started === "1") {
-        element.textContent = "Class is currently live";
-        return;
-      }
+    const difference = target - Date.now();
+    const seconds = Math.floor(Math.abs(difference) / 1000);
+    const days = Math.floor(seconds / 86400);
+    const hours = Math.floor((seconds % 86400) / 3600);
+    const minutes = Math.floor((seconds % 3600) / 60);
+    const secs = seconds % 60;
 
-      const difference = scheduled - Date.now();
-
-      if (difference > 0) {
-        const totalSeconds =
-          Math.floor(difference / 1000);
-
-        const days =
-          Math.floor(totalSeconds / 86400);
-
-        const hours =
-          Math.floor((totalSeconds % 86400) / 3600);
-
-        const minutes =
-          Math.floor((totalSeconds % 3600) / 60);
-
-        const seconds =
-          totalSeconds % 60;
-
-        element.textContent =
-          `Starts in: ${
-            days ? days + "d " : ""
-          }${hours}h ${minutes}m ${seconds}s`;
-
-      } else {
-        const lateSeconds =
-          Math.floor(Math.abs(difference) / 1000);
-
-        const hours =
-          Math.floor(lateSeconds / 3600);
-
-        const minutes =
-          Math.floor((lateSeconds % 3600) / 60);
-
-        const seconds =
-          lateSeconds % 60;
-
-        element.textContent =
-          `Class Not Started · Late by ${hours}h ${minutes}m ${seconds}s`;
-      }
-    });
+    const time = `${days ? `${days}d ` : ""}${hours}h ${minutes}m ${secs}s`;
+    el.textContent = difference > 0
+      ? `Starts in: ${time}`
+      : `Class not started · Late by ${time}`;
+  });
 }
-
-// ============================================================
-// 12. OPEN JITSI CLASSROOM
-// ============================================================
-
-let activeJitsi = null;
-let activeClassId = null;
 
 async function openClassroom(classId) {
   try {
-    const response = await fetch(
-      `${API_BASE}/api/tutor/classes`,
-      {
-        headers: authHeaders()
-      }
-    );
+    const data = await api("/api/tutor/classes");
+    const cls = (data.classes || []).find(c => String(c.id) === String(classId));
 
-    const data = await response.json();
+    if (!cls || !cls.meeting_url) throw new Error("Meeting link not found.");
 
-    if (!response.ok) {
-      throw new Error(
-        data.error || "Unable to load class"
-      );
+    const scheduled = new Date(cls.scheduled_at).getTime();
+    if (!cls.started_at && Date.now() < scheduled - 15 * 60 * 1000) {
+      throw new Error("You can join the classroom 15 minutes before its scheduled start.");
     }
 
-    const cls = (data.classes || []).find(
-      item => item.id === classId
-    );
+    $("classroomTitle").textContent = `Grade ${cls.grade} ${cls.subject} — ${cls.topic}`;
+    $("classroomModal").classList.remove("hidden");
 
-    if (!cls || !cls.meeting_url) {
-      throw new Error("Meeting link not found");
-    }
-
-    const scheduled =
-      new Date(cls.scheduled_at).getTime();
-
-    if (
-      !cls.started_at &&
-      Date.now() < scheduled - 15 * 60 * 1000
-    ) {
-      throw new Error(
-        "You can enter the classroom 15 minutes before the scheduled start."
-      );
-    }
-
-    activeClassId = classId;
-
-    document.getElementById("classroomTitle").textContent =
-      `Grade ${cls.grade} ${cls.subject} — ${cls.topic}`;
-
-    document
-      .getElementById("classroomModal")
-      .classList.remove("hidden");
-
-    const container =
-      document.getElementById("jitsiContainer");
-
+    const container = $("jitsiContainer");
     container.innerHTML = "";
 
     if (!window.JitsiMeetExternalAPI) {
       await new Promise((resolve, reject) => {
         const script = document.createElement("script");
-
-        script.src =
-          "https://meet.jit.si/external_api.js";
-
+        script.src = "https://meet.jit.si/external_api.js";
         script.onload = resolve;
-
-        script.onerror = () => {
-          reject(
-            new Error("Could not load Jitsi Meet.")
-          );
-        };
-
+        script.onerror = () => reject(new Error("Could not load Jitsi Meet."));
         document.head.appendChild(script);
       });
     }
 
-    const room =
-      new URL(cls.meeting_url).pathname.replace(/^\//, "");
+    const roomName = new URL(cls.meeting_url).pathname.replace(/^\/+/, "");
 
-    activeJitsi = new JitsiMeetExternalAPI(
-      "meet.jit.si",
-      {
-        roomName: room,
-        parentNode: container,
-        width: "100%",
-        height: "100%",
+    activeJitsi = new JitsiMeetExternalAPI("meet.jit.si", {
+      roomName: roomName,
+      parentNode: container,
+      width: "100%",
+      height: "100%",
+      configOverwrite: { prejoinPageEnabled: true },
+      interfaceConfigOverwrite: { MOBILE_APP_PROMO: false }
+    });
 
-        configOverwrite: {
-          prejoinPageEnabled: true
-        },
-
-        interfaceConfigOverwrite: {
-          MOBILE_APP_PROMO: false
-        }
-      }
-    );
-
-    activeJitsi.addListener(
-      "videoConferenceJoined",
-      async () => {
-        const result = await fetch(
-          `${API_BASE}/api/tutor/classes/${classId}/start`,
-          {
-            method: "POST",
-            headers: authHeaders()
-          }
-        );
-
-        if (!result.ok) {
-          console.error(
-            "Could not update class start status",
-            await result.text()
-          );
-        }
-
+    activeJitsi.addListener("videoConferenceJoined", async () => {
+      try {
+        await api(`/api/tutor/classes/${encodeURIComponent(classId)}/start`, { method: "POST" });
         await loadClasses();
-      }
-    );
-
-    activeJitsi.addListener(
-      "videoConferenceLeft",
-      async () => {
-        const result = await fetch(
-          `${API_BASE}/api/tutor/classes/${classId}/end`,
-          {
-            method: "POST",
-            headers: authHeaders()
-          }
-                      <p>
-              Class code:
-              <strong>${escapeHtml(cls.class_code || "")}</strong>
-
-              ${
-                cls.school_code
-                  ? ` · School code: ${escapeHtml(cls.school_code)}`
-                  : ""
-              }
-            </p>
-
-            <p>
-              Scheduled: ${escapeHtml(when)}
-            </p>
-
-            <p class="class-status">
-              Status: <strong>${status}</strong>
-            </p>
-
-            <p
-              class="countdown"
-              data-class-countdown="${escapeAttr(cls.id)}"
-              data-scheduled="${escapeAttr(cls.scheduled_at || "")}"
-              data-started="${cls.started_at ? "1" : "0"}"
-              data-ended="${cls.ended_at ? "1" : "0"}"
-            ></p>
-
-            <p>
-              <a
-                href="${escapeAttr(cls.meeting_url || "#")}"
-                target="_blank"
-                rel="noopener"
-              >
-                Open meeting link
-              </a>
-            </p>
-
-          </div>
-
-          <div class="class-actions">
-            ${joinButton}
-            ${rejoinButton}
-
-            <button
-              class="btn-danger"
-              onclick="deleteClass('${escapeAttr(cls.id)}')"
-            >
-              <i class="fas fa-trash"></i> Delete
-            </button>
-          </div>
-
-        </div>
-      `;
-    }).join("");
-
-    updateClassCountdowns();
-
-  } catch (error) {
-    console.error("Class loading error", error);
-
-    list.innerHTML = `
-      <p class="error-text">
-        ${escapeHtml(error.message)}
-      </p>
-    `;
-  }
-}
-
-// ============================================================
-// 8. AUTOMATIC CLASS PRICE DISPLAY
-// ============================================================
-
-function updateClassPrice() {
-  const type =
-    document.getElementById("classType")?.value || "group";
-
-  const display =
-    document.getElementById("classPriceDisplay");
-
-  if (!display) return;
-
-  display.value =
-    type === "one_on_one"
-      ? "R120 per session"
-      : "R20 per student";
-}
-
-// ============================================================
-// 9. CREATE AND SCHEDULE CLASS
-// ============================================================
-
-async function addClass(event) {
-  event.preventDefault();
-
-  const button =
-    document.getElementById("createClassButton");
-
-  button.disabled = true;
-
-  button.innerHTML =
-    '<i class="fas fa-spinner fa-spin"></i> Creating class...';
-
-  const localDate =
-    document.getElementById("classDateTime").value;
-
-  const payload = {
-    subject:
-      document.getElementById("classSubject").value.trim(),
-
-    grade:
-      Number(document.getElementById("classGrade").value),
-
-    topic:
-      document.getElementById("classTopic").value.trim(),
-
-    class_type:
-      document.getElementById("classType").value,
-
-    class_code:
-      document.getElementById("classCode")
-        .value.trim().toUpperCase(),
-
-    school_code:
-      document.getElementById("schoolCode")
-        .value.trim().toUpperCase(),
-
-    scheduled_at:
-      localDate
-        ? new Date(localDate).toISOString()
-        : "",
-
-    duration:
-      Number(document.getElementById("classDuration").value)
-  };
-
-  try {
-    const res = await fetch(
-      `${API_BASE}/api/tutor/classes`,
-      {
-        method: "POST",
-
-        headers: {
-          ...authHeaders(),
-          "Content-Type": "application/json"
-        },
-
-        body: JSON.stringify(payload)
-      }
-    );
-
-    const data = await res.json();
-
-    if (!res.ok) {
-      throw new Error(
-        data.error || "Class could not be created"
-      );
-    }
-
-    event.target.reset();
-
-    updateClassPrice();
-
-    toast(
-      "Class scheduled. Your Jitsi meeting link has been created."
-    );
-
-    await loadClasses();
-
-  } catch (error) {
-    alert(error.message);
-
-  } finally {
-    button.disabled = false;
-
-    button.innerHTML =
-      '<i class="fas fa-plus"></i> Create &amp; Schedule Class';
-  }
-}
-
-// ============================================================
-// 10. SAFE HTML OUTPUT
-// ============================================================
-
-function escapeHtml(value) {
-  return String(value ?? "").replace(
-    /[&<>"']/g,
-    character => ({
-      "&": "&amp;",
-      "<": "&lt;",
-      ">": "&gt;",
-      '"': "&quot;",
-      "'": "&#39;"
-    })[character]
-  );
-}
-
-function escapeAttr(value) {
-  return escapeHtml(value);
-}
-
-// ============================================================
-// 11. CLASS COUNTDOWN AND LATE TIMER
-// ============================================================
-
-function updateClassCountdowns() {
-  document
-    .querySelectorAll("[data-class-countdown]")
-    .forEach(element => {
-
-      const scheduled =
-        new Date(element.dataset.scheduled).getTime();
-
-      if (!Number.isFinite(scheduled)) {
-        element.textContent = "";
-        return;
-      }
-
-      if (element.dataset.ended === "1") {
-        element.textContent = "Class completed";
-        return;
-      }
-
-      if (element.dataset.started === "1") {
-        element.textContent = "Class is currently live";
-        return;
-      }
-
-      const difference = scheduled - Date.now();
-
-      if (difference > 0) {
-        const totalSeconds =
-          Math.floor(difference / 1000);
-
-        const days =
-          Math.floor(totalSeconds / 86400);
-
-        const hours =
-          Math.floor((totalSeconds % 86400) / 3600);
-
-        const minutes =
-          Math.floor((totalSeconds % 3600) / 60);
-
-        const seconds =
-          totalSeconds % 60;
-
-        element.textContent =
-          `Starts in: ${
-            days ? days + "d " : ""
-          }${hours}h ${minutes}m ${seconds}s`;
-
-      } else {
-        const lateSeconds =
-          Math.floor(Math.abs(difference) / 1000);
-
-        const hours =
-          Math.floor(lateSeconds / 3600);
-
-        const minutes =
-          Math.floor((lateSeconds % 3600) / 60);
-
-        const seconds =
-          lateSeconds % 60;
-
-        element.textContent =
-          `Class Not Started · Late by ${hours}h ${minutes}m ${seconds}s`;
+      } catch (error) {
+        toast(error.message);
       }
     });
-}
 
-// ============================================================
-// 12. OPEN JITSI CLASSROOM
-// ============================================================
-
-let activeJitsi = null;
-let activeClassId = null;
-
-async function openClassroom(classId) {
-  try {
-    const response = await fetch(
-      `${API_BASE}/api/tutor/classes`,
-      {
-        headers: authHeaders()
-      }
-    );
-
-    const data = await response.json();
-
-    if (!response.ok) {
-      throw new Error(
-        data.error || "Unable to load class"
-      );
-    }
-
-    const cls = (data.classes || []).find(
-      item => item.id === classId
-    );
-
-    if (!cls || !cls.meeting_url) {
-      throw new Error("Meeting link not found");
-    }
-
-    const scheduled =
-      new Date(cls.scheduled_at).getTime();
-
-    if (
-      !cls.started_at &&
-      Date.now() < scheduled - 15 * 60 * 1000
-    ) {
-      throw new Error(
-        "You can enter the classroom 15 minutes before the scheduled start."
-      );
-    }
-
-    activeClassId = classId;
-
-    document.getElementById("classroomTitle").textContent =
-      `Grade ${cls.grade} ${cls.subject} — ${cls.topic}`;
-
-    document
-      .getElementById("classroomModal")
-      .classList.remove("hidden");
-
-    const container =
-      document.getElementById("jitsiContainer");
-
-    container.innerHTML = "";
-
-    if (!window.JitsiMeetExternalAPI) {
-      await new Promise((resolve, reject) => {
-        const script = document.createElement("script");
-
-        script.src =
-          "https://meet.jit.si/external_api.js";
-
-        script.onload = resolve;
-
-        script.onerror = () => {
-          reject(
-            new Error("Could not load Jitsi Meet.")
-          );
-        };
-
-        document.head.appendChild(script);
-      });
-    }
-
-    const room =
-      new URL(cls.meeting_url).pathname.replace(/^\//, "");
-
-    activeJitsi = new JitsiMeetExternalAPI(
-      "meet.jit.si",
-      {
-        roomName: room,
-        parentNode: container,
-        width: "100%",
-        height: "100%",
-
-        configOverwrite: {
-          prejoinPageEnabled: true
-        },
-
-        interfaceConfigOverwrite: {
-          MOBILE_APP_PROMO: false
-        }
-      }
-    );
-
-    activeJitsi.addListener(
-      "videoConferenceJoined",
-      async () => {
-        const result = await fetch(
-          `${API_BASE}/api/tutor/classes/${classId}/start`,
-          {
-            method: "POST",
-            headers: authHeaders()
-          }
-        );
-
-        if (!result.ok) {
-          console.error(
-            "Could not update class start status",
-            await result.text()
-          );
-        }
-
+    activeJitsi.addListener("videoConferenceLeft", async () => {
+      try {
+        await api(`/api/tutor/classes/${encodeURIComponent(classId)}/end`, { method: "POST" });
         await loadClasses();
+      } catch (error) {
+        console.error(error);
       }
-    );
-
-    activeJitsi.addListener(
-      "videoConferenceLeft",
-      async () => {
-        const result = await fetch(
-          `${API_BASE}/api/tutor/classes/${classId}/end`,
-          {
-            method: "POST",
-            headers: authHeaders()
-          }
-                  );
-
-        if (!result.ok) {
-          console.error(
-            "Could not update class end status",
-            await result.text()
-          );
-        }
-
-        await loadClasses();
-      }
-    );
-
+    });
   } catch (error) {
-    alert(error.message);
+    toast(error.message);
   }
 }
-
-// ============================================================
-// 13. CLOSE JITSI CLASSROOM
-// ============================================================
 
 function closeClassroom() {
   if (activeJitsi) {
@@ -1245,720 +487,392 @@ function closeClassroom() {
     activeJitsi = null;
   }
 
-  document
-    .getElementById("classroomModal")
-    .classList.add("hidden");
-
-  document
-    .getElementById("jitsiContainer")
-    .innerHTML = "";
-
-  activeClassId = null;
+  $("jitsiContainer").innerHTML = "";
+  $("classroomModal").classList.add("hidden");
 }
-
-// ============================================================
-// 14. DELETE CLASS
-// ============================================================
 
 async function deleteClass(id) {
   if (!confirm("Delete this class?")) return;
 
-  await fetch(
-    `${API_BASE}/api/tutor/classes/${id}`,
-    {
-      method: "DELETE",
-      headers: authHeaders()
-    }
-  );
-
-  loadClasses();
-
-  toast("Class deleted");
+  try {
+    await api(`/api/tutor/classes/${encodeURIComponent(id)}`, { method: "DELETE" });
+    await loadClasses();
+    await loadStats();
+    toast("Class deleted.");
+  } catch (error) {
+    toast(error.message);
+  }
 }
-
-// ============================================================
-// 15. LOAD AVAILABILITY
-// ============================================================
 
 async function loadSchedule() {
-  const res = await fetch(
-    `${API_BASE}/api/tutor/schedule`,
-    {
-      headers: authHeaders()
+  const list = $("scheduleList");
+
+  try {
+    const data = await api("/api/tutor/schedule");
+    const slots = data.schedule || [];
+
+    if (!slots.length) {
+      list.innerHTML = '<p class="field-hint">No availability set.</p>';
+      return;
     }
-  );
 
-  const data = await res.json();
-
-  const list =
-    document.getElementById("scheduleList");
-
-  if (!data.schedule || data.schedule.length === 0) {
-    list.innerHTML = `
-      <p style="text-align:center; color:var(--muted);">
-        No availability set.
-      </p>
-    `;
-
-    return;
+    list.innerHTML = slots.map(slot => `
+      <div class="slot-card">
+        <h4>${escapeHtml(slot.day_of_week)}</h4>
+        <p>${escapeHtml(slot.start_time)} – ${escapeHtml(slot.end_time)}</p>
+        <button class="btn-danger" type="button" onclick="deleteSlot('${escapeAttr(slot.id)}')">Remove</button>
+      </div>
+    `).join("");
+  } catch (error) {
+    list.innerHTML = `<p class="error-text">${escapeHtml(error.message)}</p>`;
   }
-
-  list.innerHTML = data.schedule.map(slot => `
-    <div class="slot-card">
-
-      <h4>${slot.day_of_week}</h4>
-
-      <p style="font-size:1.2rem; font-weight:700;">
-        ${slot.start_time} - ${slot.end_time}
-      </p>
-
-      <button
-        class="btn-danger"
-        style="margin-top:10px; font-size:0.8rem;"
-        onclick="deleteSlot('${slot.id}')"
-      >
-        Remove
-      </button>
-
-    </div>
-  `).join("");
 }
-
-// ============================================================
-// 16. ADD AVAILABILITY SLOT
-// ============================================================
 
 async function addSlot(event) {
   event.preventDefault();
 
-  const payload = {
-    day: document.getElementById("slotDay").value,
-    start: document.getElementById("slotStart").value,
-    end: document.getElementById("slotEnd").value
-  };
+  const errorBox = $("scheduleError");
+  errorBox.textContent = "";
 
-  await fetch(
-    `${API_BASE}/api/tutor/schedule`,
-    {
-      method: "POST",
+  const day = $("slotDay").value;
+  const start = $("slotStart").value;
+  const end = $("slotEnd").value;
 
-      headers: {
-        ...authHeaders(),
-        "Content-Type": "application/json"
-      },
-
-      body: JSON.stringify(payload)
-    }
-  );
-
-  event.target.reset();
-
-  loadSchedule();
-
-  toast("Time slot added");
-}
-
-// ============================================================
-// 17. DELETE AVAILABILITY SLOT
-// ============================================================
-
-async function deleteSlot(id) {
-  if (!confirm("Remove this slot?")) return;
-
-  await fetch(
-    `${API_BASE}/api/tutor/schedule/${id}`,
-    {
-      method: "DELETE",
-      headers: authHeaders()
-    }
-  );
-
-  loadSchedule();
-
-  toast("Slot removed");
-}
-
-// ============================================================
-// 18. RESOURCE LIBRARY
-// ============================================================
-
-const RESOURCE_MAX_BYTES = 25 * 1024 * 1024;
-
-const RESOURCE_ACCEPT =
-  ".pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.txt,.png,.jpg,.jpeg";
-
-function formatFileSize(bytes) {
-  const size = Number(bytes) || 0;
-
-  if (size < 1024) return `${size} B`;
-
-  if (size < 1024 * 1024) {
-    return `${(size / 1024).toFixed(1)} KB`;
+  if (!start || !end || start >= end) {
+    errorBox.textContent = "End time must be later than start time.";
+    return;
   }
 
-  return `${(size / (1024 * 1024)).toFixed(2)} MB`;
+  try {
+    await api("/api/tutor/schedule", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ day, start, end })
+    });
+
+    $("scheduleForm").reset();
+    await loadSchedule();
+    await loadStats();
+    toast("Availability slot added.");
+  } catch (error) {
+    errorBox.textContent = error.message;
+  }
 }
 
-async function loadResources() {
-  const list = document.getElementById("resourceList");
-
-  if (!list) return;
-
-  list.innerHTML =
-    '<p class="field-hint">Loading your resources...</p>';
+async function deleteSlot(id) {
+  if (!confirm("Remove this availability slot?")) return;
 
   try {
-    const res = await fetch(
-      `${API_BASE}/api/tutor/resources`,
-      {
-        headers: authHeaders()
-      }
-    );
+    await api(`/api/tutor/schedule/${encodeURIComponent(id)}`, { method: "DELETE" });
+    await loadSchedule();
+    await loadStats();
+    toast("Availability slot removed.");
+  } catch (error) {
+    toast(error.message);
+  }
+}
 
-    const data = await res.json();
+const RESOURCE_MAX_BYTES = 25 * 1024 * 1024;
+const RESOURCE_EXTENSIONS = /\.(pdf|doc|docx|ppt|pptx|xls|xlsx|txt|png|jpe?g)$/i;
 
-    if (!res.ok) {
-      throw new Error(
-        data.error || "Could not load resources."
-      );
-    }
+async function loadResources() {
+  const list = $("resourceList");
 
-    if (
-      !Array.isArray(data.resources) ||
-      data.resources.length === 0
-    ) {
-      list.innerHTML =
-        '<p class="field-hint">No resources uploaded yet.</p>';
+  try {
+    const data = await api("/api/tutor/resources");
+    const resources = data.resources || [];
 
+    if (!resources.length) {
+      list.innerHTML = '<p class="field-hint">You have not published any resources yet.</p>';
       return;
     }
 
-    list.innerHTML = data.resources.map(resource => {
-      const isFile =
-        Boolean(resource.is_file) ||
-        String(resource.url || "").startsWith("r2://");
+    list.innerHTML = resources.map(resource => {
+      const isFile = Boolean(resource.actual_file_key || resource.is_file);
+      const action = isFile
+        ? `<button type="button" class="btn-secondary" onclick="downloadResource('${escapeAttr(resource.id)}')"><i class="fas fa-download"></i> Download</button>`
+        : `<a class="btn-secondary" href="${escapeAttr(resource.file_url || "#")}" target="_blank" rel="noopener noreferrer">Open Link</a>`;
 
-      const type = escapeHtml(
-        String(resource.resource_type || "resource").toUpperCase()
-      );
-
-      const title = escapeHtml(
-        resource.title || "Untitled resource"
-      );
-
-      const fileName = escapeHtml(
-        resource.file_name || ""
-      );
-
-      const viewAction = isFile
-        ? `<button type="button" class="btn-secondary" onclick="downloadResource('${escapeAttr(resource.id)}')">
-             <i class="fas fa-download"></i> Download
-           </button>`
-        : `<a href="${escapeAttr(resource.url || "#")}" target="_blank" rel="noopener noreferrer" class="btn-secondary">
-             <i class="fas fa-external-link-alt"></i> Open link
-           </a>`;
+      const details = [
+        resource.subject,
+        resource.grade_level,
+        resource.topic,
+        resource.sub_topic
+      ].filter(Boolean).map(escapeHtml).join(" · ");
 
       return `
         <div class="item-card resource-item-card">
-
           <div class="item-info">
-
-            <h4>
-              <i class="fas ${
-                isFile ? "fa-file-arrow-down" : "fa-link"
-              }"></i>
-              ${title}
-            </h4>
-
-            <p>
-              Type: ${type}
-              ${fileName ? ` · ${fileName}` : ""}
-            </p>
-
+            <h4>${escapeHtml(resource.title || "Untitled resource")}</h4>
+            <p>${details}</p>
+            <p>${escapeHtml(resource.file_name || "External link")}</p>
           </div>
-
           <div class="resource-actions">
-
-            ${viewAction}
-
-            <button
-              type="button"
-              class="btn-danger"
-              onclick="deleteResource('${escapeAttr(resource.id)}')"
-            >
-              <i class="fas fa-trash"></i>
-            </button>
-
+            ${action}
+            <button class="btn-danger" type="button" onclick="deleteResource('${escapeAttr(resource.id)}')">Delete</button>
           </div>
-
         </div>
       `;
     }).join("");
-
   } catch (error) {
-    list.innerHTML = `
-      <p class="error-text">
-        ${escapeHtml(error.message)}
-      </p>
-    `;
+    list.innerHTML = `<p class="error-text">${escapeHtml(error.message)}</p>`;
   }
 }
-
-// ============================================================
-// 19. ADD RESOURCE: LOCAL FILE OR EXTERNAL LINK
-// ============================================================
 
 async function addResource(event) {
   event.preventDefault();
 
-  const form = event.currentTarget;
+  const form = $("resourceForm");
+  const button = $("resourceSubmit");
+  const status = $("resourceUploadStatus");
 
-  const titleInput =
-    document.getElementById("resTitle");
+  const title = $("resTitle").value.trim();
+  const fileName = $("resFileName").value.trim();
+  const subject = $("resSubject").value.trim();
+  const grade = $("resGrade").value;
+  const topic = $("resTopic").value.trim();
+  const subTopic = $("resSubTopic").value.trim();
+  const description = $("resDescription").value.trim();
+  const docType = $("resType").value;
+  const file = $("resFile").files?.[0] || null;
+  const url = $("resUrl").value.trim();
 
-  const typeInput =
-    document.getElementById("resType");
-
-  const urlInput =
-    document.getElementById("resUrl");
-
-  const fileInput =
-    document.getElementById("resFile");
-
-  const button =
-    form.querySelector('button[type="submit"]');
-
-  const status =
-    document.getElementById("resourceUploadStatus");
-
-  const title = titleInput.value.trim();
-
-  const file = fileInput?.files?.[0] || null;
-
-  const externalUrl = urlInput.value.trim();
-
-  if (!title) {
-    toast("Please enter a resource title.");
-    titleInput.focus();
+  if (!title || !fileName || !subject || !grade || !topic) {
+    status.textContent = "Complete the title, file name, subject, grade and topic fields.";
     return;
   }
 
-  if (!file && !externalUrl) {
-    toast("Choose a file or enter an external link.");
+  if (Boolean(file) === Boolean(url)) {
+    status.textContent = "Choose either a file or an external link.";
     return;
   }
 
-  if (file && externalUrl) {
-    toast(
-      "Choose either a file upload or an external link, not both."
-    );
+  if (file && file.size > RESOURCE_MAX_BYTES) {
+    status.textContent = "The maximum file size is 25 MB.";
     return;
   }
 
-  if (file) {
-    const allowed =
-      /\.(pdf|doc|docx|ppt|pptx|xls|xlsx|txt|png|jpe?g)$/i;
+  if (file && !RESOURCE_EXTENSIONS.test(fileName)) {
+    status.textContent = "Use a supported file extension.";
+    return;
+  }
 
-    if (!allowed.test(file.name)) {
-      toast("That file format is not supported.");
-      return;
-    }
-
-    if (file.size > RESOURCE_MAX_BYTES) {
-      toast("The maximum file size is 25 MB.");
-      return;
-    }
-
-  } else {
+  if (url) {
     try {
-      const parsed = new URL(externalUrl);
-
-      if (!["http:", "https:"].includes(parsed.protocol)) {
-        throw new Error();
-      }
-
+      const parsed = new URL(url);
+      if (!["http:", "https:"].includes(parsed.protocol)) throw new Error();
     } catch {
-      toast("Enter a valid HTTP or HTTPS link.");
+      status.textContent = "Enter a valid HTTP or HTTPS link.";
       return;
     }
   }
 
   button.disabled = true;
-
-  button.innerHTML =
-    '<i class="fas fa-spinner fa-spin"></i> Saving resource...';
-
-  if (status) {
-    status.textContent = file
-      ? `Uploading ${file.name} (${formatFileSize(file.size)})...`
-      : "Saving external link...";
-  }
+  button.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Publishing...';
+  status.textContent = file ? `Uploading ${fileName}...` : "Publishing link...";
 
   try {
-    let response;
+    let data;
 
     if (file) {
       const formData = new FormData();
-
       formData.append("title", title);
-      formData.append("type", typeInput.value);
-      formData.append("file", file, file.name);
+      formData.append("file_name", fileName);
+      formData.append("subject", subject);
+      formData.append("grade", grade);
+      formData.append("topic", topic);
+      formData.append("sub_topic", subTopic);
+      formData.append("description", description);
+      formData.append("doc_type", docType);
+      formData.append("file", file, fileName);
 
-      response = await fetch(
-        `${API_BASE}/api/tutor/resources`,
-        {
-          method: "POST",
-          headers: authHeaders(),
-          body: formData
-        }
-      );
-
+      data = await api("/api/tutor/resources", {
+        method: "POST",
+        body: formData
+      });
     } else {
-      response = await fetch(
-        `${API_BASE}/api/tutor/resources`,
-        {
-          method: "POST``,
-          headers: {
-            ...authHeaders(),
-            "Content-Type": "application/json"
-          },
-          body: JSON.stringify({
-            title,
-            type: typeInput.value,
-            url: externalUrl
-          })
-        }
-      );
-    }
-
-    const data = await response.json();
-
-    if (!response.ok) {
-      throw new Error(
-        data.error || "Resource could not be saved."
-      );
+      data = await api("/api/tutor/resources", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          title,
+          file_name: fileName,
+          subject,
+          grade,
+          topic,
+          sub_topic: subTopic,
+          description,
+          doc_type: docType,
+          url
+        })
+      });
     }
 
     form.reset();
-
-    if (status) status.textContent = "";
-
-    toast(
-      file
-        ? "File uploaded successfully."
-        : "Resource link added."
-    );
-
+    status.textContent = "";
+    toast("Resource published.");
     await loadResources();
-
+    await loadStats();
   } catch (error) {
-    if (status) {
-      status.textContent = error.message;
-    }
-
-    toast(error.message);
-
+    status.textContent = error.message;
   } finally {
     button.disabled = false;
-
-    button.innerHTML =
-      '<i class="fas fa-upload"></i> Add Resource';
+    button.innerHTML = '<i class="fas fa-upload"></i> Publish Resource to Student Library';
   }
 }
-    toast(error.message);
-
-  } finally {
-    button.disabled = false;
-
-    button.innerHTML =
-      '<i class="fas fa-upload"></i> Add Resource';
-  }
-}
-
-// ============================================================
-// 20. DOWNLOAD PRIVATE RESOURCE
-// ============================================================
 
 async function downloadResource(id) {
   try {
     const response = await fetch(
       `${API_BASE}/api/tutor/resources/${encodeURIComponent(id)}/file`,
-      {
-        headers: authHeaders()
-      }
+      { headers: authHeaders() }
     );
 
     if (!response.ok) {
-      let message = "Could not download this resource.";
-
+      let message = "Download failed.";
       try {
         const data = await response.json();
         message = data.error || message;
       } catch {}
-
       throw new Error(message);
     }
 
     const blob = await response.blob();
-
-    const disposition =
-      response.headers.get("Content-Disposition") || "";
-
-    const match = disposition.match(
-      /filename\*=UTF-8''([^;]+)|filename="([^"]+)"/i
-    );
-
-    let filename = match
-      ? decodeURIComponent(match[1] || match[2])
-      : "resource-download";
-
-    filename = filename.replace(/[\\/:*?"<>|]/g, "_");
-
     const objectUrl = URL.createObjectURL(blob);
+    const link = document.createElement("a");
 
-    const anchor = document.createElement("a");
-
-    anchor.href = objectUrl;
-    anchor.download = filename;
-
-    document.body.appendChild(anchor);
-
-    anchor.click();
-
-    anchor.remove();
+    link.href = objectUrl;
+    link.download = "resource";
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
 
     URL.revokeObjectURL(objectUrl);
-
   } catch (error) {
     toast(error.message);
   }
 }
-
-// ============================================================
-// 21. DELETE RESOURCE
-// ============================================================
 
 async function deleteResource(id) {
-  if (!confirm("Delete this resource permanently?")) {
-    return;
-  }
+  if (!confirm("Delete this resource permanently?")) return;
 
   try {
-    const response = await fetch(
-      `${API_BASE}/api/tutor/resources/${encodeURIComponent(id)}`,
-      {
-        method: "DELETE",
-        headers: authHeaders()
-      }
-    );
-
-    const data = await response.json();
-
-    if (!response.ok) {
-      throw new Error(
-        data.error || "Resource could not be deleted."
-      );
-    }
-
+    await api(`/api/tutor/resources/${encodeURIComponent(id)}`, { method: "DELETE" });
     await loadResources();
-
+    await loadStats();
     toast("Resource deleted.");
-
   } catch (error) {
     toast(error.message);
   }
 }
 
-// ============================================================
-// 22. LOAD REVIEWS
-// ============================================================
-
 async function loadReviews() {
-  const res = await fetch(
-    `${API_BASE}/api/tutor/reviews`,
-    {
-      headers: authHeaders()
+  const list = $("reviewList");
+
+  try {
+    const data = await api("/api/tutor/reviews");
+    const reviews = data.reviews || [];
+
+    if (!reviews.length) {
+      list.innerHTML = '<p class="field-hint">No reviews yet.</p>';
+      return;
     }
-  );
 
-  const data = await res.json();
-
-  const list =
-    document.getElementById("reviewList");
-
-  if (!data.reviews || data.reviews.length === 0) {
-    list.innerHTML = `
-      <p style="text-align:center; color:var(--muted);">
-        No reviews yet. Complete your first class to get reviewed!
-      </p>
-    `;
-
-    return;
-  }
-
-  list.innerHTML = data.reviews.map(review => `
-    <div class="review-card">
-
-      <div class="review-header">
-
-        <strong>${review.student_name}</strong>
-
-        <div class="stars">
-          ${"★".repeat(review.rating)}
-          ${"☆".repeat(5 - review.rating)}
+    list.innerHTML = reviews.map(review => {
+      const rating = Math.max(0, Math.min(5, Number(review.rating || 0)));
+      return `
+        <div class="review-card">
+          <div class="review-header">
+            <strong>${escapeHtml(review.student_name || "Student")}</strong>
+            <div class="stars">${"★".repeat(rating)}${"☆".repeat(5-rating)}</div>
+          </div>
+          <p>${escapeHtml(review.comment || "")}</p>
         </div>
-
-      </div>
-
-      <p style="color:rgba(255,255,255,0.8); font-style:italic;">
-        "${review.comment}"
-      </p>
-
-    </div>
-  `).join("");
+      `;
+    }).join("");
+  } catch (error) {
+    list.innerHTML = `<p class="error-text">${escapeHtml(error.message)}</p>`;
+  }
 }
 
-// ============================================================
-// 23. TOAST MESSAGE
-// ============================================================
+function escapeHtml(value) {
+  return String(value ?? "").replace(/[&<>"']/g, ch => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;"
+  })[ch]);
+}
+
+function escapeAttr(value) {
+  return escapeHtml(value);
+}
 
 function toast(message) {
-  const element = document.getElementById("toast");
+  const element = $("toast");
+  if (!element) return;
 
   element.textContent = message;
-
   element.classList.add("show");
 
-  setTimeout(() => {
-    element.classList.remove("show");
-  }, 3000);
+  clearTimeout(element._timer);
+  element._timer = setTimeout(() => element.classList.remove("show"), 3500);
 }
 
-// ============================================================
-// 24. LOGOUT
-// ============================================================
-
 function logout() {
-  sessionStorage.clear();
-
+  sessionStorage.removeItem("p2p_email");
+  sessionStorage.removeItem("p2p_sessionId");
+  sessionStorage.removeItem("p2p_name");
   window.location.href = "login.html";
 }
 
-// ============================================================
-// 25. ANIMATED BACKGROUND
-// ============================================================
-
 function initBackground() {
-  const canvas =
-    document.getElementById("bgCanvas");
-
+  const canvas = $("bgCanvas");
   if (!canvas) return;
 
-  const context = canvas.getContext("2d");
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return;
 
-  let width;
-  let height;
-
-  const mouse = {
-    x: 0,
-    y: 0
-  };
-
+  let width = 0;
+  let height = 0;
   const particles = [];
 
-  const symbols = [
-    "📚",
-    "✏️",
-    "🎓",
-    "📐",
-    "👨‍🏫",
-    "💡"
-  ];
-
-  const resize = () => {
-    width = canvas.width = innerWidth;
-    height = canvas.height = innerHeight;
-  };
+  function resize() {
+    width = canvas.width = window.innerWidth;
+    height = canvas.height = window.innerHeight;
+  }
 
   resize();
+  window.addEventListener("resize", resize);
 
-  addEventListener("resize", resize);
-
-  addEventListener("mousemove", event => {
-    mouse.x = event.clientX;
-    mouse.y = event.clientY;
-  });
-
-  class Particle {
-    constructor() {
-      this.x = Math.random() * width;
-      this.y = Math.random() * height;
-
-      this.size = Math.random() * 20 + 15;
-
-      this.vx = (Math.random() - 0.5) * 0.5;
-      this.vy = (Math.random() - 0.5) * 0.5;
-
-      this.symbol =
-        symbols[Math.random() * symbols.length | 0];
-
-      this.opacity =
-        Math.random() * 0.25 + 0.08;
-    }
-
-    update() {
-      const dx = mouse.x - this.x;
-      const dy = mouse.y - this.y;
-
-      const distance = Math.hypot(dx, dy);
-
-      if (distance < 140) {
-        this.x -= dx * 0.02;
-        this.y -= dy * 0.02;
-      }
-
-      this.x += this.vx;
-      this.y += this.vy;
-
-      if (this.x < 0) this.x = width;
-      if (this.x > width) this.x = 0;
-
-      if (this.y < 0) this.y = height;
-      if (this.y > height) this.y = 0;
-    }
-
-    draw() {
-      context.save();
-
-      context.globalAlpha = this.opacity;
-
-      context.font = this.size + "px Arial";
-
-      context.textAlign = "center";
-      context.textBaseline = "middle";
-
-      context.fillText(
-        this.symbol,
-        this.x,
-        this.y
-      );
-
-      context.restore();
-    }
-  }
-
-  for (let i = 0; i < 30; i++) {
-    particles.push(new Particle());
-  }
-
-  (function animate() {
-    context.clearRect(0, 0, width, height);
-
-    particles.forEach(particle => {
-      particle.update();
-      particle.draw();
+  for (let i = 0; i < 35; i++) {
+    particles.push({
+      x: Math.random() * width,
+      y: Math.random() * height,
+      size: Math.random() * 2 + 1,
+      speed: Math.random() * .35 + .1
     });
+  }
+
+  function animate() {
+    ctx.clearRect(0, 0, width, height);
+    ctx.fillStyle = "rgba(127,223,240,.45)";
+
+    for (const p of particles) {
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+      ctx.fill();
+
+      p.y -= p.speed;
+      if (p.y < -5) {
+        p.y = height + 5;
+        p.x = Math.random() * width;
+      }
+    }
 
     requestAnimationFrame(animate);
-  })();
+  }
+
+  animate();
 }

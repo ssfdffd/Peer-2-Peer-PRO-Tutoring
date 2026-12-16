@@ -171,6 +171,7 @@ body {
 }
 .join-btn:hover { background: var(--white); transform: scale(1.05); }
 .join-btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+.join-btn.waiting { background: var(--sky); }
 
 /* Loader */
 .loader {

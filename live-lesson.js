@@ -3,11 +3,11 @@
 // ============================================================
 
 // UPDATE THIS URL TO YOUR TUTOR WORKER
-const TUTOR_WORKER_URL = "https://p2p-tutor-worker.buhle-1ce.workers.dev"; 
+const TUTOR_WORKER_URL = "https://p2p-tutor-worker.buhle-1ce.workers.dev";
 
 document.addEventListener('DOMContentLoaded', () => {
-    // Optional: Auto-check if student has a class starting soon
-    // checkUpcomingClasses(); 
+  // Optional: Auto-check if student has a class starting soon
+  // checkUpcomingClasses();
 });
 
 // Modal Logic
@@ -41,7 +41,7 @@ async function searchPrivateClasses() {
 async function searchSchoolClasses() {
   const schoolCode = document.getElementById('schoolCode').value.trim().toUpperCase();
   const teacher = document.getElementById('teacherSurname').value.trim();
-  
+
   if (!schoolCode) { alert("Please enter a school code."); return; }
 
   let query = `school_code=${schoolCode}`;
@@ -53,7 +53,7 @@ async function searchSchoolClasses() {
 async function performSearch(loaderId, resultsId, queryParams) {
   const loader = document.getElementById(loaderId);
   const results = document.getElementById(resultsId);
-  
+
   loader.style.display = 'block';
   results.classList.remove('active');
   results.innerHTML = '';
@@ -85,7 +85,7 @@ async function performSearch(loaderId, resultsId, queryParams) {
 
 function renderResults(classes) {
   let html = '';
-  
+
   // Group by status
   const live = classes.filter(c => c.status === 'live');
   const scheduled = classes.filter(c => c.status === 'scheduled');
@@ -94,18 +94,18 @@ function renderResults(classes) {
   if (live.length) html += createCategory('Live Now 🔴', live, true);
   if (scheduled.length) html += createCategory('Upcoming 📅', scheduled, false);
   if (completed.length) html += createCategory('Completed 📼', completed, false);
-  
+
   return html;
 }
 
 function createCategory(title, classes, isLive) {
   let html = `<div class="class-category"><h3>${title}</h3>`;
-  
+
   classes.forEach(c => {
     const btnText = isLive ? 'Join Class' : 'View Details';
     const cardClass = isLive ? 'live-card' : '';
     const disabled = !isLive ? 'disabled style="opacity:0.5; cursor:not-allowed;"' : '';
-    
+
     // If live, we pass the meeting URL to the join function
     const onclick = isLive ? `onclick="joinClass('${c.meeting_url}', '${c.title}')"` : '';
 
@@ -120,17 +120,17 @@ function createCategory(title, classes, isLive) {
       </div>
     `;
   });
-  
+
   html += `</div>`;
   return html;
 }
 
 function joinClass(url, title) {
   if (!url) { alert("Meeting link not available yet."); return; }
-  
+
   // Record attendance (optional, if you have the endpoint)
   // recordAttendance(title, "Tutor");
-  
+
   // Open Jitsi in new tab
   window.open(url, '_blank');
 }
@@ -138,14 +138,14 @@ function joinClass(url, title) {
 // Attendance logic (from your original code)
 let attendanceRecorded = false;
 async function recordAttendance(topic, tutor) {
-    if (attendanceRecorded) return;
-    // Note: You would need to implement this endpoint in your worker if you want to track attendance
-    /*
-    await fetch('/api/record-attendance', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ topic, tutor, student: localStorage.getItem('userName') })
-    });
-    */
-    attendanceRecorded = true;
+  if (attendanceRecorded) return;
+  // Note: You would need to implement this endpoint in your worker if you want to track attendance
+  /*
+  await fetch('/api/record-attendance', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ topic, tutor, student: localStorage.getItem('userName') })
+  });
+  */
+  attendanceRecorded = true;
 }

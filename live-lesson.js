@@ -91,23 +91,27 @@ function renderResults(classes) {
   const scheduled = classes.filter(c => c.status === 'scheduled');
   const completed = classes.filter(c => c.status === 'completed');
 
-  if (live.length) html += createCategory('Live Now 🔴', live, true);
-  if (scheduled.length) html += createCategory('Upcoming 📅', scheduled, false);
-  if (completed.length) html += createCategory('Completed 📼', completed, false);
+  if (live.length) html += createCategory('Live Now 🔴', live, 'live');
+  if (scheduled.length) html += createCategory('Upcoming 📅', scheduled, 'upcoming');
+  if (completed.length) html += createCategory('Completed 📼', completed, 'completed');
 
   return html;
 }
 
-function createCategory(title, classes, isLive) {
+function createCategory(title, classes, statusType) {
   let html = `<div class="class-category"><h3>${title}</h3>`;
 
   classes.forEach(c => {
-    const btnText = isLive ? 'Join Class' : 'View Details';
-    const cardClass = isLive ? 'live-card' : '';
-    const disabled = !isLive ? 'disabled style="opacity:0.5; cursor:not-allowed;"' : '';
-
-    // If live, we pass the meeting URL to the join function
-    const onclick = isLive ? `onclick="joinClass('${c.meeting_url}', '${c.title}')"` : '';
+    const cardClass = statusType === 'live' ? 'live-card' : (statusType === 'upcoming' ? 'upcoming' : 'recorded');
+    
+    let btnHtml = '';
+    if (statusType === 'live') {
+      btnHtml = `<button class="join-btn" onclick="joinClass('${c.meeting_url}', '${c.title}')">Join Class</button>`;
+    } else if (statusType === 'upcoming') {
+      btnHtml = `<button class="join-btn waiting" disabled>Waiting for Tutor</button>`;
+    } else {
+      btnHtml = `<button class="join-btn" disabled>Completed</button>`;
+    }
 
     html += `
       <div class="class-card ${cardClass}">
@@ -116,7 +120,7 @@ function createCategory(title, classes, isLive) {
           <p><i class="fas fa-user"></i> ${c.teacher} • <i class="fas fa-clock"></i> ${c.time}</p>
           <p><i class="fas fa-key"></i> Code: ${c.class_code}</p>
         </div>
-        <button class="join-btn" ${onclick} ${disabled}>${btnText}</button>
+        ${btnHtml}
       </div>
     `;
   });
@@ -126,20 +130,23 @@ function createCategory(title, classes, isLive) {
 }
 
 function joinClass(url, title) {
-  if (!url) { alert("Meeting link not available yet."); return; }
-
-  // Record attendance (optional, if you have the endpoint)
+  if (!url) { 
+    alert("Meeting link not available yet. The tutor hasn't started the class."); 
+    return; 
+  }
+  
+  // Record attendance (optional)
   // recordAttendance(title, "Tutor");
-
+  
   // Open Jitsi in new tab
   window.open(url, '_blank');
 }
 
-// Attendance logic (from your original code)
+// Attendance logic
 let attendanceRecorded = false;
 async function recordAttendance(topic, tutor) {
   if (attendanceRecorded) return;
-  // Note: You would need to implement this endpoint in your worker if you want to track attendance
+  // Implement this endpoint in your worker if you want to track attendance
   /*
   await fetch('/api/record-attendance', {
       method: 'POST',

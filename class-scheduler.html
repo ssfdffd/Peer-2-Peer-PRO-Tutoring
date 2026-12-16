@@ -1,31 +1,213 @@
-// ============================================================
-// PEER-2-Peer PRO | Class Scheduler Frontend Logic (Final)
-// ============================================================
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Book a Class | Peer-2-Peer PRO</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --navy: #000033; --green: #32cd32; --sky: #7fdff0; --white: #fff;
+  --bg1: #0a0a3e; --bg2: #1a0a5e; 
+  --glass: rgba(255, 255, 255, 0.05); --glass-border: rgba(255, 255, 255, 0.1);
+  --t: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { font-family: 'Inter', sans-serif; background: linear-gradient(135deg, var(--bg1), var(--bg2), #0f0f4a); color: var(--white); min-height: 100vh; overflow-x: hidden; }
+.glass-nav { position: sticky; top: 0; z-index: 100; background: rgba(0,0,51,0.85); backdrop-filter: blur(20px); border-bottom: 2px solid var(--green); padding: 14px 5%; display: flex; justify-content: space-between; align-items: center; }
+.logo-container { display: flex; align-items: center; gap: 12px; text-decoration: none; }
+.logo-badge { width: 38px; height: 38px; border-radius: 10px; background: linear-gradient(135deg, var(--green), var(--sky)); display: flex; align-items: center; justify-content: center; font-weight: 800; color: var(--navy); }
+.logo-glow { font-family: 'Fredoka', sans-serif; font-size: 1.4rem; font-weight: 700; color: var(--white); }
+.premium { color: var(--green); }
+.back-button { display: flex; gap: 8px; background: rgba(255,255,255,0.08); color: var(--white); border: 1px solid var(--glass-border); padding: 10px 20px; border-radius: 40px; font-weight: 600; cursor: pointer; transition: var(--t); text-decoration: none; }
+.back-button:hover { background: var(--green); color: var(--navy); }
 
-const API_BASE = "https://p2p-class-scheduler.buhle-1ce.workers.dev"; // UPDATE IF YOUR WORKER URL CHANGES
-const PAYSTACK_PUBLIC_KEY = "pk_test_xxxxxxxxxxxxxxxxxxxxxxxx"; // MUST BE pk_test_ TO MATCH WORKER
+.container { position: relative; z-index: 2; max-width: 800px; margin: 0 auto; padding: 40px 20px; }
+.page-header { text-align: center; margin-bottom: 40px; }
+.page-header h1 { font-family: 'Fredoka', sans-serif; font-size: 2.5rem; background: linear-gradient(135deg, var(--green), var(--sky)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; margin-bottom: 10px; }
+.page-header p { color: rgba(255,255,255,0.7); font-size: 1.1rem; }
+
+.glass-card { background: var(--glass); border: 1px solid var(--glass-border); border-radius: 24px; padding: 30px; margin-bottom: 24px; backdrop-filter: blur(12px); box-shadow: 0 8px 32px rgba(0,0,0,0.2); }
+.hidden { display: none !important; }
+h2 { font-family: 'Fredoka', sans-serif; color: var(--sky); font-size: 1.6rem; margin-bottom: 20px; display: flex; align-items: center; gap: 10px; }
+h2 i { color: var(--green); }
+
+.form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; margin-bottom: 20px; }
+.field { display: flex; flex-direction: column; gap: 6px; }
+.field label { font-size: 0.85rem; font-weight: 600; color: var(--sky); }
+input, select { padding: 12px 14px; border-radius: 12px; background: rgba(0,0,0,0.3); border: 1px solid var(--glass-border); color: var(--white); font-size: 1rem; transition: var(--t); font-family: 'Inter', sans-serif; }
+input:focus, select:focus { outline: none; border-color: var(--green); box-shadow: 0 0 0 3px rgba(50,205,50,0.2); }
+select option { background: var(--navy); }
+
+.btn-primary { background: linear-gradient(135deg, var(--green), #28a428); color: var(--navy); border: none; padding: 12px 24px; border-radius: 50px; font-weight: 700; cursor: pointer; transition: var(--t); display: inline-flex; align-items: center; gap: 8px; font-size: 1rem; }
+.btn-primary:hover { transform: translateY(-2px); box-shadow: 0 10px 25px rgba(50,205,50,0.4); }
+.btn-primary:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
+.btn-secondary { background: transparent; border: 1px solid var(--green); color: var(--green); padding: 10px 20px; border-radius: 50px; cursor: pointer; font-size: 0.9rem; transition: var(--t); display: inline-flex; align-items: center; gap: 8px; }
+.btn-secondary:hover { background: rgba(50,205,50,0.1); }
+
+.class-entry { background: rgba(0,0,0,0.2); border: 1px solid var(--glass-border); border-radius: 16px; padding: 20px; margin-bottom: 15px; position: relative; }
+.class-entry h4 { color: var(--green); margin-bottom: 15px; font-family: 'Fredoka', sans-serif; }
+.remove-class { position: absolute; top: 15px; right: 15px; background: rgba(255,71,87,0.2); color: #ff4757; border: none; width: 30px; height: 30px; border-radius: 50%; cursor: pointer; transition: var(--t); }
+.remove-class:hover { background: #ff4757; color: white; }
+
+.summary-box { background: rgba(50,205,50,0.05); border: 1px solid rgba(50,205,50,0.3); border-radius: 16px; padding: 20px; margin: 20px 0; }
+.summary-box h3 { color: var(--green); margin-bottom: 15px; font-size: 1.2rem; }
+.summary-row { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid rgba(255,255,255,0.05); font-size: 0.95rem; }
+.summary-row.total { border-bottom: none; font-size: 1.3rem; font-weight: 700; color: var(--green); margin-top: 10px; }
+
+.step-actions { display: flex; justify-content: space-between; margin-top: 20px; }
+
+.success-content { text-align: center; padding: 20px; }
+.success-icon { font-size: 4rem; color: var(--green); margin-bottom: 20px; }
+.status-badge { display: inline-block; padding: 8px 16px; border-radius: 20px; font-weight: 700; margin-top: 15px; }
+.status-paid { background: rgba(50,205,50,0.2); color: var(--green); border: 1px solid var(--green); }
+.status-pending { background: rgba(255,165,2,0.2); color: #ffa502; border: 1px solid #ffa502; }
+.status-failed { background: rgba(255,71,87,0.2); color: #ff4757; border: 1px solid #ff4757; }
+
+@media (max-width: 600px) {
+  .container { padding: 20px 15px; }
+  .glass-card { padding: 20px; }
+  .step-actions { flex-direction: column; gap: 10px; }
+  .btn-primary, .btn-secondary { width: 100%; justify-content: center; }
+}
+</style>
+<!-- Paystack Inline JS -->
+<script src="https://js.paystack.co/v2/inline.js"></script>
+</head>
+<body>
+
+<nav class="glass-nav">
+  <a href="student-portal.html" class="logo-container">
+    <div class="logo-badge">P2P</div>
+    <span class="logo-glow">Peer-2-Peer <span class="premium">PRO</span></span>
+  </a>
+  <a href="student-portal.html" class="back-button"><i class="fas fa-arrow-left"></i><span>Back</span></a>
+</nav>
+
+<main class="container">
+  <header class="page-header">
+    <h1><i class="fas fa-calendar-plus"></i> Book a Class</h1>
+    <p>Schedule your one-on-one or group sessions and pay securely via Paystack.</p>
+  </header>
+
+  <!-- PAYMENT STATUS MESSAGE -->
+  <div id="paymentStatus" class="glass-card hidden">
+    <div class="success-content">
+      <i id="statusIcon" class="fas fa-check-circle success-icon"></i>
+      <h2 id="statusTitle">Payment Successful!</h2>
+      <p id="statusMessage">Your classes have been booked.</p>
+      <div id="statusBadge" class="status-badge status-paid">PAID</div>
+      <br><br>
+      <a href="student-portal.html" class="btn-primary"><i class="fas fa-home"></i> Back to Portal</a>
+    </div>
+  </div>
+
+  <!-- BOOKING FORM -->
+  <div id="bookingFormContainer">
+    <!-- STEP 1: CONFIGURATION -->
+    <section id="step-config" class="glass-card">
+      <h2><i class="fas fa-cog"></i> Class Configuration</h2>
+      <div class="form-grid">
+        <div class="field">
+          <label>How many classes are you booking?</label>
+          <input type="number" id="classCount" min="1" max="10" value="1" onchange="updateForm()">
+        </div>
+        <div class="field">
+          <label>Class Type</label>
+          <select id="classType" onchange="updateForm()">
+            <option value="one-on-one">One-on-One (R120/hr)</option>
+            <option value="group">Group Session (R20/hr)</option>
+          </select>
+        </div>
+      </div>
+      <button class="btn-primary" onclick="goToStep(2)" style="width:100%; justify-content:center;">Next: Enter Details <i class="fas fa-arrow-right"></i></button>
+    </section>
+
+    <!-- STEP 2: DETAILS -->
+    <section id="step-details" class="glass-card hidden">
+      <h2><i class="fas fa-list-alt"></i> Class Details</h2>
+      <div id="dynamicForms"></div>
+      <button class="btn-secondary" onclick="addClassEntry()" style="margin-bottom:20px;"><i class="fas fa-plus"></i> Add Another Class</button>
+      
+      <div class="summary-box">
+        <h3>Booking Summary</h3>
+        <div class="summary-row"><span>Classes:</span> <span id="sumCount">1</span></div>
+        <div class="summary-row"><span>Type:</span> <span id="sumType">One-on-One</span></div>
+        <div class="summary-row"><span>Rate:</span> <span id="sumRate">R120/hr</span></div>
+        <div class="summary-row total"><span>Total Amount:</span> <span id="sumTotal">R120.00</span></div>
+      </div>
+
+      <div class="step-actions">
+        <button class="btn-secondary" onclick="goToStep(1)"><i class="fas fa-arrow-left"></i> Back</button>
+        <button class="btn-primary" id="payBtn" onclick="processBooking()"><i class="fas fa-lock"></i> Schedule & Pay</button>
+      </div>
+    </section>
+  </div>
+</main>
+
+<script>
+const API_BASE = "https://p2p-class-scheduler.buhle-1ce.workers.dev"; // UPDATE THIS
+const PAYSTACK_PUBLIC_KEY = "pk_live_xxxxxxxxxxxxxxxxxxxxxxxx"; // UPDATE THIS WITH YOUR KEY
 
 const authHeaders = () => ({
   "X-Session-Email": sessionStorage.getItem("p2p_email") || "",
   "X-Session-Id": sessionStorage.getItem("p2p_sessionId") || "",
   "Content-Type": "application/json"
 });
+
 let currentStep = 1;
+let classEntries = [];
 
 document.addEventListener('DOMContentLoaded', () => {
-  initBackground();
+  checkPaymentStatus();
   updateForm();
 });
 
-function goToStep(step) {
-  document.querySelectorAll('.step').forEach(s => s.classList.add('hidden'));
-  const stepId = step === 1 ? 'config' : step === 2 ? 'details' : 'success';
-  document.getElementById(`step-${stepId}`).classList.remove('hidden');
-  currentStep = step;
+function checkPaymentStatus() {
+  const params = new URLSearchParams(window.location.search);
+  const payment = params.get('payment');
+  const ref = params.get('ref');
   
-  if (step === 2) {
-    updateForm();
+  if (payment) {
+    document.getElementById('bookingFormContainer').classList.add('hidden');
+    document.getElementById('paymentStatus').classList.remove('hidden');
+    
+    const icon = document.getElementById('statusIcon');
+    const title = document.getElementById('statusTitle');
+    const msg = document.getElementById('statusMessage');
+    const badge = document.getElementById('statusBadge');
+    
+    if (payment === 'success' || payment === 'paid') {
+      icon.className = 'fas fa-check-circle success-icon';
+      title.textContent = 'Payment Successful!';
+      msg.textContent = `Your classes have been booked. Reference: ${ref}`;
+      badge.className = 'status-badge status-paid';
+      badge.textContent = 'PAID';
+    } else if (payment === 'failed') {
+      icon.className = 'fas fa-times-circle success-icon';
+      icon.style.color = '#ff4757';
+      title.textContent = 'Payment Failed';
+      msg.textContent = 'Your booking was not completed. Please try again.';
+      badge.className = 'status-badge status-failed';
+      badge.textContent = 'FAILED';
+    } else {
+      icon.className = 'fas fa-clock success-icon';
+      icon.style.color = '#ffa502';
+      title.textContent = 'Payment Pending';
+      msg.textContent = 'We are waiting for confirmation.';
+      badge.className = 'status-badge status-pending';
+      badge.textContent = 'PENDING';
+    }
   }
+}
+
+function goToStep(step) {
+  document.getElementById('step-config').classList.add('hidden');
+  document.getElementById('step-details').classList.add('hidden');
+  document.getElementById(`step-${step === 1 ? 'config' : 'details'}`).classList.remove('hidden');
+  currentStep = step;
+  if(step === 2) updateForm();
 }
 
 function updateForm() {
@@ -33,63 +215,66 @@ function updateForm() {
   const type = document.getElementById('classType').value;
   const container = document.getElementById('dynamicForms');
   
-  // Only rebuild the form if the number of classes changed
-  // This prevents losing typed data when just changing the class type
-  if (container.children.length !== count) {
-    container.innerHTML = '';
-    for (let i = 1; i <= count; i++) {
-      const div = document.createElement('div');
-      div.className = 'class-entry';
-      div.innerHTML = `
-        <h4>Class ${i}</h4>
-        <div class="form-grid">
-          <div class="field">
-            <label>Subject</label>
-            <input type="text" class="c-subject" placeholder="e.g. Mathematics" required>
-          </div>
-          <div class="field">
-            <label>Date</label>
-            <input type="date" class="c-date" required>
-          </div>
-          <div class="field">
-            <label>Time</label>
-            <input type="time" class="c-time" required>
-          </div>
-          <div class="field">
-            <label>Duration (Hours)</label>
-            <select class="c-duration" onchange="updateTotal()">
-              <option value="1">1 Hour</option>
-              <option value="1.5">1.5 Hours</option>
-              <option value="2">2 Hours</option>
-            </select>
-          </div>
-        </div>
-      `;
-      container.appendChild(div);
-    }
+  // Adjust number of entries
+  while(classEntries.length < count) {
+    classEntries.push({ subject: '', date: '', time: '', duration: '1' });
   }
-
-  // Update Summary Info
+  while(classEntries.length > count) {
+    classEntries.pop();
+  }
+  
+  container.innerHTML = '';
   const rate = type === 'one-on-one' ? 120 : 20;
   const typeName = type === 'one-on-one' ? 'One-on-One' : 'Group Session';
 
+  classEntries.forEach((entry, index) => {
+    const div = document.createElement('div');
+    div.className = 'class-entry';
+    div.innerHTML = `
+      <h4>Class ${index + 1}</h4>
+      ${count > 1 ? `<button class="remove-class" onclick="removeClassEntry(${index})"><i class="fas fa-times"></i></button>` : ''}
+      <div class="form-grid">
+        <div class="field"><label>Subject</label><input type="text" class="c-subject" value="${entry.subject}" placeholder="e.g. Mathematics" oninput="updateEntry(${index}, 'subject', this.value)"></div>
+        <div class="field"><label>Date</label><input type="date" class="c-date" value="${entry.date}" oninput="updateEntry(${index}, 'date', this.value)"></div>
+        <div class="field"><label>Time</label><input type="time" class="c-time" value="${entry.time}" oninput="updateEntry(${index}, 'time', this.value)"></div>
+        <div class="field"><label>Duration (Hours)</label>
+          <select class="c-duration" onchange="updateEntry(${index}, 'duration', this.value)">
+            <option value="1" ${entry.duration === '1' ? 'selected' : ''}>1 Hour</option>
+            <option value="1.5" ${entry.duration === '1.5' ? 'selected' : ''}>1.5 Hours</option>
+            <option value="2" ${entry.duration === '2' ? 'selected' : ''}>2 Hours</option>
+            <option value="3" ${entry.duration === '3' ? 'selected' : ''}>3 Hours</option>
+          </select>
+        </div>
+      </div>
+    `;
+    container.appendChild(div);
+  });
+
+  // Update Summary
   document.getElementById('sumCount').textContent = count;
   document.getElementById('sumType').textContent = typeName;
   document.getElementById('sumRate').textContent = `R${rate}/hr`;
   
-  updateTotal();
+  let totalHours = 0;
+  classEntries.forEach(e => totalHours += parseFloat(e.duration || 1));
+  document.getElementById('sumTotal').textContent = `R${(totalHours * rate).toFixed(2)}`;
 }
 
-function updateTotal() {
-  const type = document.getElementById('classType').value;
-  const rate = type === 'one-on-one' ? 120 : 20;
-  let totalHours = 0;
-  
-  document.querySelectorAll('.c-duration').forEach(sel => {
-    totalHours += parseFloat(sel.value) || 0;
-  });
-  
-  document.getElementById('sumTotal').textContent = `R${(totalHours * rate).toFixed(2)}`;
+function updateEntry(index, field, value) {
+  classEntries[index][field] = value;
+  if(field === 'duration') updateForm(); // Recalculate total
+}
+
+function addClassEntry() {
+  const countInput = document.getElementById('classCount');
+  countInput.value = parseInt(countInput.value) + 1;
+  updateForm();
+}
+
+function removeClassEntry(index) {
+  classEntries.splice(index, 1);
+  document.getElementById('classCount').value = classEntries.length;
+  updateForm();
 }
 
 async function processBooking() {
@@ -100,155 +285,58 @@ async function processBooking() {
   let totalAmount = 0;
   let valid = true;
 
-  // Validate and gather data from all forms
-  document.querySelectorAll('.class-entry').forEach(entry => {
-    const subject = entry.querySelector('.c-subject').value.trim();
-    const date = entry.querySelector('.c-date').value;
-    const time = entry.querySelector('.c-time').value;
-    const duration = parseFloat(entry.querySelector('.c-duration').value);
-
-    if (!subject || !date || !time) { 
-      valid = false; 
-      return; 
-    }
-    
-    classes.push({ type, subject, date, time, duration });
+  classEntries.forEach(entry => {
+    if(!entry.subject || !entry.date || !entry.time) { valid = false; return; }
+    const duration = parseFloat(entry.duration) || 1;
+    classes.push({ type, subject: entry.subject, date: entry.date, time: entry.time, duration });
     totalAmount += (rate * duration);
   });
 
-  if (!valid) { 
-    alert("Please fill in all subject, date, and time fields."); 
-    return; 
-  }
+  if(!valid) { alert("Please fill in Subject, Date, and Time for all classes."); return; }
 
-  const btn = document.querySelector('#step-details .btn-primary');
-  const originalBtnHtml = btn.innerHTML;
-  
-  // Set loading state
+  const btn = document.getElementById('payBtn');
   btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Processing...';
   btn.disabled = true;
 
   try {
-    // 1. Send booking to Worker
     const res = await fetch(`${API_BASE}/api/classes/book`, {
       method: 'POST',
       headers: authHeaders(),
       body: JSON.stringify({ classes, total_amount: totalAmount })
     });
-    
     const data = await res.json();
     
-    if (!res.ok) {
-      throw new Error(data.details || data.error || "Booking failed");
-    }
+    if(!res.ok) throw new Error(data.error || "Booking failed");
 
-    // 2. Handle Group vs One-on-One UI
-    if (type === 'group') {
-      document.getElementById('groupMessage').classList.remove('hidden');
-      document.getElementById('contactEmail').textContent = sessionStorage.getItem('p2p_email');
-      document.getElementById('successTitle').textContent = "Request Received!";
-      document.getElementById('successMessage').textContent = "We will contact you to finalize the group schedule.";
-    } else {
-      document.getElementById('groupMessage').classList.add('hidden');
-      document.getElementById('successTitle').textContent = "Booking Scheduled!";
-      document.getElementById('successMessage').textContent = "Opening secure payment...";
-    }
-
-    goToStep(3);
-
-    // 3. Trigger Paystack Inline Popup
-    if (data.access_code) {
+    // Open Paystack
+    if(data.authorization_url) {
       const handler = PaystackPop.setup({
         key: PAYSTACK_PUBLIC_KEY,
-        email: sessionStorage.getItem("p2p_email"),
-        amount: Math.round(totalAmount * 100), // Amount in cents
+        email: sessionStorage.getItem('p2p_email'),
+        amount: Math.round(totalAmount * 100),
         currency: 'ZAR',
         ref: data.reference,
         callback: function(response) {
-          // Show verifying state on success page
-          document.getElementById('successMessage').innerHTML = '<i class="fas fa-spinner fa-spin"></i> Verifying payment...';
-          
-          // Redirect to Worker verify endpoint
+          // Paystack will redirect to callback_url in worker, which redirects back here
           window.location.href = `${API_BASE}/api/classes/verify?reference=${response.reference}`;
         },
         onClose: function() {
-          alert('Payment window closed. Your booking is pending payment.');
-          // Reset button and go back to details step
-          btn.innerHTML = originalBtnHtml;
+          alert('Payment window closed. Your booking is pending payment. Check your email for the payment link.');
+          btn.innerHTML = '<i class="fas fa-lock"></i> Schedule & Pay';
           btn.disabled = false;
-          goToStep(2);
         }
       });
       handler.openIframe();
     } else {
-      throw new Error("No access code received from server.");
+      throw new Error("No payment URL received");
     }
 
-  } catch (err) {
+  } catch(err) {
     alert(err.message);
-    btn.innerHTML = originalBtnHtml;
+    btn.innerHTML = '<i class="fas fa-lock"></i> Schedule & Pay';
     btn.disabled = false;
-    goToStep(2); // Return to details on error
   }
 }
-
-// Simple background animation
-function initBackground() {
-  const c = document.getElementById('bgCanvas'), x = c.getContext('2d');
-  let w, h, m = { x: 0, y: 0 }, p = [];
-  const syms = ["📅", "⏰", "📚", "✏️", "🎓"];
-  
-  const rs = () => { 
-    w = c.width = innerWidth; 
-    h = c.height = innerHeight; 
-  };
-  
-  rs();
-  addEventListener("resize", rs);
-  addEventListener("mousemove", e => { 
-    m.x = e.clientX; 
-    m.y = e.clientY; 
-  });
-  
-  class P {
-    constructor() {
-      this.x = Math.random() * w;
-      this.y = Math.random() * h;
-      this.s = Math.random() * 20 + 15;
-      this.vx = (Math.random() - .5) * .5;
-      this.vy = (Math.random() - .5) * .5;
-      this.sym = syms[Math.random() * syms.length | 0];
-      this.o = Math.random() * .25 + .08;
-    }
-    u() {
-      const dx = m.x - this.x, dy = m.y - this.y, d = Math.hypot(dx, dy);
-      if (d < 140) { 
-        this.x -= dx * .02; 
-        this.y -= dy * .02; 
-      }
-      this.x += this.vx; 
-      this.y += this.vy;
-      if (this.x < 0) this.x = w;
-      if (this.x > w) this.x = 0;
-      if (this.y < 0) this.y = h;
-      if (this.y > h) this.y = 0;
-    }
-    d() {
-      x.save();
-      x.globalAlpha = this.o;
-      x.font = this.s + "px Arial";
-      x.textAlign = "center";
-      x.textBaseline = "middle";
-      x.fillText(this.sym, this.x, this.y);
-      x.restore();
-    }
-  }
-  
-  for (let i = 0; i < 20; i++) p.push(new P());
-  
-  (function loop() {
-    x.clearRect(0, 0, w, h);
-    p.forEach(q => { q.u(); q.d(); });
-    requestAnimationFrame(loop);
-  })();
-}
+</script>
+</body>
+</html>

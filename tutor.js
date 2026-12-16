@@ -1,4 +1,3 @@
-
 // ============================================================
 // PEER-2-PEER PRO | TUTOR PORTAL FRONTEND
 // File: tutor.js
@@ -39,7 +38,7 @@ async function api(path, options = {}) {
     if (response.status === 401) {
       showPageMessage("Your session has expired. Please log in again.");
     }
-    throw new Error(data.error || `Request failed (${response.status})`);
+    throw new Error([data.error, data.detail].filter(Boolean).join(" ") || `Request failed (${response.status})`);
   }
 
   return data;
@@ -574,7 +573,6 @@ async function deleteSlot(id) {
 // RESOURCES
 // ============================================================
 
-const RESOURCE_MAX_BYTES = 25 * 1024 * 1024;
 const RESOURCE_EXTENSIONS = /\.(pdf|doc|docx|ppt|pptx|xls|xlsx|txt|png|jpe?g)$/i;
 
 async function loadResources() {
@@ -646,11 +644,6 @@ async function addResource(event) {
 
   if (Boolean(file) === Boolean(url)) {
     status.textContent = "Choose either a file or an external link.";
-    return;
-  }
-
-  if (file && file.size > RESOURCE_MAX_BYTES) {
-    status.textContent = "The maximum file size is 25 MB.";
     return;
   }
 
@@ -754,7 +747,9 @@ async function downloadResource(id) {
     const link = document.createElement("a");
 
     link.href = objectUrl;
-    link.download = "resource";
+    const disposition = response.headers.get("Content-Disposition") || "";
+    const encodedName = disposition.match(/filename\*=UTF-8''([^;]+)/i)?.[1];
+    link.download = encodedName ? decodeURIComponent(encodedName) : "resource";
     document.body.appendChild(link);
     link.click();
     link.remove();

@@ -1,6 +1,5 @@
 // Peer-2-Peer PRO — School Portal
 const API_BASE = "https://damp-art-617fp2p-authentification-login.buhle-1ce.workers.dev";
-const PAYSTACK_PUBLIC_KEY = "pk_test_YOUR_PAYSTACK_PUBLIC_KEY"; // Replace with your key
 
 document.addEventListener("DOMContentLoaded", () => {
   const role = sessionStorage.getItem("p2p_role");
@@ -8,10 +7,11 @@ document.addEventListener("DOMContentLoaded", () => {
     window.location.href = "login.html";
     return;
   }
-  
+
   const schoolUserId = sessionStorage.getItem("p2p_userId");
   if (!schoolUserId) {
-    window.location.href = "login.html";
+    showNotification("No school user ID found. Please log in again.", "error", "Session Error");
+    setTimeout(() => window.location.href = "login.html", 2000);
     return;
   }
 
@@ -25,7 +25,7 @@ document.addEventListener("DOMContentLoaded", () => {
 });
 
 // ============================================
-// LOAD ALL DATA FROM DATABASE
+// 🏫 LOAD ALL SCHOOL DATA FROM DATABASE
 // ============================================
 async function loadSchoolPortal(schoolUserId) {
   try {
@@ -37,76 +37,100 @@ async function loadSchoolPortal(schoolUserId) {
       return;
     }
 
-    // Fill header and overview
+    // Fill header, overview, and stats
     fillSchoolInfo(data.school, data.user);
-    
-    // Fill stats
-    document.getElementById("statTeachers").textContent = data.stats.teachers;
-    document.getElementById("statStudents").textContent = data.stats.students;
-    document.getElementById("statClasses").textContent = data.stats.schedules;
-    document.getElementById("statStatus").textContent = data.user.access === "granted" ? "Active" : "Pending";
+    fillStats(data.stats);
+    fillStudentInfo(data.stats);
 
-    // Fill student info
-    if (data.stats.students > 0) {
-      document.getElementById("studentCount").value = data.stats.students;
-      document.getElementById("academicYear").value = data.stats.academicYear;
-      document.getElementById("studentInfoBox").style.display = "flex";
-      document.getElementById("studentInfoText").textContent = `${data.stats.students} students registered for ${data.stats.academicYear}`;
-    }
-
-    // Load teachers
+    // Load related data
     await loadTeachers(schoolUserId);
-    
-    // Load schedules
     await loadSchedules(schoolUserId);
-    
-    // Load policies
-    if (data.policies) {
-      if (data.policies.policy_usage) document.getElementById("policyUsage").value = data.policies.policy_usage;
-      if (data.policies.policy_conduct) document.getElementById("policyConduct").value = data.policies.policy_conduct;
-      if (data.policies.policy_assessment) document.getElementById("policyAssessment").value = data.policies.policy_assessment;
-      if (data.policies.policy_parent) document.getElementById("policyParent").value = data.policies.policy_parent;
-      if (data.policies.policy_additional) document.getElementById("policyAdditional").value = data.policies.policy_additional;
-    }
-
-    // Load payment history
     await loadPaymentHistory(schoolUserId);
+
+    // Fill policies if they exist
+    if (data.policies) fillPolicies(data.policies);
 
   } catch (error) {
     console.error("Failed to load school portal:", error);
-    showNotification("Failed to load school data.", "error", "Connection Error");
+    showNotification("Failed to connect to server.", "error", "Connection Error");
   }
 }
 
+// ============================================
+// 🏫 FILL SCHOOL INFO (Header + Overview)
+// ============================================
 function fillSchoolInfo(school, user) {
-  document.getElementById("schoolName").textContent = school?.school_name || "Your School";
-  document.getElementById("schoolCode").textContent = user?.uniqueId || "—";
-  document.getElementById("principalName").textContent = school?.principal_name || "—";
-  document.getElementById("districtCode").textContent = school?.district_code || "—";
-  document.getElementById("schoolLocation").textContent = school?.physical_address || "—";
-  document.getElementById("adminName").textContent = `${school?.admin_first_name || ""} ${school?.admin_last_name || ""}`.trim();
-  document.getElementById("adminEmail").textContent = user?.email || "—";
-  document.getElementById("adminEmail").href = `mailto:${user?.email || ""}`;
-  document.getElementById("adminPhone").textContent = school?.phone_number || "—";
-  document.getElementById("navUserBadge").textContent = `🏫 ${school?.school_name || "School"}`;
+  const s = school || {};
+  const u = user || {};
 
-  // Overview
-  document.getElementById("ovSchoolName").textContent = school?.school_name || "—";
-  document.getElementById("ovEmis").textContent = school?.emis_number || "—";
-  document.getElementById("ovSchoolType").textContent = school?.school_type || "—";
-  document.getElementById("ovDistrict").textContent = school?.district_code || "—";
-  document.getElementById("ovAddress").textContent = school?.physical_address || "—";
-  document.getElementById("ovDistrictAddress").textContent = school?.district_address || "—";
-  document.getElementById("ovPrincipalName").textContent = school?.principal_name || "—";
-  document.getElementById("ovPrincipalEmail").textContent = school?.principal_email || "—";
-  document.getElementById("ovPrincipalPhone").textContent = school?.principal_number || "—";
+  // Header
+  setText("schoolName", s.school_name || "Your School");
+  setText("schoolCode", u.uniqueId || "—");
+  setText("principalName", s.principal_name || "—");
+  setText("districtCode", s.district_code || "—");
+  setText("schoolLocation", s.physical_address || "—");
+  setText("adminName", `${s.admin_first_name || ""} ${s.admin_last_name || ""}`.trim() || "—");
+  setText("adminEmail", u.email || "—");
+  setText("adminPhone", s.phone_number || "—");
+  setText("navUserBadge", `🏫 ${s.school_name || "School"}`);
+
+  const adminEmailLink = document.getElementById("adminEmail");
+  if (adminEmailLink && u.email) adminEmailLink.href = `mailto:${u.email}`;
+
+  // Overview card
+  setText("ovSchoolName", s.school_name || "—");
+  setText("ovEmis", s.emis_number || "—");
+  setText("ovSchoolType", s.school_type || "—");
+  setText("ovDistrict", s.district_code || "—");
+  setText("ovAddress", s.physical_address || "—");
+  setText("ovDistrictAddress", s.district_address || "—");
+  setText("ovPrincipalName", s.principal_name || "—");
+  setText("ovPrincipalEmail", s.principal_email || "—");
+  setText("ovPrincipalPhone", s.principal_number || "—");
 }
 
+function fillStats(stats) {
+  setText("statTeachers", stats?.teachers || 0);
+  setText("statStudents", stats?.students || 0);
+  setText("statClasses", stats?.schedules || 0);
+}
+
+function fillStudentInfo(stats) {
+  if (stats?.students > 0) {
+    const countInput = document.getElementById("studentCount");
+    const yearInput = document.getElementById("academicYear");
+    const infoBox = document.getElementById("studentInfoBox");
+    const infoText = document.getElementById("studentInfoText");
+
+    if (countInput) countInput.value = stats.students;
+    if (yearInput) yearInput.value = stats.academicYear || "2026";
+    if (infoBox) infoBox.style.display = "flex";
+    if (infoText) infoText.textContent = `${stats.students} students registered for ${stats.academicYear || "2026"}`;
+  }
+}
+
+function fillPolicies(p) {
+  if (p.policy_usage) document.getElementById("policyUsage").value = p.policy_usage;
+  if (p.policy_conduct) document.getElementById("policyConduct").value = p.policy_conduct;
+  if (p.policy_assessment) document.getElementById("policyAssessment").value = p.policy_assessment;
+  if (p.policy_parent) document.getElementById("policyParent").value = p.policy_parent;
+  if (p.policy_additional) document.getElementById("policyAdditional").value = p.policy_additional;
+}
+
+// Helper to safely set text content
+function setText(id, value) {
+  const el = document.getElementById(id);
+  if (el) el.textContent = value;
+}
+
+// ============================================
+// LOAD RELATED DATA
+// ============================================
 async function loadTeachers(schoolUserId) {
   try {
     const res = await fetch(`${API_BASE}/api/school/get-teachers?schoolUserId=${schoolUserId}`);
     const data = await res.json();
-    if (data.success) renderTeachers(data.teachers);
+    if (data.success) renderTeachers(data.teachers || []);
   } catch (e) {
     console.error("Failed to load teachers:", e);
   }
@@ -116,7 +140,7 @@ async function loadSchedules(schoolUserId) {
   try {
     const res = await fetch(`${API_BASE}/api/school/get-schedules?schoolUserId=${schoolUserId}`);
     const data = await res.json();
-    if (data.success) renderSchedules(data.schedules);
+    if (data.success) renderSchedules(data.schedules || []);
   } catch (e) {
     console.error("Failed to load schedules:", e);
   }
@@ -126,7 +150,7 @@ async function loadPaymentHistory(schoolUserId) {
   try {
     const res = await fetch(`${API_BASE}/api/payment/get-history?schoolUserId=${schoolUserId}`);
     const data = await res.json();
-    if (data.success) renderPayments(data.payments);
+    if (data.success) renderPayments(data.payments || []);
   } catch (e) {
     console.error("Failed to load payments:", e);
   }
@@ -141,7 +165,7 @@ function initTabs() {
       document.querySelectorAll(".portal-tab").forEach(t => t.classList.remove("active"));
       document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
       tab.classList.add("active");
-      document.getElementById(`panel-${tab.dataset.tab}`).classList.add("active");
+      document.getElementById(`panel-${tab.dataset.tab}`)?.classList.add("active");
     });
   });
 }
@@ -150,7 +174,7 @@ function initTabs() {
 // TEACHER SETUP
 // ============================================
 function initTeacherSetup() {
-  document.getElementById("generateTeacherRows").addEventListener("click", () => {
+  document.getElementById("generateTeacherRows")?.addEventListener("click", () => {
     const count = parseInt(document.getElementById("teacherCount").value);
     if (!count || count < 1 || count > 500) {
       showNotification("Please enter a valid number between 1 and 500.", "error", "Invalid Count");
@@ -182,10 +206,11 @@ function initTeacherSetup() {
       `;
       container.appendChild(row);
     }
-    document.getElementById("saveTeachers").style.display = "block";
+    const saveBtn = document.getElementById("saveTeachers");
+    if (saveBtn) saveBtn.style.display = "block";
   });
 
-  document.getElementById("saveTeachers").addEventListener("click", saveTeachers);
+  document.getElementById("saveTeachers")?.addEventListener("click", saveTeachers);
 }
 
 async function saveTeachers() {
@@ -200,15 +225,8 @@ async function saveTeachers() {
     const phone = document.querySelector(`[name="t_phone_${i}"]`)?.value.trim();
     const email = document.querySelector(`[name="t_email_${i}"]`)?.value.trim();
 
-    if (!firstName || !surname || !phone || !email) {
-      valid = false;
-      break;
-    }
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-      valid = false;
-      break;
-    }
-
+    if (!firstName || !surname || !phone || !email) { valid = false; break; }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { valid = false; break; }
     teachers.push({ firstName, surname, phone, email });
   }
 
@@ -224,7 +242,7 @@ async function saveTeachers() {
       body: JSON.stringify({ schoolUserId, teachers })
     });
     const data = await res.json();
-    
+
     if (data.success) {
       await loadTeachers(schoolUserId);
       document.getElementById("statTeachers").textContent = teachers.length;
@@ -239,6 +257,7 @@ async function saveTeachers() {
 
 function renderTeachers(teachers) {
   const tbody = document.getElementById("teachersBody");
+  if (!tbody) return;
   if (!teachers.length) {
     tbody.innerHTML = '<tr><td colspan="6" class="empty">No teachers registered yet.</td></tr>';
     return;
@@ -259,7 +278,7 @@ function renderTeachers(teachers) {
 // STUDENT SETUP
 // ============================================
 function initStudentSetup() {
-  document.getElementById("saveStudents").addEventListener("click", async () => {
+  document.getElementById("saveStudents")?.addEventListener("click", async () => {
     const count = parseInt(document.getElementById("studentCount").value);
     const year = document.getElementById("academicYear").value;
     const schoolUserId = sessionStorage.getItem("p2p_userId");
@@ -276,7 +295,7 @@ function initStudentSetup() {
         body: JSON.stringify({ schoolUserId, count, year })
       });
       const data = await res.json();
-      
+
       if (data.success) {
         document.getElementById("studentInfoBox").style.display = "flex";
         document.getElementById("studentInfoText").textContent = `${count} students registered for ${year}`;
@@ -295,7 +314,7 @@ function initStudentSetup() {
 // CLASS SCHEDULES
 // ============================================
 function initScheduleForm() {
-  document.getElementById("scheduleForm").addEventListener("submit", async (e) => {
+  document.getElementById("scheduleForm")?.addEventListener("submit", async (e) => {
     e.preventDefault();
     const form = e.target;
     const schoolUserId = sessionStorage.getItem("p2p_userId");
@@ -318,7 +337,7 @@ function initScheduleForm() {
         body: JSON.stringify({ schoolUserId, schedule })
       });
       const data = await res.json();
-      
+
       if (data.success) {
         await loadSchedules(schoolUserId);
         form.reset();
@@ -334,6 +353,7 @@ function initScheduleForm() {
 
 function renderSchedules(schedules) {
   const tbody = document.getElementById("schedulesBody");
+  if (!tbody) return;
   if (!schedules.length) {
     tbody.innerHTML = '<tr><td colspan="8" class="empty">No classes scheduled yet.</td></tr>';
     return;
@@ -354,7 +374,6 @@ function renderSchedules(schedules) {
 
 window.deleteSchedule = async function(id) {
   const schoolUserId = sessionStorage.getItem("p2p_userId");
-  
   try {
     const res = await fetch(`${API_BASE}/api/school/delete-schedule`, {
       method: "POST",
@@ -362,7 +381,7 @@ window.deleteSchedule = async function(id) {
       body: JSON.stringify({ schoolUserId, scheduleId: id })
     });
     const data = await res.json();
-    
+
     if (data.success) {
       await loadSchedules(schoolUserId);
       showNotification("Class removed from schedule.", "success", "Schedule Updated");
@@ -378,7 +397,7 @@ window.deleteSchedule = async function(id) {
 // POLICIES
 // ============================================
 function initPolicies() {
-  document.getElementById("savePolicies").addEventListener("click", async () => {
+  document.getElementById("savePolicies")?.addEventListener("click", async () => {
     const schoolUserId = sessionStorage.getItem("p2p_userId");
     const policies = {
       usage: document.getElementById("policyUsage").value,
@@ -395,7 +414,7 @@ function initPolicies() {
         body: JSON.stringify({ schoolUserId, policies })
       });
       const data = await res.json();
-      
+
       if (data.success) {
         showNotification("School policies saved successfully!", "success", "Policies Saved");
       } else {
@@ -416,16 +435,16 @@ function initPayment() {
   const totalInput = document.getElementById("paymentTotal");
 
   const calculateTotal = () => {
-    const learners = parseInt(learnersInput.value) || 0;
-    const rate = parseFloat(rateInput.value) || 0;
+    const learners = parseInt(learnersInput?.value) || 0;
+    const rate = parseFloat(rateInput?.value) || 0;
     const total = learners * rate;
-    totalInput.value = total > 0 ? `R ${total.toFixed(2)}` : "";
+    if (totalInput) totalInput.value = total > 0 ? `R ${total.toFixed(2)}` : "";
   };
 
-  learnersInput.addEventListener("input", calculateTotal);
-  rateInput.addEventListener("input", calculateTotal);
+  learnersInput?.addEventListener("input", calculateTotal);
+  rateInput?.addEventListener("input", calculateTotal);
 
-  document.getElementById("initiatePayment").addEventListener("click", initiatePayment);
+  document.getElementById("initiatePayment")?.addEventListener("click", initiatePayment);
 }
 
 async function initiatePayment() {
@@ -458,11 +477,7 @@ async function initiatePayment() {
 
     if (data.success) {
       showNotification(`Redirecting to Paystack... Amount: R ${data.amount.toFixed(2)}`, "success", "Payment Initiated");
-      
-      // Redirect to Paystack
-      setTimeout(() => {
-        window.location.href = data.authorizationUrl;
-      }, 1500);
+      setTimeout(() => { window.location.href = data.authorizationUrl; }, 1500);
     } else {
       showNotification(data.error || "Failed to initialize payment.", "error", "Payment Error");
     }
@@ -476,6 +491,7 @@ async function initiatePayment() {
 
 function renderPayments(payments) {
   const tbody = document.getElementById("paymentsBody");
+  if (!tbody) return;
   if (!payments.length) {
     tbody.innerHTML = '<tr><td colspan="6" class="empty">No payments yet.</td></tr>';
     return;
@@ -488,8 +504,8 @@ function renderPayments(payments) {
         <td>${date}</td>
         <td>${p.reference}</td>
         <td>${p.learner_count}</td>
-        <td>R ${p.rate_per_learner.toFixed(2)}</td>
-        <td>R ${p.total_amount.toFixed(2)}</td>
+        <td>R ${Number(p.rate_per_learner).toFixed(2)}</td>
+        <td>R ${Number(p.total_amount).toFixed(2)}</td>
         <td><span class="status-badge ${statusClass}">${p.status}</span></td>
       </tr>
     `;
@@ -501,24 +517,29 @@ function renderPayments(payments) {
 // ============================================
 function showNotification(message, type = "success", title = "") {
   const overlay = document.getElementById("customNotification");
+  if (!overlay) {
+    alert(message);
+    return;
+  }
   const box = overlay.querySelector(".notification-box");
   const icon = document.getElementById("notifIcon");
   const titleEl = document.getElementById("notifTitle");
   const messageEl = document.getElementById("notifMessage");
 
-  box.className = "notification-box";
-  if (type === "error") box.style.borderTopColor = "var(--error-red)";
-  else box.style.borderTopColor = "var(--pro-green)";
-
-  icon.textContent = type === "error" ? "❌" : "✅";
-  titleEl.textContent = title || (type === "error" ? "Error" : "Success");
-  messageEl.textContent = message;
+  if (box) {
+    box.className = "notification-box";
+    if (type === "error") box.style.borderTopColor = "var(--error-red)";
+    else box.style.borderTopColor = "var(--pro-green)";
+  }
+  if (icon) icon.textContent = type === "error" ? "❌" : "✅";
+  if (titleEl) titleEl.textContent = title || (type === "error" ? "Error" : "Success");
+  if (messageEl) messageEl.textContent = message;
 
   overlay.classList.add("active");
 }
 
 window.closeNotification = function() {
-  document.getElementById("customNotification").classList.remove("active");
+  document.getElementById("customNotification")?.classList.remove("active");
 };
 
 // ============================================

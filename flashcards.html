@@ -6,32 +6,33 @@
 <title>Flashcard Hub | Peer-2-Peer PRO</title>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<!-- CRITICAL: Ensure this file is named exactly flashcards.css and is in the same folder -->
 <link rel="stylesheet" href="flashcards.css">
 </head>
 <body>
 
 <canvas id="bgCanvas"></canvas>
 <div class="bg-gradient"></div>
+<div class="floating-symbols" id="floatingSymbols"></div>
 
-<!-- NAVBAR -->
 <nav class="glass-nav">
   <a href="student-portal.html" class="logo-container">
     <div class="logo-badge">P2P</div>
     <span class="logo-glow">Peer-2-Peer <span class="premium">PRO</span></span>
   </a>
-  <a href="student-portal.html" class="back-button"><i class="fas fa-arrow-left"></i><span>Back</span></a>
+  <div style="display:flex;gap:10px;align-items:center;">
+    <span id="sessionLabel" class="muted" style="font-size:.85rem;color:var(--text-muted)">Not signed in</span>
+    <button id="signInBtn" class="back-button" type="button"><i class="fas fa-user"></i><span>Sign in</span></button>
+    <a href="student-portal.html" class="back-button"><i class="fas fa-arrow-left"></i><span>Back</span></a>
+  </div>
 </nav>
 
 <main class="container">
-  
-  <!-- HERO -->
+
   <header class="hero">
     <h1><i class="fas fa-clone"></i> Flashcard Hub</h1>
     <p>Browse curriculum decks, generate maths practice, or turn your own notes into cards.</p>
   </header>
 
-  <!-- STATS ROW -->
   <section class="stats-row" id="statsRow">
     <div class="stat"><span id="statPlatform">0</span><label>Platform</label></div>
     <div class="stat"><span id="statSchool">0</span><label>School</label></div>
@@ -39,7 +40,7 @@
     <div class="stat"><span id="statMastered">0</span><label>Mastered</label></div>
   </section>
 
-  <!-- BROWSE DECKS -->
+  <!-- BROWSE -->
   <section class="section-box">
     <div class="section-header">
       <h2><i class="fas fa-search"></i> Browse Decks</h2>
@@ -47,15 +48,15 @@
     <div class="filters-grid">
       <div class="filter-group">
         <label><i class="fas fa-graduation-cap"></i> Grade</label>
-        <select id="gradeSelect"><option value="">Select...</option></select>
+        <select id="gradeSelect"><option value="">Any</option></select>
       </div>
       <div class="filter-group">
         <label><i class="fas fa-book"></i> Subject</label>
-        <select id="subjectSelect" disabled><option value="">Select...</option></select>
+        <select id="subjectSelect"><option value="">Any</option></select>
       </div>
       <div class="filter-group">
         <label><i class="fas fa-sitemap"></i> Topic</label>
-        <select id="topicSelect" disabled><option value="">Select...</option></select>
+        <input id="topicInput" placeholder="e.g. Newton's Laws">
       </div>
       <div class="filter-group">
         <label><i class="fas fa-layer-group"></i> Scope</label>
@@ -70,11 +71,11 @@
     <button class="btn-primary" id="loadBtn" disabled><i class="fas fa-play"></i> Start Studying</button>
   </section>
 
-  <!-- PLAYER BOX -->
+  <!-- PLAYER -->
   <section class="section-box player-box" id="playerBox" hidden>
     <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
     <div class="card-counter" id="cardCounter">Card 0 of 0</div>
-    
+
     <div class="flashcard-container">
       <div class="flashcard" id="flashcard">
         <div class="face front">
@@ -120,12 +121,12 @@
     <button class="btn-primary" id="genBtn"><i class="fas fa-bolt"></i> Generate Deck</button>
   </section>
 
-  <!-- UPLOAD NOTES -->
+  <!-- UPLOAD -->
   <section class="section-box upload-box">
     <div class="section-header">
       <h2><i class="fas fa-magic"></i> Create Cards From Your Notes</h2>
     </div>
-    <p class="muted">Upload PDF / DOCX / TXT — the 5-method pipeline extracts, validates & dedupes cards.</p>
+    <p class="muted">Upload PDF / DOCX / TXT — the 7-method pipeline extracts [DEF:], [LIST:], [RULE:]+[FORMULA:] etc., validates &amp; dedupes cards.</p>
     <div class="meta-grid">
       <select id="upGrade"></select>
       <input id="upSubject" placeholder="Subject (e.g. Life Sciences)">
@@ -138,8 +139,8 @@
     <div class="upload-zone" id="dropZone">
       <i class="fas fa-cloud-upload-alt"></i>
       <h3>Drop file or click to browse</h3>
-      <p>PDF, DOCX, TXT · max 12 MB · max 18 pages</p>
-      <input type="file" id="fileInput" accept=".pdf,.docx,.txt" hidden>
+      <p>PDF, DOCX, TXT · max 12 MB · scanned PDFs rejected</p>
+      <input type="file" id="fileInput" accept=".pdf,.docx,.txt,.md" hidden>
     </div>
     <div class="upload-status" id="uploadStatus" hidden>
       <div class="spinner"></div>

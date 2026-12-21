@@ -1,11 +1,6 @@
-// ============================================
 // Peer-2-Peer PRO — School Portal
-// ============================================
 const API_BASE = "https://damp-art-617fp2p-authentification-login.buhle-1ce.workers.dev";
 
-// ============================================
-// AUTH CHECK & INIT
-// ============================================
 document.addEventListener("DOMContentLoaded", () => {
   const role = sessionStorage.getItem("p2p_role");
   if (role?.toLowerCase() !== "school") {
@@ -21,9 +16,6 @@ document.addEventListener("DOMContentLoaded", () => {
   initPolicies();
 });
 
-// ============================================
-// LOAD SCHOOL INFO FROM SESSION
-// ============================================
 function loadSchoolInfo() {
   const data = {
     schoolName: sessionStorage.getItem("p2p_schoolName") || "Your School",
@@ -42,7 +34,6 @@ function loadSchoolInfo() {
     principalPhone: sessionStorage.getItem("p2p_principalPhone") || "—"
   };
 
-  // Header
   document.getElementById("schoolName").textContent = data.schoolName;
   document.getElementById("schoolCode").textContent = data.schoolCode;
   document.getElementById("principalName").textContent = data.principalName;
@@ -54,7 +45,6 @@ function loadSchoolInfo() {
   document.getElementById("adminPhone").textContent = data.adminPhone;
   document.getElementById("navUserBadge").textContent = `🏫 ${data.schoolName}`;
 
-  // Overview
   document.getElementById("ovSchoolName").textContent = data.schoolName;
   document.getElementById("ovEmis").textContent = data.emisNumber;
   document.getElementById("ovSchoolType").textContent = data.schoolType;
@@ -65,48 +55,68 @@ function loadSchoolInfo() {
   document.getElementById("ovPrincipalEmail").textContent = data.principalEmail;
   document.getElementById("ovPrincipalPhone").textContent = data.principalPhone;
 
-  // Student info box
   document.getElementById("studentSchoolCode").textContent = data.schoolCode;
 }
 
-// ============================================
-// LOAD PORTAL DATA FROM LOCALSTORAGE
-// ============================================
-function loadPortalData() {
-  const schoolCode = sessionStorage.getItem("p2p_schoolCode") || "SC-XXXX";
+async function loadPortalData() {
+  const schoolUserId = sessionStorage.getItem("p2p_userId");
+  if (!schoolUserId) return;
 
-  // Teachers
-  const teachers = JSON.parse(localStorage.getItem(`teachers_${schoolCode}`) || "[]");
-  renderTeachers(teachers);
-  document.getElementById("statTeachers").textContent = teachers.length;
-
-  // Students
-  const studentData = JSON.parse(localStorage.getItem(`students_${schoolCode}`) || "{}");
-  if (studentData.count) {
-    document.getElementById("studentCount").value = studentData.count;
-    document.getElementById("academicYear").value = studentData.year || "2026";
-    document.getElementById("studentInfoBox").style.display = "flex";
-    document.getElementById("studentInfoText").textContent = `${studentData.count} students registered for ${studentData.year || "2026"}`;
-    document.getElementById("statStudents").textContent = studentData.count;
+  // Load teachers
+  try {
+    const res = await fetch(`${API_BASE}/api/school/get-teachers?schoolUserId=${schoolUserId}`);
+    const data = await res.json();
+    if (data.success) {
+      renderTeachers(data.teachers);
+      document.getElementById("statTeachers").textContent = data.teachers.length;
+    }
+  } catch (e) {
+    console.error("Failed to load teachers:", e);
   }
 
-  // Schedules
-  const schedules = JSON.parse(localStorage.getItem(`schedules_${schoolCode}`) || "[]");
-  renderSchedules(schedules);
-  document.getElementById("statClasses").textContent = schedules.length;
+  // Load student count
+  try {
+    const res = await fetch(`${API_BASE}/api/school/get-students?schoolUserId=${schoolUserId}`);
+    const data = await res.json();
+    if (data.success && data.data) {
+      document.getElementById("studentCount").value = data.data.student_count;
+      document.getElementById("academicYear").value = data.data.academic_year;
+      document.getElementById("studentInfoBox").style.display = "flex";
+      document.getElementById("studentInfoText").textContent = `${data.data.student_count} students registered for ${data.data.academic_year}`;
+      document.getElementById("statStudents").textContent = data.data.student_count;
+    }
+  } catch (e) {
+    console.error("Failed to load students:", e);
+  }
 
-  // Policies
-  const policies = JSON.parse(localStorage.getItem(`policies_${schoolCode}`) || "{}");
-  if (policies.usage) document.getElementById("policyUsage").value = policies.usage;
-  if (policies.conduct) document.getElementById("policyConduct").value = policies.conduct;
-  if (policies.assessment) document.getElementById("policyAssessment").value = policies.assessment;
-  if (policies.parent) document.getElementById("policyParent").value = policies.parent;
-  if (policies.additional) document.getElementById("policyAdditional").value = policies.additional;
+  // Load schedules
+  try {
+    const res = await fetch(`${API_BASE}/api/school/get-schedules?schoolUserId=${schoolUserId}`);
+    const data = await res.json();
+    if (data.success) {
+      renderSchedules(data.schedules);
+      document.getElementById("statClasses").textContent = data.schedules.length;
+    }
+  } catch (e) {
+    console.error("Failed to load schedules:", e);
+  }
+
+  // Load policies
+  try {
+    const res = await fetch(`${API_BASE}/api/school/get-policies?schoolUserId=${schoolUserId}`);
+    const data = await res.json();
+    if (data.success && data.policies) {
+      if (data.policies.policy_usage) document.getElementById("policyUsage").value = data.policies.policy_usage;
+      if (data.policies.policy_conduct) document.getElementById("policyConduct").value = data.policies.policy_conduct;
+      if (data.policies.policy_assessment) document.getElementById("policyAssessment").value = data.policies.policy_assessment;
+      if (data.policies.policy_parent) document.getElementById("policyParent").value = data.policies.policy_parent;
+      if (data.policies.policy_additional) document.getElementById("policyAdditional").value = data.policies.policy_additional;
+    }
+  } catch (e) {
+    console.error("Failed to load policies:", e);
+  }
 }
 
-// ============================================
-// TABS
-// ============================================
 function initTabs() {
   document.querySelectorAll(".portal-tab").forEach(tab => {
     tab.addEventListener("click", () => {
@@ -118,9 +128,6 @@ function initTabs() {
   });
 }
 
-// ============================================
-// TEACHER SETUP
-// ============================================
 function initTeacherSetup() {
   document.getElementById("generateTeacherRows").addEventListener("click", () => {
     const count = parseInt(document.getElementById("teacherCount").value);
@@ -160,8 +167,8 @@ function initTeacherSetup() {
   document.getElementById("saveTeachers").addEventListener("click", saveTeachers);
 }
 
-function saveTeachers() {
-  const schoolCode = sessionStorage.getItem("p2p_schoolCode");
+async function saveTeachers() {
+  const schoolUserId = sessionStorage.getItem("p2p_userId");
   const count = parseInt(document.getElementById("teacherCount").value);
   const teachers = [];
   let valid = true;
@@ -181,7 +188,7 @@ function saveTeachers() {
       break;
     }
 
-    teachers.push({ firstName, surname, phone, email, status: "pending", addedAt: Date.now() });
+    teachers.push({ firstName, surname, phone, email });
   }
 
   if (!valid) {
@@ -189,10 +196,23 @@ function saveTeachers() {
     return;
   }
 
-  localStorage.setItem(`teachers_${schoolCode}`, JSON.stringify(teachers));
-  renderTeachers(teachers);
-  document.getElementById("statTeachers").textContent = teachers.length;
-  showNotification(`${teachers.length} teacher(s) saved successfully!`, "success", "Teachers Saved");
+  try {
+    const res = await fetch(`${API_BASE}/api/school/save-teachers`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ schoolUserId, teachers })
+    });
+    const data = await res.json();
+    
+    if (data.success) {
+      await loadPortalData();
+      showNotification(`${teachers.length} teacher(s) saved successfully!`, "success", "Teachers Saved");
+    } else {
+      showNotification(data.error || "Failed to save teachers.", "error", "Error");
+    }
+  } catch (e) {
+    showNotification("Connection error.", "error", "Error");
+  }
 }
 
 function renderTeachers(teachers) {
@@ -204,7 +224,7 @@ function renderTeachers(teachers) {
   tbody.innerHTML = teachers.map((t, i) => `
     <tr>
       <td>${i + 1}</td>
-      <td>${t.firstName}</td>
+      <td>${t.first_name}</td>
       <td>${t.surname}</td>
       <td>${t.phone}</td>
       <td>${t.email}</td>
@@ -213,39 +233,46 @@ function renderTeachers(teachers) {
   `).join("");
 }
 
-// ============================================
-// STUDENT SETUP
-// ============================================
 function initStudentSetup() {
-  document.getElementById("saveStudents").addEventListener("click", () => {
+  document.getElementById("saveStudents").addEventListener("click", async () => {
     const count = parseInt(document.getElementById("studentCount").value);
     const year = document.getElementById("academicYear").value;
-    const schoolCode = sessionStorage.getItem("p2p_schoolCode");
+    const schoolUserId = sessionStorage.getItem("p2p_userId");
 
     if (!count || count < 1) {
       showNotification("Please enter a valid student count.", "error", "Invalid Count");
       return;
     }
 
-    localStorage.setItem(`students_${schoolCode}`, JSON.stringify({ count, year }));
-    document.getElementById("studentInfoBox").style.display = "flex";
-    document.getElementById("studentInfoText").textContent = `${count} students registered for ${year}`;
-    document.getElementById("statStudents").textContent = count;
-    showNotification(`Student count saved: ${count} learners for ${year}.`, "success", "Students Saved");
+    try {
+      const res = await fetch(`${API_BASE}/api/school/save-students`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ schoolUserId, count, year })
+      });
+      const data = await res.json();
+      
+      if (data.success) {
+        document.getElementById("studentInfoBox").style.display = "flex";
+        document.getElementById("studentInfoText").textContent = `${count} students registered for ${year}`;
+        document.getElementById("statStudents").textContent = count;
+        showNotification(`Student count saved: ${count} learners for ${year}.`, "success", "Students Saved");
+      } else {
+        showNotification(data.error || "Failed to save.", "error", "Error");
+      }
+    } catch (e) {
+      showNotification("Connection error.", "error", "Error");
+    }
   });
 }
 
-// ============================================
-// CLASS SCHEDULES
-// ============================================
 function initScheduleForm() {
-  document.getElementById("scheduleForm").addEventListener("submit", (e) => {
+  document.getElementById("scheduleForm").addEventListener("submit", async (e) => {
     e.preventDefault();
     const form = e.target;
-    const schoolCode = sessionStorage.getItem("p2p_schoolCode");
+    const schoolUserId = sessionStorage.getItem("p2p_userId");
 
     const schedule = {
-      id: Date.now(),
       day: form.day.value,
       date: form.date.value,
       startTime: form.startTime.value,
@@ -256,14 +283,24 @@ function initScheduleForm() {
       topic: form.topic.value
     };
 
-    const schedules = JSON.parse(localStorage.getItem(`schedules_${schoolCode}`) || "[]");
-    schedules.push(schedule);
-    localStorage.setItem(`schedules_${schoolCode}`, JSON.stringify(schedules));
-
-    renderSchedules(schedules);
-    document.getElementById("statClasses").textContent = schedules.length;
-    form.reset();
-    showNotification("Class added to schedule!", "success", "Schedule Updated");
+    try {
+      const res = await fetch(`${API_BASE}/api/school/save-schedule`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ schoolUserId, schedule })
+      });
+      const data = await res.json();
+      
+      if (data.success) {
+        await loadPortalData();
+        form.reset();
+        showNotification("Class added to schedule!", "success", "Schedule Updated");
+      } else {
+        showNotification(data.error || "Failed to save.", "error", "Error");
+      }
+    } catch (e) {
+      showNotification("Connection error.", "error", "Error");
+    }
   });
 }
 
@@ -277,8 +314,8 @@ function renderSchedules(schedules) {
     <tr>
       <td>${s.day}</td>
       <td>${s.date}</td>
-      <td>${s.startTime} - ${s.endTime}</td>
-      <td>${s.classRoom}</td>
+      <td>${s.start_time} - ${s.end_time}</td>
+      <td>${s.class_room}</td>
       <td>${s.grade}</td>
       <td>${s.subject}</td>
       <td>${s.topic}</td>
@@ -287,39 +324,58 @@ function renderSchedules(schedules) {
   `).join("");
 }
 
-window.deleteSchedule = function(id) {
-  const schoolCode = sessionStorage.getItem("p2p_schoolCode");
-  let schedules = JSON.parse(localStorage.getItem(`schedules_${schoolCode}`) || "[]");
-  schedules = schedules.filter(s => s.id !== id);
-  localStorage.setItem(`schedules_${schoolCode}`, JSON.stringify(schedules));
-  renderSchedules(schedules);
-  document.getElementById("statClasses").textContent = schedules.length;
-  showNotification("Class removed from schedule.", "success", "Schedule Updated");
+window.deleteSchedule = async function(id) {
+  const schoolUserId = sessionStorage.getItem("p2p_userId");
+  
+  try {
+    const res = await fetch(`${API_BASE}/api/school/delete-schedule`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ schoolUserId, scheduleId: id })
+    });
+    const data = await res.json();
+    
+    if (data.success) {
+      await loadPortalData();
+      showNotification("Class removed from schedule.", "success", "Schedule Updated");
+    } else {
+      showNotification(data.error || "Failed to delete.", "error", "Error");
+    }
+  } catch (e) {
+    showNotification("Connection error.", "error", "Error");
+  }
 };
 
-// ============================================
-// POLICIES
-// ============================================
 function initPolicies() {
-  document.getElementById("savePolicies").addEventListener("click", () => {
-    const schoolCode = sessionStorage.getItem("p2p_schoolCode");
+  document.getElementById("savePolicies").addEventListener("click", async () => {
+    const schoolUserId = sessionStorage.getItem("p2p_userId");
     const policies = {
       usage: document.getElementById("policyUsage").value,
       conduct: document.getElementById("policyConduct").value,
       assessment: document.getElementById("policyAssessment").value,
       parent: document.getElementById("policyParent").value,
-      additional: document.getElementById("policyAdditional").value,
-      updatedAt: Date.now()
+      additional: document.getElementById("policyAdditional").value
     };
 
-    localStorage.setItem(`policies_${schoolCode}`, JSON.stringify(policies));
-    showNotification("School policies saved successfully!", "success", "Policies Saved");
+    try {
+      const res = await fetch(`${API_BASE}/api/school/save-policies`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ schoolUserId, policies })
+      });
+      const data = await res.json();
+      
+      if (data.success) {
+        showNotification("School policies saved successfully!", "success", "Policies Saved");
+      } else {
+        showNotification(data.error || "Failed to save.", "error", "Error");
+      }
+    } catch (e) {
+      showNotification("Connection error.", "error", "Error");
+    }
   });
 }
 
-// ============================================
-// NOTIFICATION
-// ============================================
 function showNotification(message, type = "success", title = "") {
   const overlay = document.getElementById("customNotification");
   const box = overlay.querySelector(".notification-box");
@@ -342,9 +398,6 @@ window.closeNotification = function() {
   document.getElementById("customNotification").classList.remove("active");
 };
 
-// ============================================
-// LOGOUT
-// ============================================
 window.handleLogout = async function() {
   const email = sessionStorage.getItem("p2p_email");
   const sessionId = sessionStorage.getItem("p2p_sessionId");

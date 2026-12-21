@@ -254,7 +254,7 @@ async function submitAnswer() {
     if (fb) {
       fb.className = "feedback show " + (r.correct ? "ok" : "bad");
       fb.innerHTML = "";
-      fb.appendChild(el("div", {}, r.correct ? "✓ Correct!" : "✗ Not quite."));
+      fb.appendChild(el("div", {}, r.correct ? "✓ Correct! Well done." : "✗ Not quite."));
       if (!r.correct) {
         fb.appendChild(el("div", { class: "expected" },
           "Correct answer: ", el("code", {}, r.expected)

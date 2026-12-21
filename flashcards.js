@@ -1,384 +1,273 @@
 // ============================================================
-// PEER-2-Peer PRO — Flashcard Hub frontend
+// PEER-2-Peer PRO | Flashcard Hub Frontend
 // ============================================================
-const API_BASE = (window.P2P_API_BASE || "https://p2p-flashcard-worker.buhle-1ce.workers.dev").replace(/\/$/, "");
 
-// ---------- tiny DOM helpers ----------
-const $  = (s, r) => (r || document).querySelector(s);
-const $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
-function el(tag, attrs, ...kids) {
-  const n = document.createElement(tag);
-  if (attrs) for (const k in attrs) {
-    if (k === "class") n.className = attrs[k];
-    else if (k.startsWith("on") && typeof attrs[k] === "function")
-      n.addEventListener(k.slice(2).toLowerCase(), attrs[k]);
-    else if (attrs[k] != null) n.setAttribute(k, attrs[k]);
-  }
-  for (const c of kids) if (c != null)
-    n.appendChild(typeof c === "string" ? document.createTextNode(c) : c);
-  return n;
-}
+const API_BASE = "https://p2p-flashcard-worker.buhle-1ce.workers.dev"; // UPDATE THIS
 
-// ---------- Session ----------
-const Session = {
-  _get(k, d) { try { return localStorage.getItem(k) || d; } catch { return d; } },
-  _set(k, v) { try { localStorage.setItem(k, v); } catch {} },
-  email() { return this._get("p2p_email", ""); },
-  id() { const v = parseInt(this._get("p2p_session_id", "0"), 10); return Number.isFinite(v) ? v : 0; },
-  save(e, id) { this._set("p2p_email", e); this._set("p2p_session_id", String(id)); },
-  clear() { this._set("p2p_email", ""); this._set("p2p_session_id", "0"); },
-  ok() { return !!this.email() && this.id() > 0; }
-};
-function authHeaders(extra) {
-  const h = Object.assign({}, extra || {});
-  if (Session.ok()) {
-    h["X-Session-Email"] = Session.email();
-    h["X-Session-Id"] = String(Session.id());
-  }
-  return h;
-}
-async function api(path, opts) {
-  opts = opts || {};
-  const res = await fetch(API_BASE + path, { ...opts, headers: authHeaders(opts.headers || {}) });
-  const ct = res.headers.get("content-type") || "";
-  const body = ct.includes("application/json") ? await res.json() : await res.text();
-  if (!res.ok) {
-    const msg = body && body.error ? body.error : (typeof body === "string" ? body : `HTTP ${res.status}`);
-    throw new Error(msg);
-  }
-  return body;
-}
-
-// ---------- toast ----------
-let toastTimer = null;
-function toast(msg, kind) {
-  const t = $("#toast");
-  if (!t) return;
-  t.textContent = msg;
-  t.className = "toast show" + (kind === "error" ? " error" : "");
-  clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => { t.className = "toast" + (kind === "error" ? " error" : ""); }, 3400);
-}
-
-// ---------- constants ----------
-const SUBJECTS = ["Mathematics","Mathematical Literacy","Physical Sciences","Life Sciences",
-  "Geography","History","Accounting","EMS","English","Afrikaans","isiZulu","General"];
-const GRADES = Array.from({ length: 12 }, (_, i) => i + 1);
-
-// ---------- state ----------
-const State = {
-  cards: [],
-  idx: 0,
-  deck: [],
-  busy: false
+const CAPS = {
+  "1":{"Home Language":["Phonics","Sight Words"],"Mathematics":["Addition","Subtraction","Shapes"],"Life Skills":["My Body","Safety"]},
+  "2":{"Home Language":["Spelling","Sentences"],"Mathematics":["Addition","Subtraction","Time"],"Life Skills":["Animals","Plants"]},
+  "3":{"Home Language":["Grammar","Stories"],"Mathematics":["Multiplication","Division","Money"],"Natural Science":["Living Things","Materials"]},
+  "4":{"Home Language":["Comprehension","Poetry"],"Mathematics":["Fractions","Geometry"],"Natural Science":["Plants & Animals","Solids & Liquids"],"Social Sciences":["Map Skills","Early Settlers"]},
+  "5":{"Home Language":["Reading"],"Mathematics":["Decimals","Percentages","2D Shapes"],"Natural Science":["Energy","Matter"],"Social Sciences":["Geography","History"]},
+  "6":{"Home Language":["Writing"],"Mathematics":["Algebra Intro","Data Handling"],"Natural Science":["Forces","Electricity"],"EMS":["Entrepreneurship","Financial Literacy"]},
+  "7":{"Home Language":["Literature"],"Mathematics":["Integers","Expressions"],"Natural Science":["Cells","Energy"],"Social Sciences":["Democracy","Climate"]},
+  "8":{"Home Language":["Language"],"Mathematics":["Algebra","Geometry","Statistics"],"Natural Science":["Matter","Life & Living","Energy"],"EMS":["Economics","Business"]},
+  "9":{"Home Language":["Literature"],"Mathematics":["Equations","Trigonometry Intro"],"Physical Science":["Reactions","Motion"],"Life Sciences":["Cells","Body Systems"],"Social Sciences":["History","Geography"]},
+  "10":{"Home Language":["Literature"],"Mathematics":["Functions","Trigonometry","Finance"],"Physical Science":["Matter","Waves","Vectors"],"Life Sciences":["Biology","Genetics"],"Accounting":["Equation","Journals"],"Business Studies":["Environments","Ventures"]},
+  "11":{"Home Language":["Literature"],"Mathematics":["Calculus Intro","Statistics"],"Physical Science":["Chemical Change","Mechanics"],"Life Sciences":["Biodiversity","Physiology"],"Economics":["Micro","Macro"],"History":["Cold War","Civil Rights"]},
+  "12":{"Home Language":["Literature"],"Mathematics":["Calculus","Probability","Geometry"],"Physical Science":["Organic Chem","Electrodynamics"],"Life Sciences":["Reproduction","Evolution"],"Accounting":["Statements","VAT"],"Geography":["Climate","Geomorphology"]}
 };
 
-// ---------- auth ----------
-function openAuthDialog() {
-  const existing = $("#auth-overlay"); if (existing) existing.remove();
-  const email = el("input", { id: "auth-email", type: "email", placeholder: "you@school.co.za", value: Session.email() });
-  const sid = el("input", { id: "auth-sid", type: "number", min: "1", placeholder: "Session ID", value: Session.id() || "" });
-  const overlay = el("div", { id: "auth-overlay", class: "overlay" },
-    el("div", { class: "dialog", style: "background:var(--navy);border:1px solid var(--green);border-radius:20px;padding:26px;max-width:400px;width:100%" },
-      el("h3", { style: "font-family:Fredoka,sans-serif;color:var(--sky);margin-bottom:6px" }, "Sign in"),
-      el("p", { class: "muted", style: "color:var(--text-muted);font-size:.88rem;margin-bottom:16px" },
-        "Enter your email. A session ID is returned (or use an existing one)."),
-      el("div", { class: "field" }, el("label", {}, "Email"), email),
-      el("div", { class: "field" }, el("label", {}, "Session ID (optional)"), sid),
-      el("div", { style: "display:flex;justify-content:flex-end;gap:10px;margin-top:20px" },
-        el("button", { class: "control-btn", onclick: () => overlay.remove() }, "Cancel"),
-        el("button", { class: "btn-primary", onclick: async () => {
-          const e = (email.value || "").trim().toLowerCase();
-          let s = parseInt(sid.value, 10);
-          if (!e) { toast("Enter an email", "error"); return; }
-          try {
-            if (!Number.isFinite(s) || s < 1) {
-              const r = await api("/api/session", {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ email: e })
-              });
-              s = r.id;
-            }
-            Session.save(e, s);
-            overlay.remove();
-            updateSessionUI();
-            await loadStats();
-            toast("Signed in as " + e);
-          } catch (err) {
-            toast("Sign in failed: " + err.message, "error");
-          }
-        } }, "Save")
-      )
-    )
-  );
-  document.body.appendChild(overlay);
-}
+const $ = id => document.getElementById(id);
+const authHeaders = () => ({
+  "X-Session-Email": sessionStorage.getItem("p2p_email") || "",
+  "X-Session-Id": sessionStorage.getItem("p2p_sessionId") || ""
+});
 
-function updateSessionUI() {
-  const lbl = $("#sessionLabel");
-  const btn = $("#signInBtn");
-  if (Session.ok()) {
-    lbl.textContent = "Signed in: " + Session.email();
-    btn.innerHTML = '<i class="fas fa-user"></i><span>Switch</span>';
-  } else {
-    lbl.textContent = "Not signed in";
-    btn.innerHTML = '<i class="fas fa-user"></i><span>Sign in</span>';
-  }
-}
+let deck = [], idx = 0;
 
-// ---------- populate selects ----------
-function populateSelects() {
-  const add = (sel, opts) => {
+document.addEventListener("DOMContentLoaded", async () => {
+  initBackground();
+  populateGrades(["gradeSelect", "genGrade", "upGrade"]);
+  wireBrowse();
+  wirePlayer();
+  wireGenerate();
+  wireUpload();
+  await loadStats();
+});
+
+function populateGrades(ids) {
+  ids.forEach(id => {
+    const sel = $(id);
     if (!sel) return;
-    sel.innerHTML = "";
-    for (const o of opts) {
-      const opt = document.createElement("option");
-      opt.value = o.v; opt.textContent = o.l;
-      sel.appendChild(opt);
+    sel.innerHTML = '<option value="">Select...</option>';
+    for (let g = 1; g <= 12; g++) {
+      const o = document.createElement("option");
+      o.value = g; o.textContent = `Grade ${g}`;
+      sel.appendChild(o);
     }
-  };
-  add($("#gradeSelect"), [{ v: "", l: "Any" }, ...GRADES.map(g => ({ v: g, l: "Grade " + g }))]);
-  add($("#subjectSelect"), [{ v: "", l: "Any" }, ...SUBJECTS.map(s => ({ v: s, l: s }))]);
-  add($("#genGrade"), GRADES.map(g => ({ v: g, l: "Grade " + g })));
-  add($("#upGrade"), GRADES.map(g => ({ v: g, l: "Grade " + g })));
-  $("#genGrade").value = "7";
-  $("#upGrade").value = "7";
+  });
 }
 
-// ---------- stats ----------
 async function loadStats() {
-  if (!Session.ok()) return;
   try {
-    const s = await api("/api/stats", { method: "GET" });
-    $("#statPlatform").textContent = s.platform ?? 0;
-    $("#statSchool").textContent = s.school ?? 0;
-    $("#statPersonal").textContent = s.personal ?? 0;
-    $("#statMastered").textContent = s.mastered ?? 0;
-  } catch (e) { /* silent */ }
+    const r = await fetch(`${API_BASE}/api/flashcards/stats`, { headers: authHeaders() });
+    if (!r.ok) return;
+    const d = await r.json();
+    $("statPlatform").textContent = d.stats?.platform || 0;
+    $("statSchool").textContent = d.stats?.school || 0;
+    $("statPersonal").textContent = d.stats?.personal || 0;
+    $("statMastered").textContent = d.stats?.mastered || 0;
+  } catch (e) {}
 }
 
-// ---------- browse ----------
-async function onBrowse() {
-  if (!Session.ok()) { openAuthDialog(); return; }
-  const qs = new URLSearchParams();
-  const g = $("#gradeSelect").value; if (g) qs.set("grade", g);
-  const s = $("#subjectSelect").value; if (s) qs.set("subject", s);
-  const t = $("#topicInput").value.trim(); if (t) qs.set("topic", t);
-  qs.set("scope", $("#scopeSelect").value || "all");
-  qs.set("limit", "200");
-  try {
-    const r = await api("/api/flashcards?" + qs.toString(), { method: "GET" });
-    if (!r.cards || !r.cards.length) { toast("No cards match those filters", "error"); return; }
-    startDeck(r.cards);
-  } catch (err) { toast("Browse failed: " + err.message, "error"); }
-}
-
-// ---------- generate ----------
-async function onGenerate() {
-  if (!Session.ok()) { openAuthDialog(); return; }
-  if (State.busy) return;
-  State.busy = true;
-  const btn = $("#genBtn");
-  btn.disabled = true;
-  const old = btn.innerHTML;
-  btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Generating…';
-  try {
-    const grade = parseInt($("#genGrade").value, 10);
-    const count = parseInt($("#genCount").value || "12", 10);
-    const r = await api("/api/generate", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ grade, count })
-    });
-    toast(`Generated ${r.count} practice card(s)`);
-    const cards = r.cards.map(c => ({
-      front_text: c.front, back_text: c.back,
-      subject: "Mathematics", grade, topic: "Algorithmic",
-      generation_method: "algorithmic"
-    }));
-    startDeck(cards);
-  } catch (err) {
-    toast("Generate failed: " + err.message, "error");
-  } finally {
-    State.busy = false;
-    btn.disabled = false;
-    btn.innerHTML = old;
-  }
-}
-
-// ---------- upload ----------
-let pickedFile = null;
-function wireUpload() {
-  const zone = $("#dropZone");
-  const input = $("#fileInput");
-  if (!zone || !input) return;
-  zone.addEventListener("click", () => input.click());
-  zone.addEventListener("dragover", e => { e.preventDefault(); zone.classList.add("drag"); });
-  zone.addEventListener("dragleave", () => zone.classList.remove("drag"));
-  zone.addEventListener("drop", e => {
-    e.preventDefault();
-    zone.classList.remove("drag");
-    const f = e.dataTransfer.files && e.dataTransfer.files[0];
-    if (f) { pickedFile = f; handleUpload(f); }
-  });
-  input.addEventListener("change", e => {
-    const f = e.target.files && e.target.files[0];
-    if (f) { pickedFile = f; handleUpload(f); }
-  });
-}
-
-async function handleUpload(file) {
-  if (!Session.ok()) { openAuthDialog(); return; }
-  if (State.busy) return;
-  if (file.size > 12 * 1024 * 1024) { toast("File too large (max 12 MB)", "error"); return; }
-
-  State.busy = true;
-  const status = $("#uploadStatus");
-  const msg = $("#uploadMsg");
-  status.hidden = false;
-  msg.textContent = "Processing " + file.name + "…";
-
-  const fd = new FormData();
-  fd.append("file", file);
-  fd.append("scope", $("#upScope").value);
-  fd.append("subject", $("#upSubject").value || "General");
-  fd.append("grade", $("#upGrade").value);
-  fd.append("topic", $("#upTopic").value || "");
-
-  try {
-    const r = await api("/api/extract", { method: "POST", body: fd });
-    const warn = (r.warnings || []).length ? " · " + r.warnings.join("; ") : "";
-    msg.textContent = `Done — ${r.cards} card(s) from ${String(r.format).toUpperCase()}${warn}`;
-    toast(`Generated ${r.cards} card(s)`);
-    if (r.preview && r.preview.length) {
-      const cards = r.preview.map(c => ({
-        front_text: c.front, back_text: c.back,
-        subject: r.subject, grade: r.grade, topic: r.topic,
-        generation_method: c.method
-      }));
-      startDeck(cards);
+function wireBrowse() {
+  $("gradeSelect").addEventListener("change", e => {
+    const g = e.target.value;
+    const sub = $("subjectSelect"), top = $("topicSelect");
+    sub.innerHTML = '<option value="">Select...</option>';
+    top.innerHTML = '<option value="">Select...</option>';
+    sub.disabled = !g; top.disabled = true;
+    $("loadBtn").disabled = true;
+    if (g && CAPS[g]) {
+      Object.keys(CAPS[g]).forEach(s => {
+        const o = document.createElement("option");
+        o.value = s; o.textContent = s;
+        sub.appendChild(o);
+      });
     }
-    loadStats();
-  } catch (err) {
-    msg.textContent = "Upload failed";
-    toast("Upload failed: " + err.message, "error");
-  } finally {
-    State.busy = false;
-    setTimeout(() => { status.hidden = true; }, 2500);
-  }
+  });
+  $("subjectSelect").addEventListener("change", e => {
+    const g = $("gradeSelect").value, s = e.target.value, top = $("topicSelect");
+    top.innerHTML = '<option value="">Select...</option>';
+    top.disabled = !s;
+    $("loadBtn").disabled = true;
+    if (g && s && CAPS[g][s]) {
+      CAPS[g][s].forEach(t => {
+        const o = document.createElement("option");
+        o.value = t; o.textContent = t;
+        top.appendChild(o);
+      });
+    }
+  });
+  $("topicSelect").addEventListener("change", () => {
+    $("loadBtn").disabled = !($("gradeSelect").value && $("subjectSelect").value && $("topicSelect").value);
+  });
+  $("loadBtn").addEventListener("click", loadDeck);
 }
 
-// ---------- deck / player ----------
-function startDeck(cards) {
-  State.deck = cards.slice();
-  State.cards = cards.slice();
-  State.idx = 0;
-  const box = $("#playerBox");
-  box.hidden = false;
-  renderCard();
-  box.scrollIntoView({ behavior: "smooth", block: "start" });
+async function loadDeck() {
+  $("loadBtn").disabled = true;
+  $("loadBtn").innerHTML = '<i class="fas fa-spinner fa-spin"></i> Loading…';
+  try {
+    const p = new URLSearchParams({
+      grade: $("gradeSelect").value,
+      subject: $("subjectSelect").value,
+      topic: $("topicSelect").value
+    });
+    const r = await fetch(`${API_BASE}/api/flashcards?${p}`, { headers: authHeaders() });
+    const d = await r.json();
+    if (!d.success) throw new Error(d.error || "Failed");
+    if (!d.cards.length) {
+      toast("No cards yet — try Generate or Upload.");
+      $("loadBtn").innerHTML = '<i class="fas fa-play"></i> Start Studying';
+      $("loadBtn").disabled = false;
+      return;
+    }
+    deck = d.cards; idx = 0;
+    $("playerBox").hidden = false;
+    renderCard();
+    $("playerBox").scrollIntoView({ behavior: "smooth", block: "center" });
+  } catch (e) { toast("Error: " + e.message); }
+  finally {
+    $("loadBtn").innerHTML = '<i class="fas fa-play"></i> Start Studying';
+    $("loadBtn").disabled = false;
+  }
 }
 
 function renderCard() {
-  const d = State.deck;
-  if (!d.length) return;
-  State.idx = Math.max(0, Math.min(State.idx, d.length - 1));
-  const c = d[State.idx];
-  const fc = $("#flashcard");
-  fc.classList.remove("flipped");
-  $("#cardQ").textContent = c.front_text || "—";
-  $("#cardA").textContent = c.back_text || "—";
-  $("#cardCounter").textContent = `Card ${State.idx + 1} of ${d.length}`;
-  $("#progressFill").style.width = `${((State.idx + 1) / d.length) * 100}%`;
+  if (!deck.length) return;
+  const c = deck[idx];
+  $("cardQ").textContent = c.front;
+  $("cardA").textContent = c.back;
+  $("cardCounter").textContent = `Card ${idx + 1} of ${deck.length} · ${c.method}`;
+  $("progressFill").style.width = `${((idx + 1) / deck.length) * 100}%`;
+  $("flashcard").classList.remove("flipped");
 }
 
 function wirePlayer() {
-  const fc = $("#flashcard");
-  fc.addEventListener("click", () => fc.classList.toggle("flipped"));
+  $("flashcard").addEventListener("click", () => $("flashcard").classList.toggle("flipped"));
+  $("prevBtn").onclick = () => { if (idx > 0) { idx--; renderCard(); } };
+  $("nextBtn").onclick = () => { if (idx < deck.length - 1) { idx++; renderCard(); } else toast("🎉 Deck complete!"); };
+  $("shuffleBtn").onclick = () => { deck.sort(() => Math.random() - 0.5); idx = 0; renderCard(); };
+  $("knownBtn").onclick = () => mark("known");
+  $("againBtn").onclick = () => mark("again");
+}
 
-  $("#prevBtn").addEventListener("click", () => { State.idx--; renderCard(); });
-  $("#nextBtn").addEventListener("click", () => { State.idx++; renderCard(); });
-  $("#againBtn").addEventListener("click", () => { State.idx++; renderCard(); });
-  $("#knownBtn").addEventListener("click", () => { State.idx++; renderCard(); });
-  $("#shuffleBtn").addEventListener("click", () => {
-    for (let i = State.deck.length - 1; i > 0; i--) {
-      const j = Math.floor(Math.random() * (i + 1));
-      [State.deck[i], State.deck[j]] = [State.deck[j], State.deck[i]];
+async function mark(status) {
+  const c = deck[idx];
+  if (!c || !c.id) return;
+  try {
+    await fetch(`${API_BASE}/api/flashcards/progress`, {
+      method: "POST",
+      headers: { ...authHeaders(), "Content-Type": "application/json" },
+      body: JSON.stringify({ cardId: c.id, status })
+    });
+  } catch (e) {}
+  if (status === "known") $("statMastered").textContent = (parseInt($("statMastered").textContent) || 0) + 1;
+  if (idx < deck.length - 1) { idx++; renderCard(); } else toast("🎉 Deck complete!");
+}
+
+function wireGenerate() {
+  $("genBtn").addEventListener("click", async () => {
+    const g = $("genGrade").value;
+    if (!g) { toast("Pick a grade."); return; }
+    $("genBtn").disabled = true;
+    $("genBtn").innerHTML = '<i class="fas fa-spinner fa-spin"></i> Generating…';
+    try {
+      const r = await fetch(`${API_BASE}/api/flashcards/generate`, {
+        method: "POST",
+        headers: { ...authHeaders(), "Content-Type": "application/json" },
+        body: JSON.stringify({ grade: g, count: $("genCount").value })
+      });
+      const d = await r.json();
+      if (!d.success) throw new Error(d.error);
+      deck = d.cards.map(c => ({ id: "gen-" + Math.random().toString(36).slice(2), front: c.front, back: c.back, method: "algorithmic" }));
+      idx = 0;
+      $("playerBox").hidden = false;
+      renderCard();
+      $("playerBox").scrollIntoView({ behavior: "smooth" });
+    } catch (e) { toast("Error: " + e.message); }
+    finally {
+      $("genBtn").disabled = false;
+      $("genBtn").innerHTML = '<i class="fas fa-bolt"></i> Generate Deck';
     }
-    State.idx = 0;
-    renderCard();
-    toast("Deck shuffled");
   });
 }
 
-// ---------- background canvas + floating symbols ----------
-function initCanvas() {
-  const canvas = $("#bgCanvas");
-  if (!canvas) return;
-  const ctx = canvas.getContext("2d");
-  let w, h, particles;
-  function resize() {
-    w = canvas.width = window.innerWidth;
-    h = canvas.height = window.innerHeight;
-    particles = Array.from({ length: 60 }, () => ({
-      x: Math.random() * w, y: Math.random() * h,
-      r: Math.random() * 2 + 0.5,
-      vx: (Math.random() - 0.5) * 0.3,
-      vy: (Math.random() - 0.5) * 0.3,
-      a: Math.random() * 0.5 + 0.1
-    }));
-  }
-  function draw() {
-    ctx.clearRect(0, 0, w, h);
-    for (const p of particles) {
-      p.x += p.vx; p.y += p.vy;
-      if (p.x < 0) p.x = w; if (p.x > w) p.x = 0;
-      if (p.y < 0) p.y = h; if (p.y > h) p.y = 0;
-      ctx.beginPath();
-      ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-      ctx.fillStyle = `rgba(127,223,240,${p.a})`;
-      ctx.fill();
+function wireUpload() {
+  const zone = $("dropZone"), input = $("fileInput");
+  zone.addEventListener("click", () => input.click());
+  ["dragover", "dragenter"].forEach(ev => zone.addEventListener(ev, e => { e.preventDefault(); zone.classList.add("drag"); }));
+  ["dragleave", "drop"].forEach(ev => zone.addEventListener(ev, e => { e.preventDefault(); zone.classList.remove("drag"); }));
+  zone.addEventListener("drop", e => { if (e.dataTransfer.files[0]) upload(e.dataTransfer.files[0]); });
+  input.addEventListener("change", e => { if (e.target.files[0]) upload(e.target.files[0]); });
+}
+
+async function upload(file) {
+  if (!file) return;
+  const status = $("uploadStatus");
+  status.hidden = false;
+  $("uploadMsg").textContent = "Uploading & parsing…";
+  const fd = new FormData();
+  fd.append("file", file);
+  fd.append("grade", $("upGrade").value || "7");
+  fd.append("subject", $("upSubject").value || "General");
+  fd.append("topic", $("upTopic").value || "General");
+  fd.append("scope", $("upScope").value || "personal");
+  try {
+    $("uploadMsg").textContent = "Running 7-method extraction pipeline…";
+    const r = await fetch(`${API_BASE}/api/flashcards/upload`, { method: "POST", headers: authHeaders(), body: fd });
+    const d = await r.json();
+    if (!d.success) throw new Error(d.error || "Upload failed");
+    $("uploadMsg").textContent = `✅ ${d.saved} flashcards + ${d.questionsSaved || 0} practice questions generated from ${file.name}`;
+    if (d.cards && d.cards.length) {
+      deck = d.cards.map(c => ({ id: c.id, front: c.front, back: c.back, method: c.method }));
+      idx = 0;
+      $("playerBox").hidden = false;
+      renderCard();
     }
-    requestAnimationFrame(draw);
-  }
-  resize();
-  window.addEventListener("resize", resize);
-  draw();
-}
-
-function initFloatingSymbols() {
-  const host = $("#floatingSymbols");
-  if (!host) return;
-  const syms = ["∑", "π", "√", "∞", "∫", "∆", "θ", "λ", "α", "β"];
-  for (let i = 0; i < 10; i++) {
-    const s = document.createElement("span");
-    s.className = "symbol";
-    s.textContent = syms[i % syms.length];
-    s.style.left = (Math.random() * 100) + "%";
-    s.style.fontSize = (1.2 + Math.random() * 1.8) + "rem";
-    s.style.animationDuration = (14 + Math.random() * 18) + "s";
-    s.style.animationDelay = (Math.random() * 10) + "s";
-    host.appendChild(s);
-  }
-}
-
-// ---------- boot ----------
-document.addEventListener("DOMContentLoaded", () => {
-  populateSelects();
-  updateSessionUI();
-  wireUpload();
-  wirePlayer();
-  initCanvas();
-  initFloatingSymbols();
-
-  $("#signInBtn").addEventListener("click", openAuthDialog);
-  $("#loadBtn").addEventListener("click", onBrowse);
-  $("#genBtn").addEventListener("click", onGenerate);
-
-  if (Session.ok()) {
     loadStats();
-  } else {
-    setTimeout(openAuthDialog, 600);
+    toast(d.message || `Created ${d.saved} flashcards!`);
+  } catch (e) {
+    $("uploadMsg").textContent = "❌ " + e.message;
+    toast("Upload failed: " + e.message);
+  } finally {
+    setTimeout(() => status.hidden = true, 5000);
   }
-});
+}
+
+let toastTimer;
+function toast(msg) {
+  const t = $("toast");
+  t.textContent = msg;
+  t.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove("show"), 3500);
+}
+
+function initBackground() {
+  const c = $("bgCanvas"), x = c.getContext("2d");
+  let w, h, m = { x: 0, y: 0 }, p = [];
+  const syms = ["📚", "✏️", "🎓", "📐", "🔬", "💡", "🌟", "📖", "🔢", "🅰️", "🏆", "🚀"];
+  const rs = () => { w = c.width = innerWidth; h = c.height = innerHeight; };
+  rs();
+  addEventListener("resize", rs);
+  addEventListener("mousemove", e => { m.x = e.clientX; m.y = e.clientY; });
+  class P {
+    constructor() {
+      this.x = Math.random() * w; this.y = Math.random() * h;
+      this.s = Math.random() * 20 + 15;
+      this.vx = (Math.random() - .5) * .5; this.vy = (Math.random() - .5) * .5;
+      this.sym = syms[Math.random() * syms.length | 0];
+      this.o = Math.random() * .25 + .08;
+      this.r = Math.random() * 6.28; this.rs = (Math.random() - .5) * .02;
+    }
+    u() {
+      const dx = m.x - this.x, dy = m.y - this.y, d = Math.hypot(dx, dy);
+      if (d < 140) { this.x -= dx * .02; this.y -= dy * .02; }
+      this.x += this.vx; this.y += this.vy; this.r += this.rs;
+      if (this.x < 0) this.x = w; if (this.x > w) this.x = 0;
+      if (this.y < 0) this.y = h; if (this.y > h) this.y = 0;
+    }
+    d() {
+      x.save(); x.translate(this.x, this.y); x.rotate(this.r);
+      x.globalAlpha = this.o; x.font = this.s + "px Arial";
+      x.textAlign = "center"; x.textBaseline = "middle";
+      x.fillText(this.sym, 0, 0); x.restore();
+    }
+  }
+  for (let i = 0; i < 32; i++) p.push(new P());
+  (function loop() { x.clearRect(0, 0, w, h); p.forEach(q => { q.u(); q.d(); }); requestAnimationFrame(loop); })();
+}

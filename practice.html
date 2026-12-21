@@ -4,35 +4,14 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Practice Questions | Peer-2-Peer PRO</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="practice.css">
 </head>
 <body>
 
-<!-- Required by practice.js: the app mounts here -->
 <div id="practice-app"></div>
-
-<!-- Toast host (practice.js creates it if missing, but declaring it avoids flash) -->
 <div id="toast-host"></div>
-
-<script>
-// ============================================================
-// CONFIG — set your worker URL here
-// ============================================================
-window.P2P_API_BASE = "https://p2p-flashcard-worker.buhle-1ce.workers.dev";
-
-// ============================================================
-// SESSION BRIDGE — align with student-portal.html (sessionStorage)
-// The provided practice.js reads from localStorage with spaced keys
-// ("p2p_email ", "p2p_session_id "). We normalize that here so
-// login state from the main portal carries over cleanly.
-// ============================================================
-(function syncSession(){
-  const email = sessionStorage.getItem("p2p_email") || "";
-  const sid   = sessionStorage.getItem("p2p_sessionId") || "";
-  if(email) localStorage.setItem("p2p_email", email);
-  if(sid)   localStorage.setItem("p2p_session_id", sid);
-})();
-</script>
 
 <script src="practice.js"></script>
 </body>

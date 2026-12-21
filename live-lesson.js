@@ -4,6 +4,7 @@
 
 const TUTOR_WORKER_URL = "https://p2p-tutor-worker.buhle-1ce.workers.dev";
 let refreshInterval = null;
+let activeStudentJitsi = null; // Holds the Jitsi instance
 
 // Modal Logic
 function openModal(id) {
@@ -128,10 +129,8 @@ function createCategory(title, classes, statusType) {
     
     let btnHtml = '';
     if (statusType === 'live') {
-      // Pass status to joinClass for double-verification
       btnHtml = `<button class="join-btn" onclick="joinClass('${c.meeting_url}', '${safeTitle}', '${c.status}')">Join Class</button>`;
     } else if (statusType === 'upcoming') {
-      // STRICT BLOCK: Disabled button ensures students CANNOT join until tutor starts
       btnHtml = `<button class="join-btn waiting" disabled>Waiting for Tutor to Start</button>`;
     } else {
       btnHtml = `<button class="join-btn" disabled>Completed</button>`;
@@ -153,8 +152,12 @@ function createCategory(title, classes, statusType) {
   return html;
 }
 
+// ============================================================
+// INLINE CLASSROOM LOGIC (Replaces window.open)
+// ============================================================
+
 function joinClass(url, title, status) {
-  // Double-verification: Even if someone hacks the DOM, this prevents joining
+  // Double-verification: Prevent joining if not live
   if (status !== 'live') { 
     alert("This class has not started yet. Please wait for the tutor to begin the live session."); 
     return; 
@@ -163,5 +166,80 @@ function joinClass(url, title, status) {
     alert("Meeting link not available."); 
     return; 
   }
-  window.open(url, '_blank');
+
+  const modal = document.getElementById('studentClassroomModal');
+  const titleEl = document.getElementById('studentClassroomTitle');
+  const container = document.getElementById('studentJitsiContainer');
+  
+  if (titleEl) titleEl.textContent = title || 'Live Class';
+  if (modal) modal.classList.remove('hidden');
+
+  // Clean up any previous Jitsi instance
+  if (activeStudentJitsi) {
+    activeStudentJitsi.dispose();
+    activeStudentJitsi = null;
+  }
+  if (container) container.innerHTML = "";
+
+  // Load Jitsi External API dynamically
+  const loadJitsiScript = () => {
+    return new Promise((resolve, reject) => {
+      if (window.JitsiMeetExternalAPI) {
+        resolve();
+        return;
+      }
+      const script = document.createElement("script");
+      script.src = "https://meet.jit.si/external_api.js";
+      script.onload = resolve;
+      script.onerror = () => reject(new Error("Could not load Jitsi Meet."));
+      document.head.appendChild(script);
+    });
+  };
+
+  loadJitsiScript().then(() => {
+    const roomName = new URL(url).pathname.replace(/^\/+/, "");
+    
+    activeStudentJitsi = new JitsiMeetExternalAPI("meet.jit.si", {
+      roomName: roomName,
+      parentNode: container,
+      width: "100%",
+      height: "100%",
+      configOverwrite: { 
+        prejoinPageEnabled: true,
+        startWithAudioMuted: true,   // Best practice for students
+        startWithVideoMuted: true     // Best practice for students
+      },
+      interfaceConfigOverwrite: { 
+        MOBILE_APP_PROMO: false,
+        TOOLBAR_BUTTONS: [
+          'microphone', 'camera', 'closedcaptions', 'desktop', 'fullscreen', 
+          'fodeviceselection', 'hangup', 'chat', 'raisehand', 'videoquality', 
+          'filmstrip', 'tileview', 'download', 'help'
+        ]
+      }
+    });
+
+    // When student leaves the Jitsi call, close the modal
+    activeStudentJitsi.addListener("videoConferenceLeft", () => {
+      closeStudentClassroom();
+    });
+  }).catch(err => {
+    console.error("Jitsi load error:", err);
+    alert("Failed to load the virtual classroom. Please check your internet connection.");
+    closeStudentClassroom();
+  });
+}
+
+function closeStudentClassroom() {
+  // Dispose of Jitsi to free up camera/mic
+  if (activeStudentJitsi) {
+    activeStudentJitsi.dispose();
+    activeStudentJitsi = null;
+  }
+  
+  const container = document.getElementById('studentJitsiContainer');
+  if (container) container.innerHTML = "";
+  
+  const modal = document.getElementById('studentClassroomModal');
+  if (modal) modal.classList.add('hidden');
 }

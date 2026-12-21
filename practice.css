@@ -211,24 +211,6 @@ h1 {
   margin-top: 12px;
 }
 
-/* Session bar (kept for display only, no login required) */
-.session-bar {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 10px 14px;
-  background: rgba(0, 0, 0, 0.2);
-  border: 1px solid var(--glass-border);
-  border-radius: 10px;
-  margin-bottom: 16px;
-  font-size: 13px;
-  color: var(--muted);
-}
-
-.session-bar b {
-  color: var(--text);
-}
-
 /* Question card */
 .q-card {
   background: rgba(0, 0, 0, 0.2);

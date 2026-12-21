@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Peer-2-Peer PRO | School Portal</title>
+  <link rel="stylesheet" href="school-portal.css">
+</head>
+<body>
+
+  <!-- Navigation Bar -->
+  <nav id="navbar">
+    <a href="index.html" class="logo">
+      <img src="favicon.ico" alt="Logo">
+      <span>Peer-2-Peer <span class="pro-text">PRO</span></span>
+    </a>
+    <div class="nav-right">
+      <span class="user-badge" id="navUserBadge">🏫 School Admin</span>
+      <button class="logout-btn" onclick="handleLogout()">Logout</button>
+    </div>
+  </nav>
+
+  <!-- School Info Header -->
+  <header class="school-header">
+    <div class="school-header-inner">
+      <div class="school-identity">
+        <div class="school-logo-placeholder">🏫</div>
+        <div>
+          <h1 id="schoolName">Loading...</h1>
+          <p class="school-code">School Code: <strong id="schoolCode">—</strong></p>
+        </div>
+      </div>
+      <div class="school-meta">
+        <div class="meta-item">
+          <span class="meta-label">Principal</span>
+          <span class="meta-value" id="principalName">—</span>
+        </div>
+        <div class="meta-item">
+          <span class="meta-label">District</span>
+          <span class="meta-value" id="districtCode">—</span>
+        </div>
+        <div class="meta-item">
+          <span class="meta-label">Location</span>
+          <span class="meta-value" id="schoolLocation">—</span>
+        </div>
+      </div>
+    </div>
+    <div class="admin-strip">
+      <span>👤 Admin: <strong id="adminName">—</strong></span>
+      <span>📧 <a href="#" id="adminEmail">—</a></span>
+      <span>📞 <span id="adminPhone">—</span></span>
+    </div>
+  </header>
+
+  <!-- Portal Tabs -->
+  <div class="portal-tabs">
+    <button class="portal-tab active" data-tab="overview">📊 Overview</button>
+    <button class="portal-tab" data-tab="teachers">🧑‍🏫 Teacher Setup</button>
+    <button class="portal-tab" data-tab="students">🎓 Student Setup</button>
+    <button class="portal-tab" data-tab="schedules">📅 Class Schedules</button>
+    <button class="portal-tab" data-tab="policies">📜 Policies & Rules</button>
+  </div>
+
+  <main class="portal-content">
+
+    <!-- ============ OVERVIEW ============ -->
+    <section class="tab-panel active" id="panel-overview">
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-icon">🧑‍🏫</div>
+          <div class="stat-info">
+            <span class="stat-number" id="statTeachers">0</span>
+            <span class="stat-label">Teachers Registered</span>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon">🎓</div>
+          <div class="stat-info">
+            <span class="stat-number" id="statStudents">0</span>
+            <span class="stat-label">Students Enrolled</span>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon">📅</div>
+          <div class="stat-info">
+            <span class="stat-number" id="statClasses">0</span>
+            <span class="stat-label">Scheduled Classes</span>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon">✅</div>
+          <div class="stat-info">
+            <span class="stat-number" id="statStatus">Pending</span>
+            <span class="stat-label">Account Status</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="overview-grid">
+        <div class="card">
+          <h3>🏫 School Details</h3>
+          <dl class="detail-list">
+            <dt>School Name</dt><dd id="ovSchoolName">—</dd>
+            <dt>EMIS Number</dt><dd id="ovEmis">—</dd>
+            <dt>School Type</dt><dd id="ovSchoolType">—</dd>
+            <dt>District Code</dt><dd id="ovDistrict">—</dd>
+            <dt>Physical Address</dt><dd id="ovAddress">—</dd>
+            <dt>District Address</dt><dd id="ovDistrictAddress">—</dd>
+          </dl>
+        </div>
+        <div class="card">
+          <h3>👤 Principal Details</h3>
+          <dl class="detail-list">
+            <dt>Name</dt><dd id="ovPrincipalName">—</dd>
+            <dt>Email</dt><dd id="ovPrincipalEmail">—</dd>
+            <dt>Phone</dt><dd id="ovPrincipalPhone">—</dd>
+          </dl>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ TEACHER SETUP ============ -->
+    <section class="tab-panel" id="panel-teachers">
+      <div class="card">
+        <h3>🧑‍🏫 Register School Teachers</h3>
+        <p class="sub">Add the teachers who will use the Peer-2-Peer PRO platform at your school.</p>
+
+        <div class="form-row">
+          <div class="input-group">
+            <label>Total Teachers to Register</label>
+            <input type="number" id="teacherCount" min="1" max="500" placeholder="e.g. 25">
+          </div>
+          <button class="btn secondary" id="generateTeacherRows">Generate Form</button>
+        </div>
+
+        <div id="teacherFormContainer" class="dynamic-form-container"></div>
+
+        <button class="btn primary" id="saveTeachers" style="display:none;">💾 Save Teachers</button>
+      </div>
+
+      <div class="card">
+        <h3>📋 Registered Teachers</h3>
+        <div class="table-wrap">
+          <table id="teachersTable">
+            <thead>
+              <tr><th>#</th><th>Name</th><th>Surname</th><th>Phone</th><th>Email</th><th>Status</th></tr>
+            </thead>
+            <tbody id="teachersBody">
+              <tr><td colspan="6" class="empty">No teachers registered yet.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ STUDENT SETUP ============ -->
+    <section class="tab-panel" id="panel-students">
+      <div class="card">
+        <h3>🎓 Student Enrollment</h3>
+        <p class="sub">Declare the total number of learners at your school who will use the platform.</p>
+
+        <div class="form-row">
+          <div class="input-group">
+            <label>Total Number of Students</label>
+            <input type="number" id="studentCount" min="1" max="10000" placeholder="e.g. 850">
+          </div>
+          <div class="input-group">
+            <label>Academic Year</label>
+            <select id="academicYear">
+              <option>2026</option><option>2027</option><option>2028</option>
+            </select>
+          </div>
+          <button class="btn primary" id="saveStudents">💾 Save Student Count</button>
+        </div>
+
+        <div class="info-box" id="studentInfoBox" style="display:none;">
+          <span>✅</span>
+          <div>
+            <strong id="studentInfoText">0 students registered</strong>
+            <p>Students can now register using your school code: <strong id="studentSchoolCode">—</strong></p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ CLASS SCHEDULES ============ -->
+    <section class="tab-panel" id="panel-schedules">
+      <div class="card">
+        <h3>📅 Extra Class Schedule</h3>
+        <p class="sub">Set up after-school or weekend extra classes for your learners.</p>
+
+        <form id="scheduleForm" class="schedule-form">
+          <div class="form-grid">
+            <div class="input-group">
+              <label>Day *</label>
+              <select name="day" required>
+                <option value="">Select day…</option>
+                <option>Monday</option><option>Tuesday</option><option>Wednesday</option>
+                <option>Thursday</option><option>Friday</option><option>Saturday</option><option>Sunday</option>
+              </select>
+            </div>
+            <div class="input-group">
+              <label>Date *</label>
+              <input type="date" name="date" required>
+            </div>
+            <div class="input-group">
+              <label>Start Time *</label>
+              <input type="time" name="startTime" required>
+            </div>
+            <div class="input-group">
+              <label>End Time *</label>
+              <input type="time" name="endTime" required>
+            </div>
+            <div class="input-group">
+              <label>Class / Room *</label>
+              <input type="text" name="classRoom" placeholder="e.g. Room 12B" required>
+            </div>
+            <div class="input-group">
+              <label>Grade *</label>
+              <select name="grade" required>
+                <option value="">Select grade…</option>
+                <option>Grade R</option><option>Grade 1</option><option>Grade 2</option><option>Grade 3</option>
+                <option>Grade 4</option><option>Grade 5</option><option>Grade 6</option><option>Grade 7</option>
+                <option>Grade 8</option><option>Grade 9</option><option>Grade 10</option><option>Grade 11</option><option>Grade 12</option>
+              </select>
+            </div>
+            <div class="input-group">
+              <label>Subject *</label>
+              <input type="text" name="subject" placeholder="e.g. Mathematics" required>
+            </div>
+            <div class="input-group">
+              <label>Topic Expected *</label>
+              <input type="text" name="topic" placeholder="e.g. Quadratic Equations" required>
+            </div>
+          </div>
+          <button type="submit" class="btn primary">➕ Add to Schedule</button>
+        </form>
+      </div>
+
+      <div class="card">
+        <h3>📋 Upcoming Classes</h3>
+        <div class="table-wrap">
+          <table id="schedulesTable">
+            <thead>
+              <tr><th>Day</th><th>Date</th><th>Time</th><th>Class</th><th>Grade</th><th>Subject</th><th>Topic</th><th>Action</th></tr>
+            </thead>
+            <tbody id="schedulesBody">
+              <tr><td colspan="8" class="empty">No classes scheduled yet.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ POLICIES & RULES ============ -->
+    <section class="tab-panel" id="panel-policies">
+      <div class="card">
+        <h3>📜 School Policies & Rules</h3>
+        <p class="sub">Define the rules your learners and teachers must follow on the platform.</p>
+
+        <div class="policy-section">
+          <h4>🎯 Platform Usage Policy</h4>
+          <textarea id="policyUsage" rows="5" placeholder="e.g. The platform must only be used for educational purposes. Students must complete at least 2 quizzes per week..."></textarea>
+        </div>
+
+        <div class="policy-section">
+          <h4>🔒 Code of Conduct</h4>
+          <textarea id="policyConduct" rows="5" placeholder="e.g. No sharing of login credentials. Respectful communication only. No inappropriate content..."></textarea>
+        </div>
+
+        <div class="policy-section">
+          <h4>📊 Assessment Rules</h4>
+          <textarea id="policyAssessment" rows="5" placeholder="e.g. Quiz scores count toward continuous assessment. Students may retake quizzes up to 3 times..."></textarea>
+        </div>
+
+        <div class="policy-section">
+          <h4>👨‍👩‍👧 Parent / Guardian Policy</h4>
+          <textarea id="policyParent" rows="5" placeholder="e.g. Parents must review learner progress weekly. Guardian consent is required for all Grade R–7 learners..."></textarea>
+        </div>
+
+        <div class="policy-section">
+          <h4>📝 Additional Rules</h4>
+          <textarea id="policyAdditional" rows="5" placeholder="Any other school-specific rules..."></textarea>
+        </div>
+
+        <button class="btn primary" id="savePolicies">💾 Save Policies</button>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Notification Overlay -->
+  <div class="notification-overlay" id="customNotification">
+    <div class="notification-box">
+      <div class="notification-icon" id="notifIcon">✅</div>
+      <h3 id="notifTitle">Success</h3>
+      <p id="notifMessage">Action completed.</p>
+      <button class="notif-btn" onclick="closeNotification()">OK</button>
+    </div>
+  </div>
+
+  <script src="school-portal.js"></script>
+</body>
+</html>

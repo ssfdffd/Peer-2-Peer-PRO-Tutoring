@@ -101,6 +101,22 @@
   </div>
 </div>
 
+<!-- STUDENT CLASSROOM MODAL (New) -->
+<div id="studentClassroomModal" class="classroom-modal hidden" role="dialog" aria-modal="true">
+  <div class="classroom-panel">
+    <div class="classroom-heading">
+      <h2 id="studentClassroomTitle">Live Class</h2>
+      <button class="btn-danger" onclick="closeStudentClassroom()" type="button">
+        <i class="fas fa-sign-out-alt"></i> Leave Class
+      </button>
+    </div>
+    <div id="studentJitsiContainer" class="jitsi-container"></div>
+    <p class="classroom-note">
+      <i class="fas fa-info-circle"></i> You are connected to the live session. Please keep your microphone muted unless speaking.
+    </p>
+  </div>
+</div>
+
 <script src="live-lesson.js"></script>
 </body>
 </html>

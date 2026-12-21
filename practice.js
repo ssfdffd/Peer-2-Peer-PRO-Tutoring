@@ -4,7 +4,7 @@
 // All syntax errors fixed. API endpoints aligned to worker.
 // ============================================================
 
-const API_BASE = (window.P2P_API_BASE || "https://p2p-flashcard-worker.buhle-1ce.workers.dev").replace(/\/$/, "");
+const API_BASE = (window.P2P_API_BASE || "https://p2p-live-lessons-worker.buhle-1ce.workers.dev").replace(/\/$/, "");
 
 // ---------- DOM helpers ----------
 const $ = (s, r) => (r || document).querySelector(s);

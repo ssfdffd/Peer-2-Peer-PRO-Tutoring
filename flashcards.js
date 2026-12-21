@@ -1,1605 +1,384 @@
 // ============================================================
-// PEER-2-PEER PRO | FLASHCARD ENGINE
-// Vanilla JavaScript
-// Grades 1–12
+// PEER-2-Peer PRO — Flashcard Hub frontend
 // ============================================================
+const API_BASE = (window.P2P_API_BASE || "https://p2p-flashcard-worker.buhle-1ce.workers.dev").replace(/\/$/, "");
 
-// IMPORTANT:
-// Replace this with your actual deployed Cloudflare Worker URL.
-
-const API_BASE = (
-  window.P2P_API_BASE ||
-  "https://peer2peer-flashcards.YOUR-SUBDOMAIN.workers.dev"
-).replace(/\/$/, "");
-
-
-// ============================================================
-// SESSION MANAGEMENT
-// ============================================================
-
-const Session = {
-
-  _get(key, fallback) {
-    try {
-      return localStorage.getItem(key) || fallback;
-    } catch (error) {
-      return fallback;
-    }
-  },
-
-  _set(key, value) {
-    try {
-      localStorage.setItem(key, value);
-    } catch (error) {}
-  },
-
-  email() {
-    return this._get("p2p_email", "");
-  },
-
-  id() {
-    const value = parseInt(
-      this._get("p2p_session_id", "0"),
-      10
-    );
-
-    return Number.isFinite(value) ? value : 0;
-  },
-
-  save(email, id) {
-    this._set("p2p_email", email);
-    this._set("p2p_session_id", String(id));
-  },
-
-  clear() {
-    this._set("p2p_email", "");
-    this._set("p2p_session_id", "0");
-  },
-
-  ok() {
-    return !!this.email() && this.id() > 0;
+// ---------- tiny DOM helpers ----------
+const $  = (s, r) => (r || document).querySelector(s);
+const $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
+function el(tag, attrs, ...kids) {
+  const n = document.createElement(tag);
+  if (attrs) for (const k in attrs) {
+    if (k === "class") n.className = attrs[k];
+    else if (k.startsWith("on") && typeof attrs[k] === "function")
+      n.addEventListener(k.slice(2).toLowerCase(), attrs[k]);
+    else if (attrs[k] != null) n.setAttribute(k, attrs[k]);
   }
-};
-
-
-// ============================================================
-// AUTHENTICATION HEADERS
-// ============================================================
-
-function authHeaders(extra) {
-
-  const headers = Object.assign({}, extra || {});
-
-  if (Session.ok()) {
-
-    headers["X-Session-Email"] = Session.email();
-
-    headers["X-Session-Id"] = String(Session.id());
-
-  }
-
-  return headers;
+  for (const c of kids) if (c != null)
+    n.appendChild(typeof c === "string" ? document.createTextNode(c) : c);
+  return n;
 }
 
-
-// ============================================================
-// API REQUEST HANDLER
-// ============================================================
-
-async function api(path, options) {
-
-  options = options || {};
-
-  const response = await fetch(API_BASE + path, {
-
-    ...options,
-
-    headers: authHeaders(options.headers || {})
-
-  });
-
-  const contentType =
-    response.headers.get("content-type") || "";
-
-  const body = contentType.includes("application/json")
-    ? await response.json()
-    : await response.text();
-
-  if (!response.ok) {
-
-    const message =
-      body && body.error
-        ? body.error
-        : typeof body === "string"
-          ? body
-          : `HTTP ${response.status}`;
-
-    throw new Error(message);
-
+// ---------- Session ----------
+const Session = {
+  _get(k, d) { try { return localStorage.getItem(k) || d; } catch { return d; } },
+  _set(k, v) { try { localStorage.setItem(k, v); } catch {} },
+  email() { return this._get("p2p_email", ""); },
+  id() { const v = parseInt(this._get("p2p_session_id", "0"), 10); return Number.isFinite(v) ? v : 0; },
+  save(e, id) { this._set("p2p_email", e); this._set("p2p_session_id", String(id)); },
+  clear() { this._set("p2p_email", ""); this._set("p2p_session_id", "0"); },
+  ok() { return !!this.email() && this.id() > 0; }
+};
+function authHeaders(extra) {
+  const h = Object.assign({}, extra || {});
+  if (Session.ok()) {
+    h["X-Session-Email"] = Session.email();
+    h["X-Session-Id"] = String(Session.id());
   }
-
+  return h;
+}
+async function api(path, opts) {
+  opts = opts || {};
+  const res = await fetch(API_BASE + path, { ...opts, headers: authHeaders(opts.headers || {}) });
+  const ct = res.headers.get("content-type") || "";
+  const body = ct.includes("application/json") ? await res.json() : await res.text();
+  if (!res.ok) {
+    const msg = body && body.error ? body.error : (typeof body === "string" ? body : `HTTP ${res.status}`);
+    throw new Error(msg);
+  }
   return body;
 }
 
-
-// ============================================================
-// DOM HELPERS
-// ============================================================
-
-const $ = (selector, root) =>
-  (root || document).querySelector(selector);
-
-const $$ = (selector, root) =>
-  Array.from(
-    (root || document).querySelectorAll(selector)
-  );
-
-
-function el(tag, attributes, ...children) {
-
-  const node = document.createElement(tag);
-
-  if (attributes) {
-
-    for (const key in attributes) {
-
-      if (key === "class") {
-
-        node.className = attributes[key];
-
-      } else if (key === "html") {
-
-        node.innerHTML = attributes[key];
-
-      } else if (
-        key.startsWith("on") &&
-        typeof attributes[key] === "function"
-      ) {
-
-        node.addEventListener(
-          key.slice(2).toLowerCase(),
-          attributes[key]
-        );
-
-      } else if (attributes[key] != null) {
-
-        node.setAttribute(key, attributes[key]);
-
-      }
-
-    }
-
-  }
-
-  for (const child of children) {
-
-    if (child == null) continue;
-
-    node.appendChild(
-      typeof child === "string"
-        ? document.createTextNode(child)
-        : child
-    );
-
-  }
-
-  return node;
+// ---------- toast ----------
+let toastTimer = null;
+function toast(msg, kind) {
+  const t = $("#toast");
+  if (!t) return;
+  t.textContent = msg;
+  t.className = "toast show" + (kind === "error" ? " error" : "");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { t.className = "toast" + (kind === "error" ? " error" : ""); }, 3400);
 }
 
+// ---------- constants ----------
+const SUBJECTS = ["Mathematics","Mathematical Literacy","Physical Sciences","Life Sciences",
+  "Geography","History","Accounting","EMS","English","Afrikaans","isiZulu","General"];
+const GRADES = Array.from({ length: 12 }, (_, i) => i + 1);
 
-// ============================================================
-// NOTIFICATIONS
-// ============================================================
-
-function toast(message, type) {
-
-  let host = $("#toast-host");
-
-  if (!host) {
-
-    host = el("div", {
-      id: "toast-host"
-    });
-
-    document.body.appendChild(host);
-
-  }
-
-  const notification = el(
-    "div",
-    {
-      class: "toast " + (type || "info")
-    },
-    message
-  );
-
-  host.appendChild(notification);
-
-  setTimeout(() => {
-
-    notification.classList.add("out");
-
-    setTimeout(() => {
-      notification.remove();
-    }, 300);
-
-  }, 3200);
-
-}
-
-
-// ============================================================
-// APPLICATION STATE
-// ============================================================
-
+// ---------- state ----------
 const State = {
-
-  grade: 7,
-
-  subject: "",
-
-  topic: "",
-
-  scope: "personal",
-
   cards: [],
-
-  busy: false,
-
-  algoGrade: 7,
-
-  algoCount: 12,
-
-  filterSubject: "",
-
-  filterGrade: "",
-
-  filterTopic: ""
-
+  idx: 0,
+  deck: [],
+  busy: false
 };
 
-
-// ============================================================
-// SUBJECTS AND GRADES
-// ============================================================
-
-const SUBJECTS = [
-
-  { v: "Mathematics", l: "Mathematics" },
-
-  { v: "Mathematical Literacy", l: "Mathematical Literacy" },
-
-  { v: "Physical Sciences", l: "Physical Sciences" },
-
-  { v: "Life Sciences", l: "Life Sciences" },
-
-  { v: "Geography", l: "Geography" },
-
-  { v: "History", l: "History" },
-
-  { v: "Accounting", l: "Accounting" },
-
-  { v: "EMS", l: "EMS" },
-
-  { v: "English", l: "English" },
-
-  { v: "Afrikaans", l: "Afrikaans" },
-
-  { v: "isiZulu", l: "isiZulu" },
-
-  { v: "General", l: "General" }
-
-];
-
-const GRADES = Array.from(
-  { length: 12 },
-  (_, index) => index + 1
-);
-
-
-// ============================================================
-// FORM FIELD GENERATORS
-// ============================================================
-
-function fieldSelect(
-  id,
-  label,
-  options,
-  onChange,
-  value
-) {
-
-  const select = el("select", {
-    id,
-
-    onchange: event => {
-      onChange(event.target.value);
-    }
-
-  });
-
-  for (const option of options) {
-
-    const item = el(
-      "option",
-      {
-        value: option.v
-      },
-      option.l
-    );
-
-    if (
-      value != null &&
-      String(value) === String(option.v)
-    ) {
-
-      item.selected = true;
-
-    }
-
-    select.appendChild(item);
-
-  }
-
-  return el(
-    "div",
-    {
-      class: "field"
-    },
-
-    el(
-      "label",
-      {
-        for: id
-      },
-      label
-    ),
-
-    select
-  );
-
-}
-
-
-function fieldInput(
-  id,
-  label,
-  placeholder,
-  onChange,
-  value,
-  type
-) {
-
-  const input = el("input", {
-
-    id,
-
-    type: type || "text",
-
-    placeholder: placeholder || "",
-
-    oninput: event => {
-      onChange(event.target.value);
-    }
-
-  });
-
-  if (value != null) {
-    input.value = value;
-  }
-
-  return el(
-    "div",
-    {
-      class: "field"
-    },
-
-    el(
-      "label",
-      {
-        for: id
-      },
-      label
-    ),
-
-    input
-
-  );
-
-}
-
-
-// ============================================================
-// MAIN PAGE RENDER
-// ============================================================
-
-function renderShell() {
-
-  document.body.innerHTML = "";
-
-  document.body.appendChild(
-
-    el(
-      "div",
-      {
-        class: "app"
-      },
-
-      // NAVIGATION
-
-      el(
-        "header",
-        {
-          class: "topbar"
-        },
-
-        el(
-          "div",
-          {
-            class: "brand"
-          },
-
-          el(
-            "span",
-            {
-              class: "logo"
-            },
-            "P2P"
-          ),
-
-          el(
-            "div",
-            {},
-
-            el(
-              "h1",
-              {},
-              "Peer-2-Peer PRO"
-            ),
-
-            el(
-              "p",
-              {
-                class: "tag"
-              },
-              "Flashcard Engine · Grades 1–12"
-            )
-
-          )
-
-        ),
-
-        el(
-          "div",
-          {
-            class: "session"
-          },
-
-          Session.ok()
-
-            ? el(
-                "span",
-                {
-                  class: "who"
-                },
-                "Signed in: " + Session.email()
-              )
-
-            : el(
-                "span",
-                {
-                  class: "who warn"
-                },
-                "Not signed in"
-              ),
-
-          el(
-            "button",
-            {
-              class: "btn ghost",
-
-              onclick: openAuthDialog
-            },
-
-            Session.ok()
-              ? "Switch user"
-              : "Sign in"
-          )
-
-        )
-
-      ),
-
-      // MAIN CONTENT
-
-      el(
-        "main",
-        {
-          class: "layout"
-        },
-
-        // UPLOAD SECTION
-
-        el(
-          "section",
-          {
-            class: "panel upload"
-          },
-
-          el(
-            "h2",
-            {},
-            "1. Upload a document"
-          ),
-
-          el(
-            "p",
-            {
-              class: "hint"
-            },
-            "DOCX, PDF (text-based), PPTX or TXT. Max 12 MB. Scanned PDFs are rejected."
-          ),
-
-          el(
-            "div",
-            {
-              class: "form-grid"
-            },
-
-            fieldSelect(
-              "subject",
-              "Subject",
-              SUBJECTS,
-              value => State.subject = value
-            ),
-
-            fieldSelect(
-              "grade",
-              "Grade",
-              GRADES.map(grade => ({
-                v: String(grade),
-                l: "Grade " + grade
-              })),
-              value => State.grade = parseInt(value, 10),
-              String(State.grade)
-            ),
-
-            fieldInput(
-              "topic",
-              "Topic (optional)",
-              "e.g. Newton's Laws",
-              value => State.topic = value
-            ),
-
-            fieldSelect(
-              "scope",
-              "Visibility",
-              [
-                {
-                  v: "personal",
-                  l: "Personal (only me)"
-                },
-                {
-                  v: "school",
-                  l: "School (my school)"
-                },
-                {
-                  v: "platform",
-                  l: "Platform (admin only)"
-                }
-              ],
-              value => State.scope = value,
-              "personal"
-            )
-
-          ),
-
-          // FILE DROP ZONE
-
-          el(
-            "label",
-            {
-              class: "drop",
-              for: "file-input",
-
-              ondragover: event => {
-
-                event.preventDefault();
-
-                event.currentTarget.classList.add("drag");
-
-              },
-
-              ondragleave: event => {
-
-                event.currentTarget.classList.remove("drag");
-
-              },
-
-              ondrop: event => {
-
-                event.preventDefault();
-
-                event.currentTarget.classList.remove("drag");
-
-                const input = $("#file-input");
-
-                if (event.dataTransfer.files.length) {
-
-                  try {
-
-                    input.files = event.dataTransfer.files;
-
-                    onFilePicked({
-                      target: input
-                    });
-
-                  } catch (error) {
-
-                    toast(
-                      "Please use the file browser to select your document.",
-                      "warn"
-                    );
-
-                  }
-
-                }
-
-              }
-
-            },
-
-            el(
-              "input",
-              {
-                id: "file-input",
-
-                type: "file",
-
-                accept: ".docx,.pdf,.pptx,.txt,.md",
-
-                onchange: onFilePicked
-              }
-            ),
-
-            el(
-              "span",
-              {
-                class: "drop-title"
-              },
-              "Drop a file here or click to browse"
-            ),
-
-            el(
-              "span",
-              {
-                class: "drop-sub",
-                id: "file-name"
-              },
-              "No file selected"
-            )
-
-          ),
-
-          el(
-            "button",
-            {
-              class: "btn primary big",
-
-              id: "btn-generate",
-
-              onclick: onUploadClick,
-
-              disabled: true
-            },
-            "Generate flashcards"
-          )
-
-        ),
-
-        // MATHS GENERATOR
-
-        el(
-          "section",
-          {
-            class: "panel algo"
-          },
-
-          el(
-            "h2",
-            {},
-            "2. Or generate practice cards"
-          ),
-
-          el(
-            "p",
-            {
-              class: "hint"
-            },
-            "Pure algorithmic — no document needed. Grade-calibrated maths."
-          ),
-
-          el(
-            "div",
-            {
-              class: "form-grid"
-            },
-
-            fieldSelect(
-              "algo-grade",
-              "Grade",
-
-              GRADES.map(grade => ({
-                v: String(grade),
-                l: "Grade " + grade
-              })),
-
-              value => State.algoGrade = parseInt(value, 10),
-
-              "7"
-            ),
-
-            fieldInput(
-              "algo-count",
-              "How many",
-              "12",
-
-              value => {
-
-                const count = parseInt(value || "12", 10);
-
-                State.algoCount = Math.max(
-                  1,
-                  Math.min(50, count || 12)
-                );
-
-              },
-
-              "12",
-
-              "number"
-            )
-
-          ),
-
-          el(
-            "button",
-            {
-              class: "btn primary big",
-
-              "data-generate-practice": "",
-
-              onclick: onGenerateClick
-            },
-            "Generate practice cards"
-          )
-
-        ),
-
-        // FLASHCARD LIBRARY
-
-        el(
-          "section",
-          {
-            class: "panel library"
-          },
-
-          el(
-            "h2",
-            {},
-            "3. Browse the library"
-          ),
-
-          el(
-            "div",
-            {
-              class: "filters"
-            },
-
-            fieldSelect(
-              "filter-subject",
-              "Subject",
-
-              [
-                {
-                  v: "",
-                  l: "Any"
-                }
-              ].concat(SUBJECTS),
-
-              value => State.filterSubject = value
-            ),
-
-            fieldSelect(
-              "filter-grade",
-              "Grade",
-
-              [
-                {
-                  v: "",
-                  l: "Any"
-                }
-              ].concat(
-                GRADES.map(grade => ({
-                  v: String(grade),
-                  l: "Grade " + grade
-                }))
-              ),
-
-              value => State.filterGrade = value
-            ),
-
-            fieldInput(
-              "filter-topic",
-              "Topic",
-              "",
-              value => State.filterTopic = value
-            ),
-
-            el(
-              "button",
-              {
-                class: "btn",
-                onclick: onBrowseClick
-              },
-              "Search"
-            )
-
-          ),
-
-          el(
-            "div",
-            {
-              class: "cards",
-              id: "card-grid"
-            }
-          )
-
-        )
-
-      ),
-
-      // FOOTER
-
-      el(
-        "footer",
-        {
-          class: "foot"
-        },
-
-        "© Peer-2-Peer PRO · Deterministic, provenance-verified flashcards · No AI APIs"
-
-      )
-
-    )
-
-  );
-
-}
-
-
-// ============================================================
-// AUTHENTICATION DIALOG
-// ============================================================
-
+// ---------- auth ----------
 function openAuthDialog() {
-
-  const existing = $("#auth-overlay");
-
-  if (existing) {
-    existing.remove();
-  }
-
-  const email = el(
-    "input",
-    {
-      id: "auth-email",
-      type: "email",
-      placeholder: "you@school.co.za",
-      value: Session.email()
-    }
-  );
-
-  const sessionId = el(
-    "input",
-    {
-      id: "auth-sid",
-      type: "number",
-      min: "1",
-      placeholder: "Session ID",
-      value: Session.id() || ""
-    }
-  );
-
-  const overlay = el(
-    "div",
-    {
-      id: "auth-overlay",
-      class: "overlay"
-    },
-
-    el(
-      "div",
-      {
-        class: "dialog"
-      },
-
-      el(
-        "h3",
-        {},
-        "Sign in"
-      ),
-
-      el(
-        "p",
-        {
-          class: "hint"
-        },
-        "Use your Peer-2-Peer PRO credentials. The Worker verifies the session ID against D1."
-      ),
-
-      el(
-        "div",
-        {
-          class: "field"
-        },
-
-        el(
-          "label",
-          {
-            for: "auth-email"
-          },
-          "Email"
-        ),
-
-        email
-
-      ),
-
-      el(
-        "div",
-        {
-          class: "field"
-        },
-
-        el(
-          "label",
-          {
-            for: "auth-sid"
-          },
-          "Session ID"
-        ),
-
-        sessionId
-
-      ),
-
-      el(
-        "div",
-        {
-          class: "row"
-        },
-
-        el(
-          "button",
-          {
-            class: "btn ghost",
-
-            onclick: () => overlay.remove()
-          },
-          "Cancel"
-        ),
-
-        el(
-          "button",
-          {
-            class: "btn primary",
-
-            onclick: () => {
-
-              const enteredEmail =
-                (email.value || "").trim().toLowerCase();
-
-              const enteredId =
-                parseInt(sessionId.value, 10);
-
-              if (
-                !enteredEmail ||
-                !Number.isFinite(enteredId) ||
-                enteredId < 1
-              ) {
-
-                toast(
-                  "Enter a valid email and session ID.",
-                  "warn"
-                );
-
-                return;
-
-              }
-
-              Session.save(
-                enteredEmail,
-                enteredId
-              );
-
-              overlay.remove();
-
-              renderShell();
-
-              toast(
-                "Session details saved. Your Worker will verify access when you make a request.",
-                "ok"
-              );
-
+  const existing = $("#auth-overlay"); if (existing) existing.remove();
+  const email = el("input", { id: "auth-email", type: "email", placeholder: "you@school.co.za", value: Session.email() });
+  const sid = el("input", { id: "auth-sid", type: "number", min: "1", placeholder: "Session ID", value: Session.id() || "" });
+  const overlay = el("div", { id: "auth-overlay", class: "overlay" },
+    el("div", { class: "dialog", style: "background:var(--navy);border:1px solid var(--green);border-radius:20px;padding:26px;max-width:400px;width:100%" },
+      el("h3", { style: "font-family:Fredoka,sans-serif;color:var(--sky);margin-bottom:6px" }, "Sign in"),
+      el("p", { class: "muted", style: "color:var(--text-muted);font-size:.88rem;margin-bottom:16px" },
+        "Enter your email. A session ID is returned (or use an existing one)."),
+      el("div", { class: "field" }, el("label", {}, "Email"), email),
+      el("div", { class: "field" }, el("label", {}, "Session ID (optional)"), sid),
+      el("div", { style: "display:flex;justify-content:flex-end;gap:10px;margin-top:20px" },
+        el("button", { class: "control-btn", onclick: () => overlay.remove() }, "Cancel"),
+        el("button", { class: "btn-primary", onclick: async () => {
+          const e = (email.value || "").trim().toLowerCase();
+          let s = parseInt(sid.value, 10);
+          if (!e) { toast("Enter an email", "error"); return; }
+          try {
+            if (!Number.isFinite(s) || s < 1) {
+              const r = await api("/api/session", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ email: e })
+              });
+              s = r.id;
             }
-
-          },
-          "Save"
-        )
-
+            Session.save(e, s);
+            overlay.remove();
+            updateSessionUI();
+            await loadStats();
+            toast("Signed in as " + e);
+          } catch (err) {
+            toast("Sign in failed: " + err.message, "error");
+          }
+        } }, "Save")
       )
-
     )
-
   );
-
   document.body.appendChild(overlay);
-
 }
 
-
-// ============================================================
-// FILE UPLOAD
-// ============================================================
-
-let pickedFile = null;
-
-
-function onFilePicked(event) {
-
-  const file =
-    event.target.files &&
-    event.target.files[0];
-
-  pickedFile = file || null;
-
-  // Check allowed extensions.
-
-  const allowed =
-    /\.(pdf|docx|pptx|txt|md)$/i;
-
-  if (file && !allowed.test(file.name)) {
-
-    pickedFile = null;
-
-    event.target.value = "";
-
-    $("#file-name").textContent =
-      "Unsupported file type";
-
-    $("#btn-generate").disabled = true;
-
-    toast(
-      "Choose a PDF, DOCX, PPTX, TXT or MD file.",
-      "warn"
-    );
-
-    return;
-
+function updateSessionUI() {
+  const lbl = $("#sessionLabel");
+  const btn = $("#signInBtn");
+  if (Session.ok()) {
+    lbl.textContent = "Signed in: " + Session.email();
+    btn.innerHTML = '<i class="fas fa-user"></i><span>Switch</span>';
+  } else {
+    lbl.textContent = "Not signed in";
+    btn.innerHTML = '<i class="fas fa-user"></i><span>Sign in</span>';
   }
-
-  // Maximum 12 MB.
-
-  if (file && file.size > 12 * 1024 * 1024) {
-
-    pickedFile = null;
-
-    event.target.value = "";
-
-    $("#file-name").textContent =
-      "File exceeds 12 MB";
-
-    $("#btn-generate").disabled = true;
-
-    toast(
-      "Please choose a file smaller than 12 MB.",
-      "warn"
-    );
-
-    return;
-
-  }
-
-  $("#file-name").textContent = file
-    ? `${file.name} · ${(file.size / 1024).toFixed(1)} KB`
-    : "No file selected";
-
-  $("#btn-generate").disabled = !file;
-
 }
 
-
-// ============================================================
-// PROCESS DOCUMENT AND GENERATE FLASHCARDS
-// ============================================================
-
-async function onUploadClick() {
-
-  if (!Session.ok()) {
-
-    openAuthDialog();
-
-    return;
-
-  }
-
-  if (!pickedFile) {
-
-    toast(
-      "Pick a file first.",
-      "warn"
-    );
-
-    return;
-
-  }
-
-  if (State.busy) {
-    return;
-  }
-
-  State.busy = true;
-
-  const button = $("#btn-generate");
-
-  button.disabled = true;
-
-  button.textContent = "Extracting…";
-
-  const formData = new FormData();
-
-  formData.append("file", pickedFile);
-
-  formData.append("scope", $("#scope").value);
-
-  formData.append("subject", $("#subject").value);
-
-  formData.append("grade", $("#grade").value);
-
-  formData.append("topic", $("#topic").value);
-
-  try {
-
-    const result = await api(
-      "/api/extract",
-      {
-        method: "POST",
-        body: formData
-      }
-    );
-
-    const warnings =
-      (result.warnings || []).length
-        ? " · " + result.warnings.join("; ")
-        : "";
-
-    toast(
-      `Generated ${result.cards} card(s) from ${String(result.format || "document").toUpperCase()}${warnings}`,
-      "ok"
-    );
-
-    if (
-      result.preview &&
-      result.preview.length
-    ) {
-
-      State.cards = result.preview.map(card => ({
-
-        front_text: card.front,
-
-        back_text: card.back,
-
-        subject: result.subject || "",
-
-        grade: result.grade || "",
-
-        topic: result.topic || "",
-
-        generation_method: card.method || ""
-
-      }));
-
-      renderCards(State.cards);
-
+// ---------- populate selects ----------
+function populateSelects() {
+  const add = (sel, opts) => {
+    if (!sel) return;
+    sel.innerHTML = "";
+    for (const o of opts) {
+      const opt = document.createElement("option");
+      opt.value = o.v; opt.textContent = o.l;
+      sel.appendChild(opt);
     }
-
-  } catch (error) {
-
-    toast(
-      "Upload failed: " + error.message,
-      "error"
-    );
-
-  } finally {
-
-    State.busy = false;
-
-    if (button.isConnected) {
-
-      button.disabled = false;
-
-      button.textContent = "Generate flashcards";
-
-    }
-
-  }
-
+  };
+  add($("#gradeSelect"), [{ v: "", l: "Any" }, ...GRADES.map(g => ({ v: g, l: "Grade " + g }))]);
+  add($("#subjectSelect"), [{ v: "", l: "Any" }, ...SUBJECTS.map(s => ({ v: s, l: s }))]);
+  add($("#genGrade"), GRADES.map(g => ({ v: g, l: "Grade " + g })));
+  add($("#upGrade"), GRADES.map(g => ({ v: g, l: "Grade " + g })));
+  $("#genGrade").value = "7";
+  $("#upGrade").value = "7";
 }
 
-
-// ============================================================
-// ALGORITHMIC MATHS PRACTICE
-// ============================================================
-
-async function onGenerateClick(event) {
-
-  if (!Session.ok()) {
-
-    openAuthDialog();
-
-    return;
-
-  }
-
-  if (State.busy) {
-    return;
-  }
-
-  State.busy = true;
-
-  const button = event.currentTarget;
-
-  const originalText = button.textContent;
-
-  button.disabled = true;
-
-  button.textContent = "Generating…";
-
+// ---------- stats ----------
+async function loadStats() {
+  if (!Session.ok()) return;
   try {
+    const s = await api("/api/stats", { method: "GET" });
+    $("#statPlatform").textContent = s.platform ?? 0;
+    $("#statSchool").textContent = s.school ?? 0;
+    $("#statPersonal").textContent = s.personal ?? 0;
+    $("#statMastered").textContent = s.mastered ?? 0;
+  } catch (e) { /* silent */ }
+}
 
-    const grade =
-      parseInt($("#algo-grade").value, 10);
+// ---------- browse ----------
+async function onBrowse() {
+  if (!Session.ok()) { openAuthDialog(); return; }
+  const qs = new URLSearchParams();
+  const g = $("#gradeSelect").value; if (g) qs.set("grade", g);
+  const s = $("#subjectSelect").value; if (s) qs.set("subject", s);
+  const t = $("#topicInput").value.trim(); if (t) qs.set("topic", t);
+  qs.set("scope", $("#scopeSelect").value || "all");
+  qs.set("limit", "200");
+  try {
+    const r = await api("/api/flashcards?" + qs.toString(), { method: "GET" });
+    if (!r.cards || !r.cards.length) { toast("No cards match those filters", "error"); return; }
+    startDeck(r.cards);
+  } catch (err) { toast("Browse failed: " + err.message, "error"); }
+}
 
-    const count =
-      parseInt($("#algo-count").value || "12", 10);
-
-    const result = await api(
-      "/api/generate",
-      {
-
-        method: "POST",
-
-        headers: {
-          "Content-Type": "application/json"
-        },
-
-        body: JSON.stringify({
-          grade,
-          count
-        })
-
-      }
-    );
-
-    toast(
-      `Generated ${result.count} practice card(s).`,
-      "ok"
-    );
-
-    State.cards = (result.cards || []).map(card => ({
-
-      front_text: card.front,
-
-      back_text: card.back,
-
-      subject: "Mathematics",
-
-      grade,
-
-      topic: "Algorithmic",
-
+// ---------- generate ----------
+async function onGenerate() {
+  if (!Session.ok()) { openAuthDialog(); return; }
+  if (State.busy) return;
+  State.busy = true;
+  const btn = $("#genBtn");
+  btn.disabled = true;
+  const old = btn.innerHTML;
+  btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Generating…';
+  try {
+    const grade = parseInt($("#genGrade").value, 10);
+    const count = parseInt($("#genCount").value || "12", 10);
+    const r = await api("/api/generate", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ grade, count })
+    });
+    toast(`Generated ${r.count} practice card(s)`);
+    const cards = r.cards.map(c => ({
+      front_text: c.front, back_text: c.back,
+      subject: "Mathematics", grade, topic: "Algorithmic",
       generation_method: "algorithmic"
-
     }));
-
-    renderCards(State.cards);
-
-  } catch (error) {
-
-    toast(
-      "Generate failed: " + error.message,
-      "error"
-    );
-
+    startDeck(cards);
+  } catch (err) {
+    toast("Generate failed: " + err.message, "error");
   } finally {
-
     State.busy = false;
-
-    if (button.isConnected) {
-
-      button.disabled = false;
-
-      button.textContent = originalText;
-
-    }
-
+    btn.disabled = false;
+    btn.innerHTML = old;
   }
-
 }
 
+// ---------- upload ----------
+let pickedFile = null;
+function wireUpload() {
+  const zone = $("#dropZone");
+  const input = $("#fileInput");
+  if (!zone || !input) return;
+  zone.addEventListener("click", () => input.click());
+  zone.addEventListener("dragover", e => { e.preventDefault(); zone.classList.add("drag"); });
+  zone.addEventListener("dragleave", () => zone.classList.remove("drag"));
+  zone.addEventListener("drop", e => {
+    e.preventDefault();
+    zone.classList.remove("drag");
+    const f = e.dataTransfer.files && e.dataTransfer.files[0];
+    if (f) { pickedFile = f; handleUpload(f); }
+  });
+  input.addEventListener("change", e => {
+    const f = e.target.files && e.target.files[0];
+    if (f) { pickedFile = f; handleUpload(f); }
+  });
+}
 
-// ============================================================
-// BROWSE FLASHCARD LIBRARY
-// ============================================================
+async function handleUpload(file) {
+  if (!Session.ok()) { openAuthDialog(); return; }
+  if (State.busy) return;
+  if (file.size > 12 * 1024 * 1024) { toast("File too large (max 12 MB)", "error"); return; }
 
-async function onBrowseClick() {
+  State.busy = true;
+  const status = $("#uploadStatus");
+  const msg = $("#uploadMsg");
+  status.hidden = false;
+  msg.textContent = "Processing " + file.name + "…";
 
-  if (!Session.ok()) {
-
-    openAuthDialog();
-
-    return;
-
-  }
-
-  const query = new URLSearchParams();
-
-  const subject =
-    $("#filter-subject").value;
-
-  const grade =
-    $("#filter-grade").value;
-
-  const topic =
-    $("#filter-topic").value;
-
-  if (subject) {
-    query.set("subject", subject);
-  }
-
-  if (grade) {
-    query.set("grade", grade);
-  }
-
-  if (topic) {
-    query.set("topic", topic);
-  }
-
-  query.set("limit", "100");
+  const fd = new FormData();
+  fd.append("file", file);
+  fd.append("scope", $("#upScope").value);
+  fd.append("subject", $("#upSubject").value || "General");
+  fd.append("grade", $("#upGrade").value);
+  fd.append("topic", $("#upTopic").value || "");
 
   try {
-
-    const result = await api(
-      "/api/flashcards?" + query.toString(),
-      {
-        method: "GET"
-      }
-    );
-
-    State.cards = result.cards || [];
-
-    renderCards(State.cards);
-
-    if (!State.cards.length) {
-
-      toast(
-        "No cards match those filters.",
-        "warn"
-      );
-
+    const r = await api("/api/extract", { method: "POST", body: fd });
+    const warn = (r.warnings || []).length ? " · " + r.warnings.join("; ") : "";
+    msg.textContent = `Done — ${r.cards} card(s) from ${String(r.format).toUpperCase()}${warn}`;
+    toast(`Generated ${r.cards} card(s)`);
+    if (r.preview && r.preview.length) {
+      const cards = r.preview.map(c => ({
+        front_text: c.front, back_text: c.back,
+        subject: r.subject, grade: r.grade, topic: r.topic,
+        generation_method: c.method
+      }));
+      startDeck(cards);
     }
-
-  } catch (error) {
-
-    toast(
-      "Browse failed: " + error.message,
-      "error"
-    );
-
+    loadStats();
+  } catch (err) {
+    msg.textContent = "Upload failed";
+    toast("Upload failed: " + err.message, "error");
+  } finally {
+    State.busy = false;
+    setTimeout(() => { status.hidden = true; }, 2500);
   }
-
 }
 
+// ---------- deck / player ----------
+function startDeck(cards) {
+  State.deck = cards.slice();
+  State.cards = cards.slice();
+  State.idx = 0;
+  const box = $("#playerBox");
+  box.hidden = false;
+  renderCard();
+  box.scrollIntoView({ behavior: "smooth", block: "start" });
+}
 
-// ============================================================
-// RENDER FLASHCARD LIBRARY
-// ============================================================
+function renderCard() {
+  const d = State.deck;
+  if (!d.length) return;
+  State.idx = Math.max(0, Math.min(State.idx, d.length - 1));
+  const c = d[State.idx];
+  const fc = $("#flashcard");
+  fc.classList.remove("flipped");
+  $("#cardQ").textContent = c.front_text || "—";
+  $("#cardA").textContent = c.back_text || "—";
+  $("#cardCounter").textContent = `Card ${State.idx + 1} of ${d.length}`;
+  $("#progressFill").style.width = `${((State.idx + 1) / d.length) * 100}%`;
+}
 
-function renderCards(cards) {
+function wirePlayer() {
+  const fc = $("#flashcard");
+  fc.addEventListener("click", () => fc.classList.toggle("flipped"));
 
-  const grid = $("#card-grid");
-
-  if (!grid) {
-    return;
-  }
-
-  grid.innerHTML = "";
-
-  if (!cards || !cards.length) {
-
-    grid.appendChild(
-
-      el(
-        "div",
-        {
-          class: "empty"
-        },
-
-        "No cards to show yet. Upload a document or generate practice cards above."
-
-      )
-
-    );
-
-    return;
-
-  }
-
-  cards.forEach((card, index) => {
-
-    grid.appendChild(
-      cardEl(card, index)
-    );
-
+  $("#prevBtn").addEventListener("click", () => { State.idx--; renderCard(); });
+  $("#nextBtn").addEventListener("click", () => { State.idx++; renderCard(); });
+  $("#againBtn").addEventListener("click", () => { State.idx++; renderCard(); });
+  $("#knownBtn").addEventListener("click", () => { State.idx++; renderCard(); });
+  $("#shuffleBtn").addEventListener("click", () => {
+    for (let i = State.deck.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [State.deck[i], State.deck[j]] = [State.deck[j], State.deck[i]];
+    }
+    State.idx = 0;
+    renderCard();
+    toast("Deck shuffled");
   });
-
 }
 
-
-// ============================================================
-// INDIVIDUAL FLASHCARD
-// ============================================================
-
-function cardEl(card, index) {
-
-  const wrapper = el(
-    "article",
-    {
-      class: "card"
-    }
-  );
-
-  // Card metadata.
-
-  wrapper.appendChild(
-
-    el(
-      "div",
-      {
-        class: "card-meta"
-      },
-
-      el(
-        "span",
-        {
-          class: "pill"
-        },
-        card.subject || "General"
-      ),
-
-      el(
-        "span",
-        {
-          class: "pill"
-        },
-        card.grade
-          ? "Grade " + card.grade
-          : "—"
-      ),
-
-      el(
-        "span",
-        {
-          class: "pill ghost"
-        },
-        card.generation_method || "auto"
-      )
-
-    )
-
-  );
-
-  // Question.
-
-  wrapper.appendChild(
-
-    el(
-      "div",
-      {
-        class: "card-q"
-      },
-      card.front_text || ""
-    )
-
-  );
-
-  // Answer.
-
-  const answer = el(
-    "div",
-    {
-      class: "card-a hidden"
-    },
-    card.back_text || ""
-  );
-
-  wrapper.appendChild(answer);
-
-  // Reveal answer button.
-
-  wrapper.appendChild(
-
-    el(
-      "button",
-      {
-        class: "btn tiny",
-
-        onclick: event => {
-
-          const isHidden =
-            answer.classList.toggle("hidden");
-
-          event.currentTarget.textContent =
-            isHidden
-              ? "Show answer"
-              : "Hide answer";
-
-        }
-
-      },
-      "Show answer"
-    )
-
-  );
-
-  // Card number.
-
-  wrapper.appendChild(
-
-    el(
-      "div",
-      {
-        class: "card-num"
-      },
-      "#" + String(index + 1).padStart(2, "0")
-    )
-
-  );
-
-  return wrapper;
-
-}
-
-
-// ============================================================
-// APPLICATION STARTUP
-// ============================================================
-
-document.addEventListener(
-  "DOMContentLoaded",
-  () => {
-
-    renderShell();
-
-    if (!Session.ok()) {
-
-      setTimeout(
-        openAuthDialog,
-        400
-      );
-
-    }
-
+// ---------- background canvas + floating symbols ----------
+function initCanvas() {
+  const canvas = $("#bgCanvas");
+  if (!canvas) return;
+  const ctx = canvas.getContext("2d");
+  let w, h, particles;
+  function resize() {
+    w = canvas.width = window.innerWidth;
+    h = canvas.height = window.innerHeight;
+    particles = Array.from({ length: 60 }, () => ({
+      x: Math.random() * w, y: Math.random() * h,
+      r: Math.random() * 2 + 0.5,
+      vx: (Math.random() - 0.5) * 0.3,
+      vy: (Math.random() - 0.5) * 0.3,
+      a: Math.random() * 0.5 + 0.1
+    }));
   }
-);
+  function draw() {
+    ctx.clearRect(0, 0, w, h);
+    for (const p of particles) {
+      p.x += p.vx; p.y += p.vy;
+      if (p.x < 0) p.x = w; if (p.x > w) p.x = 0;
+      if (p.y < 0) p.y = h; if (p.y > h) p.y = 0;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(127,223,240,${p.a})`;
+      ctx.fill();
+    }
+    requestAnimationFrame(draw);
+  }
+  resize();
+  window.addEventListener("resize", resize);
+  draw();
+}
+
+function initFloatingSymbols() {
+  const host = $("#floatingSymbols");
+  if (!host) return;
+  const syms = ["∑", "π", "√", "∞", "∫", "∆", "θ", "λ", "α", "β"];
+  for (let i = 0; i < 10; i++) {
+    const s = document.createElement("span");
+    s.className = "symbol";
+    s.textContent = syms[i % syms.length];
+    s.style.left = (Math.random() * 100) + "%";
+    s.style.fontSize = (1.2 + Math.random() * 1.8) + "rem";
+    s.style.animationDuration = (14 + Math.random() * 18) + "s";
+    s.style.animationDelay = (Math.random() * 10) + "s";
+    host.appendChild(s);
+  }
+}
+
+// ---------- boot ----------
+document.addEventListener("DOMContentLoaded", () => {
+  populateSelects();
+  updateSessionUI();
+  wireUpload();
+  wirePlayer();
+  initCanvas();
+  initFloatingSymbols();
+
+  $("#signInBtn").addEventListener("click", openAuthDialog);
+  $("#loadBtn").addEventListener("click", onBrowse);
+  $("#genBtn").addEventListener("click", onGenerate);
+
+  if (Session.ok()) {
+    loadStats();
+  } else {
+    setTimeout(openAuthDialog, 600);
+  }
+});

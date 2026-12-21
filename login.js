@@ -3,6 +3,7 @@
 const API_BASE = "https://auth.peer-2-peer.co.za";
 
 document.addEventListener("DOMContentLoaded", () => {
+  // Tab switching (Student / Teacher / School)
   document.querySelectorAll(".tab-btn").forEach(button => {
     button.addEventListener("click", () => {
       document.querySelectorAll(".tab-btn").forEach(item => item.classList.remove("active"));
@@ -12,6 +13,7 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   });
 
+  // Login / Signup toggle
   document.querySelectorAll(".toggle-btn").forEach(button => {
     button.addEventListener("click", () => {
       const parent = button.closest(".tab-content");
@@ -27,6 +29,7 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   });
 
+  // Teacher form conditional fields
   const employment = document.getElementById("empStatus");
   employment?.addEventListener("change", () => {
     const group = document.getElementById("affiliatedSchoolGroup");
@@ -39,12 +42,16 @@ document.addEventListener("DOMContentLoaded", () => {
     if (group) group.style.display = citizenship.value === "false" ? "block" : "none";
   });
 
+  // Form submissions
   document.querySelectorAll('form[id$="LoginForm"]').forEach(form => form.addEventListener("submit", handleLogin));
   document.getElementById("studentSignupForm")?.addEventListener("submit", handleStudentSignup);
   document.getElementById("tutorSignupForm")?.addEventListener("submit", handleTutorSignup);
   document.getElementById("schoolSignupForm")?.addEventListener("submit", handleSchoolSignup);
 });
 
+// ============================================
+// NOTIFICATIONS
+// ============================================
 window.showNotification = function(message, type = "success", title = "", options = {}) {
   const overlay = document.getElementById("customNotification");
   if (!overlay) {
@@ -52,7 +59,6 @@ window.showNotification = function(message, type = "success", title = "", option
     options.onClose?.();
     return;
   }
-
   const box = overlay.querySelector(".notification-box");
   const icon = document.getElementById("notifIcon");
   const titleEl = document.getElementById("notifTitle");
@@ -100,6 +106,9 @@ window.copyNotifId = async function() {
   }
 };
 
+// ============================================
+// HELPERS
+// ============================================
 function validatePassword(password) {
   const p = String(password || "");
   return p.length >= 10 &&
@@ -148,13 +157,13 @@ function showAccountCreated(form, result, roleWord) {
 
   window.showNotification(message, needsApproval ? "pending" : "success",
     needsApproval ? "Awaiting Admin Approval" : "Account Created", {
-      idLabel: result.idLabel || `${roleWord} ID`,
-      idValue: result.uniqueId,
-      onClose: () => {
-        form.reset();
-        tab?.querySelector('.toggle-btn[data-mode="login"]')?.click();
-      }
-    });
+    idLabel: result.idLabel || `${roleWord} ID`,
+    idValue: result.uniqueId,
+    onClose: () => {
+      form.reset();
+      tab?.querySelector('.toggle-btn[data-mode="login"]')?.click();
+    }
+  });
 }
 
 window.handleLogout = async function() {
@@ -167,7 +176,9 @@ window.handleLogout = async function() {
   window.location.href = "login.html";
 };
 
-// ✅ UPDATED LOGIN HANDLER - Now saves grade and school
+// ============================================
+// ✅ LOGIN HANDLER (Redirects to school-portal.html)
+// ============================================
 async function handleLogin(event) {
   event.preventDefault();
   const form = event.currentTarget;
@@ -178,10 +189,10 @@ async function handleLogin(event) {
   button.disabled = true;
   const originalText = button.textContent;
   button.textContent = "Authenticating...";
-  
+
   try {
     const { response, data } = await postJSON("/api/login", { identifier, password });
-    
+
     if (response.ok && data.success) {
       // Save all user data to sessionStorage
       sessionStorage.setItem("p2p_email", data.email);
@@ -189,26 +200,24 @@ async function handleLogin(event) {
       sessionStorage.setItem("p2p_role", data.role);
       sessionStorage.setItem("p2p_uniqueId", data.uniqueId);
       sessionStorage.setItem("p2p_sessionId", data.sessionId || "");
-      
-      // 🎓 NEW: Save grade and school for student portal
-      if (data.grade) {
-        sessionStorage.setItem("p2p_grade", data.grade);
-        console.log("✅ Grade saved to sessionStorage:", data.grade);
-      }
-      if (data.school) {
-        sessionStorage.setItem("p2p_school", data.school);
-        console.log("✅ School saved to sessionStorage:", data.school);
-      }
+      sessionStorage.setItem("p2p_userId", data.userId || ""); // Added for portal API calls
 
+      // 🎓 Save grade and school for student portal
+      if (data.grade) sessionStorage.setItem("p2p_grade", data.grade);
+      if (data.school) sessionStorage.setItem("p2p_school", data.school);
+
+      // ✅ UPDATED PORTAL REDIRECT
       const portals = {
         admin: "admin-portal.html",
         tutor: "tutor-portal.html",
         student: "student-portal.html",
-        school: "school-portal.html"
+        school: "school-portal.html" // 🏫 Directs to the new school portal
       };
+
       window.location.assign(portals[String(data.role).toLowerCase()] || "index.html");
       return;
     }
+
     window.showNotification(data.error || "Login failed.", response.status === 403 ? "pending" : "error",
       response.status === 403 ? "Awaiting Approval" : "Login Failed");
   } catch (error) {
@@ -219,7 +228,9 @@ async function handleLogin(event) {
   }
 }
 
-// Student Signup
+// ============================================
+// STUDENT SIGNUP
+// ============================================
 async function handleStudentSignup(event) {
   event.preventDefault();
   const form = event.currentTarget;
@@ -265,7 +276,7 @@ async function handleStudentSignup(event) {
   button.disabled = true;
   const originalText = button.textContent;
   button.textContent = "Creating account...";
-  
+
   try {
     const { data } = await postJSON("/api/signup", payload);
     if (data.success) showAccountCreated(form, data, "Student");
@@ -278,7 +289,9 @@ async function handleStudentSignup(event) {
   }
 }
 
-// Teacher Signup
+// ============================================
+// TEACHER SIGNUP
+// ============================================
 async function handleTutorSignup(event) {
   event.preventDefault();
   const form = event.currentTarget;
@@ -299,7 +312,7 @@ async function handleTutorSignup(event) {
   button.disabled = true;
   const originalText = button.textContent;
   button.textContent = "Uploading documents...";
-  
+
   try {
     const file = name => form.querySelector(`[name="${name}"]`)?.files?.[0] || null;
     const isSaCitizen = values.get("isSaCitizen") === "true";
@@ -352,7 +365,9 @@ async function handleTutorSignup(event) {
   }
 }
 
-// School Signup
+// ============================================
+// SCHOOL SIGNUP
+// ============================================
 async function handleSchoolSignup(event) {
   event.preventDefault();
   const form = event.currentTarget;
@@ -367,7 +382,7 @@ async function handleSchoolSignup(event) {
   button.disabled = true;
   const originalText = button.textContent;
   button.textContent = "Uploading documents...";
-  
+
   try {
     const file = name => form.querySelector(`[name="${name}"]`)?.files?.[0] || null;
     const [docPrincipalSace, docProofRegistration, docSarsTax] = await Promise.all([
@@ -375,9 +390,10 @@ async function handleSchoolSignup(event) {
       uploadFile(file("docProofRegistration"), "Proof of school registration"),
       uploadFile(file("docSarsTax"), "SARS tax clearance")
     ]);
-    const phases = Array.from(form.querySelectorAll('[name="phases"]:checked')).map(item => item.value).join(",");
 
+    const phases = Array.from(form.querySelectorAll('[name="phases"]:checked')).map(item => item.value).join(", ");
     button.textContent = "Creating account...";
+
     const payload = {
       userType: "school",
       firstName: values.get("firstName"),

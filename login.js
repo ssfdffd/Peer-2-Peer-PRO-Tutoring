@@ -204,7 +204,7 @@ async function handleLogin(event) {
         admin: "admin-portal.html",
         tutor: "tutor-portal.html",
         student: "student-portal.html",
-        school: "school.html"
+        school: "school-portal.html"
       };
       window.location.assign(portals[String(data.role).toLowerCase()] || "index.html");
       return;

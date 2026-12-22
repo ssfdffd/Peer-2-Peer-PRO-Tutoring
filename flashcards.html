@@ -4,9 +4,28 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Flashcard Hub | Peer-2-Peer PRO</title>
+
+<!-- FIX 1: Added Favicon Links -->
+<link rel="icon" type="image/png" href="favicon-32x32.png">
+<link rel="icon" href="favicon.ico">
+
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="flashcards.css">
+
+<!-- FIX 2: Added styles to ensure the logo image and text align perfectly -->
+<style>
+  .logo-container {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    text-decoration: none;
+    color: inherit;
+  }
+  .logo-container img {
+    display: block;
+  }
+</style>
 </head>
 <body>
 
@@ -14,8 +33,9 @@
 <div class="bg-gradient"></div>
 
 <nav class="glass-nav">
+  <!-- FIX 3: Replaced placeholder div with actual favicon image -->
   <a href="student-portal.html" class="logo-container">
-    <div class="logo-badge">P2P</div>
+    <img src="favicon.ico" alt="Brand Logo" width="32" height="32">
     <span class="logo-glow">Peer-2-Peer <span class="premium">PRO</span></span>
   </a>
   <a href="student-portal.html" class="back-button"><i class="fas fa-arrow-left"></i><span>Back</span></a>

@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Peer-2-Peer PRO | Empowering Students</title>
+    <link rel="icon" type="image/png" href="favicon-32x32.png">
     <style>
         /* =================================
            BRAND VARIABLES & RESET
@@ -58,7 +59,12 @@
             gap: 10px;
         }
 
+        /* FIX: Added flex properties to perfectly align the image and text */
         .logo {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            text-decoration: none;
             font-size: clamp(1.2rem, 3vw, 1.6rem);
             font-weight: 800;
             color: var(--white);
@@ -524,16 +530,16 @@
 
         html, body { overflow-x: hidden; max-width: 100%; }
     </style>
-      <link rel="icon" type="image/png" href="favicon-32x32.png">
 </head>
 <body>
 
     <!-- NAVBAR -->
     <nav id="navbar">
         <div class="logo-wrapper">
+            <!-- FIX: Added proper closing </span> tag and cleaned up indentation -->
             <a href="index.html" class="logo">
-                    <img src="favicon.ico" alt="Brand Logo" width="32" height="32">
-                <span> Peer-2-Peer <span class="pro-text">PRO</span>
+                <img src="favicon.ico" alt="Brand Logo" width="32" height="32">
+                <span>Peer-2-Peer <span class="pro-text">PRO</span></span>
             </a>
         </div>
         <div class="nav-right">

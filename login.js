@@ -179,6 +179,8 @@ window.handleLogout = async function() {
 // ============================================
 // ✅ LOGIN HANDLER (Redirects to school-portal.html)
 // ============================================
+
+// ✅ UPDATED LOGIN HANDLER - Saves userId and redirects correctly
 async function handleLogin(event) {
   event.preventDefault();
   const form = event.currentTarget;
@@ -200,18 +202,24 @@ async function handleLogin(event) {
       sessionStorage.setItem("p2p_role", data.role);
       sessionStorage.setItem("p2p_uniqueId", data.uniqueId);
       sessionStorage.setItem("p2p_sessionId", data.sessionId || "");
-      sessionStorage.setItem("p2p_userId", data.userId || ""); // Added for portal API calls
+      
+      // ✅ CRITICAL FIX: Save the numeric user ID so the school portal can fetch data
+      sessionStorage.setItem("p2p_userId", data.userId || "");
 
       // 🎓 Save grade and school for student portal
-      if (data.grade) sessionStorage.setItem("p2p_grade", data.grade);
-      if (data.school) sessionStorage.setItem("p2p_school", data.school);
+      if (data.grade) {
+        sessionStorage.setItem("p2p_grade", data.grade);
+      }
+      if (data.school) {
+        sessionStorage.setItem("p2p_school", data.school);
+      }
 
-      // ✅ UPDATED PORTAL REDIRECT
+      // ✅ FIXED REDIRECT: Points to school-portal.html
       const portals = {
         admin: "admin-portal.html",
         tutor: "tutor-portal.html",
         student: "student-portal.html",
-        school: "school-portal.html" // 🏫 Directs to the new school portal
+        school: "school-portal.html" 
       };
 
       window.location.assign(portals[String(data.role).toLowerCase()] || "index.html");

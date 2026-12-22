@@ -1,9 +1,7 @@
 // Peer-2-Peer PRO login and registration frontend.
-// Set API_BASE to the public URL assigned to your Cloudflare Worker.
 const API_BASE = "https://auth.peer-2-peer.co.za";
 
 document.addEventListener("DOMContentLoaded", () => {
-  // Tab switching (Student / Teacher / School)
   document.querySelectorAll(".tab-btn").forEach(button => {
     button.addEventListener("click", () => {
       document.querySelectorAll(".tab-btn").forEach(item => item.classList.remove("active"));
@@ -13,7 +11,6 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   });
 
-  // Login / Signup toggle
   document.querySelectorAll(".toggle-btn").forEach(button => {
     button.addEventListener("click", () => {
       const parent = button.closest(".tab-content");
@@ -29,7 +26,6 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   });
 
-  // Teacher form conditional fields
   const employment = document.getElementById("empStatus");
   employment?.addEventListener("change", () => {
     const group = document.getElementById("affiliatedSchoolGroup");
@@ -42,7 +38,6 @@ document.addEventListener("DOMContentLoaded", () => {
     if (group) group.style.display = citizenship.value === "false" ? "block" : "none";
   });
 
-  // Form submissions
   document.querySelectorAll('form[id$="LoginForm"]').forEach(form => form.addEventListener("submit", handleLogin));
   document.getElementById("studentSignupForm")?.addEventListener("submit", handleStudentSignup);
   document.getElementById("tutorSignupForm")?.addEventListener("submit", handleTutorSignup);
@@ -54,11 +49,7 @@ document.addEventListener("DOMContentLoaded", () => {
 // ============================================
 window.showNotification = function(message, type = "success", title = "", options = {}) {
   const overlay = document.getElementById("customNotification");
-  if (!overlay) {
-    window.alert(message);
-    options.onClose?.();
-    return;
-  }
+  if (!overlay) { window.alert(message); options.onClose?.(); return; }
   const box = overlay.querySelector(".notification-box");
   const icon = document.getElementById("notifIcon");
   const titleEl = document.getElementById("notifTitle");
@@ -82,7 +73,6 @@ window.showNotification = function(message, type = "success", title = "", option
     idWrap?.classList.remove("show");
   }
 
-  overlay.dataset.onClose = options.onClose ? "pending" : "";
   overlay.classList.add("active");
   window.__notificationOnClose = options.onClose || null;
 };
@@ -98,12 +88,8 @@ window.closeNotification = function() {
 window.copyNotifId = async function() {
   const value = document.getElementById("notifIdValue")?.textContent || "";
   const button = document.getElementById("notifCopy");
-  try {
-    await navigator.clipboard.writeText(value);
-    if (button) button.textContent = "Copied ✓";
-  } catch {
-    if (button) button.textContent = "Copy manually";
-  }
+  try { await navigator.clipboard.writeText(value); if (button) button.textContent = "Copied ✓"; }
+  catch { if (button) button.textContent = "Copy manually"; }
 };
 
 // ============================================
@@ -133,14 +119,11 @@ async function uploadFile(file, label) {
   if (!file) return null;
   const form = new FormData();
   form.append("file", file);
-  let response;
-  let data;
+  let response, data;
   try {
     response = await fetch(`${API_BASE}/api/upload`, { method: "POST", body: form });
     data = await response.json();
-  } catch {
-    throw new Error(`Could not upload ${label}. Check your connection.`);
-  }
+  } catch { throw new Error(`Could not upload ${label}. Check your connection.`); }
   if (!response.ok || !data.success) throw new Error(data.error || `Could not upload ${label}.`);
   return data.fileName;
 }
@@ -169,18 +152,14 @@ function showAccountCreated(form, result, roleWord) {
 window.handleLogout = async function() {
   const email = sessionStorage.getItem("p2p_email");
   const sessionId = sessionStorage.getItem("p2p_sessionId");
-  try {
-    if (email && sessionId) await postJSON("/api/logout", { email, sessionId });
-  } catch {}
+  try { if (email && sessionId) await postJSON("/api/logout", { email, sessionId }); } catch {}
   sessionStorage.clear();
   window.location.href = "login.html";
 };
 
 // ============================================
-// ✅ LOGIN HANDLER (Redirects to school-portal.html)
+// ✅ LOGIN HANDLER — FIXED
 // ============================================
-
-// ✅ UPDATED LOGIN HANDLER - Saves userId and redirects correctly
 async function handleLogin(event) {
   event.preventDefault();
   const form = event.currentTarget;
@@ -196,39 +175,52 @@ async function handleLogin(event) {
     const { response, data } = await postJSON("/api/login", { identifier, password });
 
     if (response.ok && data.success) {
-      // Save all user data to sessionStorage
-      sessionStorage.setItem("p2p_email", data.email);
-      sessionStorage.setItem("p2p_name", data.name);
-      sessionStorage.setItem("p2p_role", data.role);
-      sessionStorage.setItem("p2p_uniqueId", data.uniqueId);
+      // Persist session
+      sessionStorage.setItem("p2p_email", data.email || "");
+      sessionStorage.setItem("p2p_name", data.name || "");
+      sessionStorage.setItem("p2p_role", data.role || "");
+      sessionStorage.setItem("p2p_uniqueId", data.uniqueId || "");
       sessionStorage.setItem("p2p_sessionId", data.sessionId || "");
-      
-      // ✅ CRITICAL FIX: Save the numeric user ID so the school portal can fetch data
-      sessionStorage.setItem("p2p_userId", data.userId || "");
-      sessionStorage.setItem("p2p_token", data.token || "");
 
-      // 🎓 Save grade and school for student portal
-      if (data.grade) {
-        sessionStorage.setItem("p2p_grade", data.grade);
-      }
-      if (data.school) {
-        sessionStorage.setItem("p2p_school", data.school);
+      // ✅ CRITICAL FIX: numeric users.id required by school-portal.js
+      if (data.userId !== undefined && data.userId !== null && data.userId !== "") {
+        sessionStorage.setItem("p2p_userId", String(data.userId));
+      } else {
+        sessionStorage.removeItem("p2p_userId");
       }
 
-      // ✅ FIXED REDIRECT: Points to school-portal.html
+      if (data.grade) sessionStorage.setItem("p2p_grade", data.grade);
+      if (data.school) sessionStorage.setItem("p2p_school", data.school);
+
+      const role = String(data.role || "").toLowerCase();
+
+      // Guard: school users MUST have a numeric userId to open the portal
+      if (role === "school" && !sessionStorage.getItem("p2p_userId")) {
+        window.showNotification(
+          "Login succeeded but the server did not return your user ID. Please contact support.",
+          "error", "Portal Error"
+        );
+        button.disabled = false;
+        button.textContent = originalText || "Login";
+        return;
+      }
+
       const portals = {
         admin: "admin-portal.html",
         tutor: "tutor-portal.html",
         student: "student-portal.html",
-        school: "school-portal.html" 
+        school: "school-portal.html"
       };
 
-      window.location.assign(portals[String(data.role).toLowerCase()] || "index.html");
+      window.location.assign(portals[role] || "index.html");
       return;
     }
 
-    window.showNotification(data.error || "Login failed.", response.status === 403 ? "pending" : "error",
-      response.status === 403 ? "Awaiting Approval" : "Login Failed");
+    window.showNotification(
+      data.error || "Login failed.",
+      response.status === 403 ? "pending" : "error",
+      response.status === 403 ? "Awaiting Approval" : "Login Failed"
+    );
   } catch (error) {
     window.showNotification(error.message || "Unable to connect to the server.", "error", "Connection Error");
   } finally {
@@ -261,22 +253,14 @@ async function handleStudentSignup(event) {
   const values = new FormData(form);
   const payload = {
     userType: "student",
-    firstName: values.get("firstName"),
-    lastName: values.get("lastName"),
-    age: values.get("age"),
-    phoneNumber: values.get("phoneNumber"),
-    schoolName: values.get("schoolName"),
-    grade: values.get("grade"),
-    email: values.get("email"),
-    password,
-    guardianName: values.get("guardianName"),
-    guardianSurname: values.get("guardianSurname"),
-    guardianDob: values.get("guardianDob"),
-    guardianHouse: values.get("guardianHouse"),
-    guardianStreet: values.get("guardianStreet"),
-    guardianSuburb: values.get("guardianSuburb"),
-    guardianCity: values.get("guardianCity"),
-    guardianPostal: values.get("guardianPostal"),
+    firstName: values.get("firstName"), lastName: values.get("lastName"),
+    age: values.get("age"), phoneNumber: values.get("phoneNumber"),
+    schoolName: values.get("schoolName"), grade: values.get("grade"),
+    email: values.get("email"), password,
+    guardianName: values.get("guardianName"), guardianSurname: values.get("guardianSurname"),
+    guardianDob: values.get("guardianDob"), guardianHouse: values.get("guardianHouse"),
+    guardianStreet: values.get("guardianStreet"), guardianSuburb: values.get("guardianSuburb"),
+    guardianCity: values.get("guardianCity"), guardianPostal: values.get("guardianPostal"),
     agreeTerms: values.get("agreeTerms") === "on",
     agreePopia: values.get("agreePopia") === "on",
     agreeCommercial: values.get("agreeCommercial") === "on"
@@ -340,19 +324,13 @@ async function handleTutorSignup(event) {
     button.textContent = "Creating account...";
     const payload = {
       userType: "tutor",
-      firstName: values.get("firstName"),
-      lastName: values.get("lastName"),
-      age: values.get("age"),
-      phoneNumber: phone,
-      email: values.get("email"),
-      password: values.get("password"),
-      idNumber: values.get("idNumber"),
+      firstName: values.get("firstName"), lastName: values.get("lastName"),
+      age: values.get("age"), phoneNumber: phone, email: values.get("email"),
+      password: values.get("password"), idNumber: values.get("idNumber"),
       employmentStatus: values.get("employmentStatus"),
       affiliatedInstitution: values.get("affiliatedInstitution"),
-      addressHouse: values.get("addressHouse"),
-      addressStreet: values.get("addressStreet"),
-      addressSuburb: values.get("addressSuburb"),
-      addressCity: values.get("addressCity"),
+      addressHouse: values.get("addressHouse"), addressStreet: values.get("addressStreet"),
+      addressSuburb: values.get("addressSuburb"), addressCity: values.get("addressCity"),
       addressPostal: values.get("addressPostal"),
       emergencyContactName: values.get("emergencyContactName"),
       emergencyContactNumber: emergencyPhone,
@@ -405,13 +383,10 @@ async function handleSchoolSignup(event) {
 
     const payload = {
       userType: "school",
-      firstName: values.get("firstName"),
-      lastName: values.get("lastName"),
-      phoneNumber: values.get("phoneNumber"),
-      email: values.get("email"),
+      firstName: values.get("firstName"), lastName: values.get("lastName"),
+      phoneNumber: values.get("phoneNumber"), email: values.get("email"),
       password: values.get("password"),
-      schoolName: values.get("schoolName"),
-      emisNumber: values.get("emisNumber"),
+      schoolName: values.get("schoolName"), emisNumber: values.get("emisNumber"),
       schoolType: values.get("schoolType"),
       physicalAddress: values.get("physicalAddress"),
       districtAddress: values.get("districtAddress"),

@@ -6,22 +6,41 @@
   <meta name="theme-color" content="#000033">
   <title>Tutor Portal | Peer-2-Peer PRO</title>
 
+  <!-- FIX 1: Added Favicon Links -->
+  <link rel="icon" type="image/png" href="favicon-32x32.png">
+  <link rel="icon" href="favicon.ico">
+
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 
   <link rel="stylesheet" href="tutor.css">
+
+  <!-- FIX 2: Added styles to ensure the logo image and text align perfectly -->
+  <style>
+    .logo-container {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-decoration: none;
+      color: inherit;
+    }
+    .logo-container img {
+      display: block;
+    }
+  </style>
 </head>
 <body>
   <canvas id="bgCanvas"></canvas>
   <div class="bg-gradient"></div>
 
+  <!-- FIX 3: Updated navbar to use the actual favicon image and made it a clickable link -->
   <nav class="glass-nav">
-    <div class="logo-container">
-      <div class="logo-badge">P2P</div>
+    <a href="index.html" class="logo-container">
+      <img src="favicon.ico" alt="Brand Logo" width="32" height="32">
       <span class="logo-glow">Tutor <span class="premium">Portal</span></span>
-    </div>
+    </a>
 
     <div class="nav-right">
       <div class="user-profile">

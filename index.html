@@ -1,142 +1,1787 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Peer-2-Peer PRO - Empowering Students Through Peer-to-Peer Learning">
-  <title>Peer-2-Peer PRO</title>
-  <link rel="stylesheet" href="home.css">
-  <link rel="icon" href="favicon.ico">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Peer-2-Peer PRO | Empowering Students</title>
+    <style>
+        /* =================================
+           BRAND VARIABLES & RESET
+           ================================= */
+        :root {
+            --navy-bg: #000033;
+            --pro-green: #32cd32;
+            --sky-blue: #7fdff0;
+            --white: #ffffff;
+            --light-bg: #f4f7f9;
+            --border-color: rgba(127, 223, 240, 0.2);
+            --transition-speed: 0.3s;
+            --shadow-medium: 0 6px 20px rgba(0, 0, 0, 0.12);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            line-height: 1.6;
+            color: var(--white);
+            overflow-x: hidden;
+            width: 100%;
+            background-color: var(--navy-bg);
+        }
+
+        a { text-decoration: none; color: inherit; transition: var(--transition-speed); }
+        ul { list-style: none; }
+        img { max-width: 100%; height: auto; display: block; }
+
+        /* =================================
+           NAVBAR
+           ================================= */
+        #navbar {
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            background-color: rgba(0, 0, 51, 0.95);
+            backdrop-filter: blur(10px);
+            border-bottom: 2px solid var(--pro-green);
+            padding: 0.8rem 4%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            min-height: 70px;
+        }
+
+        .logo-wrapper {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .logo {
+            font-size: clamp(1.2rem, 3vw, 1.6rem);
+            font-weight: 800;
+            color: var(--white);
+            letter-spacing: -0.5px;
+        }
+
+        .logo span.pro-text { color: var(--pro-green); }
+
+        .nav-right {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .auth-btn {
+            padding: 0.6rem 1.4rem;
+            border-radius: 50px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all var(--transition-speed) ease;
+            white-space: nowrap;
+        }
+
+        .login {
+            background: transparent;
+            color: var(--white);
+            border: 2px solid var(--sky-blue);
+        }
+
+        .login:hover {
+            background: var(--sky-blue);
+            color: var(--navy-bg);
+            transform: translateY(-2px);
+        }
+
+        .signup {
+            background: var(--pro-green);
+            color: var(--navy-bg);
+            border: 2px solid var(--pro-green);
+        }
+
+        .signup:hover {
+            background: #28b528;
+            border-color: #28b528;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(50, 205, 50, 0.4);
+        }
+
+        .menu-toggle {
+            display: none;
+            font-size: 1.8rem;
+            color: var(--white);
+            background: none;
+            border: none;
+            cursor: pointer;
+            padding: 5px;
+        }
+
+        /* =================================
+           SIDE MENU (MOBILE)
+           ================================= */
+        .side-nav {
+            height: 100vh;
+            width: 0;
+            position: fixed;
+            z-index: 1100;
+            top: 0;
+            right: 0;
+            background-color: var(--navy-bg);
+            overflow-x: hidden;
+            transition: width 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            padding-top: 80px;
+            border-left: 3px solid var(--pro-green);
+            box-shadow: -5px 0 30px rgba(0, 0, 0, 0.5);
+        }
+
+        .side-nav.active { width: 280px; }
+
+        .side-nav a {
+            padding: 16px 30px;
+            font-size: 1.1rem;
+            color: var(--white);
+            display: flex;
+            align-items: center;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            transition: all 0.3s ease;
+        }
+
+        .side-nav a:hover {
+            background-color: rgba(50, 205, 50, 0.1);
+            color: var(--pro-green);
+            padding-left: 40px;
+        }
+
+        .close-btn {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            font-size: 2rem;
+            color: var(--sky-blue);
+            cursor: pointer;
+            background: none;
+            border: none;
+            transition: transform 0.3s;
+        }
+
+        .close-btn:hover { transform: rotate(90deg); }
+
+        .menu-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.7);
+            z-index: 1050;
+            backdrop-filter: blur(4px);
+        }
+
+        .menu-overlay.active { display: block; }
+
+        /* =================================
+           HERO SECTION WITH PARTICLE RAYS
+           ================================= */
+        .hero {
+            position: relative;
+            min-height: 85vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 2rem 5%;
+            overflow: hidden;
+            background-color: var(--navy-bg);
+        }
+
+        /* Background Slider */
+        .hero-bg-slider {
+            position: absolute;
+            inset: 0;
+            z-index: 0;
+            opacity: 0.4;
+        }
+
+        .hero-bg-slide {
+            position: absolute;
+            inset: 0;
+            background-size: cover;
+            background-position: center;
+            opacity: 0;
+            animation: bgFade 15s infinite ease-in-out;
+        }
+
+        .hero-bg-slide:nth-child(1) { background-image: url('hero.jpeg'); animation-delay: 0s; }
+        .hero-bg-slide:nth-child(2) { background-image: url('hero2.jpeg'); animation-delay: 5s; }
+        .hero-bg-slide:nth-child(3) { background-image: url('hero3.jpeg'); animation-delay: 10s; }
+
+        @keyframes bgFade {
+            0%, 30% { opacity: 0.4; }
+            33%, 63% { opacity: 0; }
+            66%, 96% { opacity: 0; }
+            100% { opacity: 0.4; }
+        }
+
+        /* Particle Rays Container */
+        .particle-rays-container {
+            position: absolute;
+            inset: 0;
+            z-index: 1;
+            pointer-events: none;
+        }
+
+        .hero-content {
+            position: relative;
+            z-index: 2;
+            max-width: 850px;
+            padding: 2.5rem;
+            border-radius: 24px;
+            background: rgba(0, 0, 51, 0.4);
+            backdrop-filter: blur(16px);
+            border: 1px solid rgba(127, 223, 240, 0.15);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+        }
+
+        .hero-content h1 {
+            font-size: clamp(2rem, 5vw, 3.5rem);
+            margin-bottom: 1rem;
+            font-weight: 800;
+            line-height: 1.15;
+            background: linear-gradient(135deg, var(--white) 0%, var(--sky-blue) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .hero-content p {
+            font-size: clamp(1rem, 2.5vw, 1.3rem);
+            opacity: 0.9;
+            margin-bottom: 2rem;
+            color: rgba(255, 255, 255, 0.85);
+        }
+
+        /* =================================
+           STAR BORDER BUTTON STYLES
+           ================================= */
+        .star-border {
+            position: relative;
+            isolation: isolate;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            margin: 0;
+            padding: 1rem 2rem;
+            border: 0;
+            border-radius: var(--star-border-radius);
+            background: var(--star-border-surface);
+            color: var(--star-border-text);
+            font: inherit;
+            font-weight: 700;
+            font-size: 1.1rem;
+            line-height: 1.25;
+            text-decoration: none;
+            -webkit-tap-highlight-color: transparent;
+            cursor: pointer;
+        }
+
+        .star-border::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            z-index: -1;
+            border-radius: inherit;
+            box-shadow: inset 0 0 0 var(--star-border-thickness) var(--star-border-track);
+            pointer-events: none;
+        }
+
+        .star-border__light {
+            position: absolute;
+            top: -48px;
+            left: -48px;
+            z-index: -1;
+            width: calc(100% + 96px);
+            height: calc(100% + 96px);
+            pointer-events: none;
+        }
+
+        .star-border:focus-visible {
+            outline: 2px solid var(--sky-blue);
+            outline-offset: 3px;
+        }
+
+        /* =================================
+           CIRCULAR CAROUSEL SECTION
+           ================================= */
+        .carousel-section {
+            padding: 4rem 4%;
+            background: linear-gradient(180deg, var(--navy-bg) 0%, #000022 100%);
+            text-align: center;
+        }
+
+        .carousel-section h2 {
+            font-size: clamp(1.5rem, 4vw, 2.2rem);
+            margin-bottom: 0.5rem;
+            color: var(--sky-blue);
+        }
+
+        .carousel-section > p {
+            color: rgba(255, 255, 255, 0.6);
+            margin-bottom: 2rem;
+            font-size: 1rem;
+        }
+
+        .carousel-wrapper {
+            width: 100%;
+            max-width: 1000px;
+            height: 450px;
+            margin: 0 auto;
+            position: relative;
+        }
+
+        /* Circular Carousel Styles */
+        .circular-carousel {
+            --cc-fade: #000022;
+            --cc-radius: 16px;
+            --cc-inner: 0.4;
+            position: relative;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            outline: none;
+            touch-action: pan-y;
+            user-select: none;
+            -webkit-user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .circular-carousel[data-axis='x'] { touch-action: pan-x; }
+        .circular-carousel[data-draggable] { cursor: grab; }
+        .circular-carousel[data-dragging] { cursor: grabbing; }
+        .circular-carousel:focus-visible { box-shadow: inset 0 0 0 2px rgba(127, 223, 240, 0.5); }
+
+        .circular-carousel__view { position: absolute; inset: 0; }
+        .circular-carousel__stage {
+            position: absolute; inset: 0;
+            display: flex; align-items: center; justify-content: center;
+            opacity: 0; transition: opacity 0.45s ease;
+        }
+        .circular-carousel[data-ready] .circular-carousel__stage { opacity: 1; }
+
+        .circular-carousel__camera,
+        .circular-carousel__ring,
+        .circular-carousel__card {
+            width: 0; height: 0;
+            transform-style: preserve-3d;
+        }
+
+        .circular-carousel__camera { position: relative; }
+        .circular-carousel__ring,
+        .circular-carousel__card { position: absolute; left: 0; top: 0; }
+
+        .circular-carousel__tile {
+            position: absolute;
+            outline: 1px solid transparent;
+            backface-visibility: hidden;
+            -webkit-backface-visibility: hidden;
+        }
+
+        .circular-carousel__frame {
+            position: absolute; left: 0; top: 0;
+            width: 100%; overflow: hidden;
+            border: 2px solid rgba(127, 223, 240, 0.2);
+        }
+
+        .circular-carousel__photo {
+            position: absolute; display: block;
+            max-width: none; object-fit: cover;
+            pointer-events: none; user-select: none;
+        }
+
+        .circular-carousel__shade,
+        .circular-carousel__inner {
+            position: absolute; inset: 0; pointer-events: none;
+        }
+
+        .circular-carousel__shade {
+            background: var(--cc-fade);
+            opacity: var(--cc-depth, 0);
+        }
+
+        .circular-carousel__inner {
+            background: #000022;
+            opacity: var(--cc-inner);
+        }
+
+        .circular-carousel__caption {
+            position: absolute; left: 0; right: 0; bottom: 22px;
+            display: flex; flex-direction: column; align-items: center;
+            gap: 6px; padding: 0 16px;
+            color: var(--white); text-align: center;
+            pointer-events: none;
+        }
+
+        .circular-carousel__title {
+            font-size: 15px; font-weight: 600;
+            color: var(--sky-blue);
+        }
+
+        .circular-carousel__subtitle {
+            font-weight: 400; opacity: 0.6;
+            display: block; font-size: 13px;
+        }
+
+        .circular-carousel__count {
+            display: inline-flex; align-items: center; gap: 3px;
+            font-size: 12px; font-variant-numeric: tabular-nums;
+            opacity: 0.5;
+        }
+
+        .circular-carousel__live {
+            position: absolute; width: 1px; height: 1px;
+            overflow: hidden; clip: rect(0 0 0 0);
+            white-space: nowrap;
+        }
+
+        /* =================================
+           FOOTER
+           ================================= */
+        .footer {
+            background-color: var(--navy-bg);
+            color: var(--white);
+            padding: 3rem 4% 1.5rem;
+            border-top: 3px solid var(--pro-green);
+        }
+
+        .footer-inner {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 2.5rem;
+        }
+
+        .footer-box h4 {
+            font-size: 1.1rem;
+            margin-bottom: 1.2rem;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            color: var(--pro-green);
+            position: relative;
+            padding-bottom: 10px;
+        }
+
+        .footer-box h4::after {
+            content: '';
+            position: absolute;
+            left: 0; bottom: 0;
+            width: 40px; height: 3px;
+            background-color: var(--pro-green);
+            border-radius: 2px;
+        }
+
+        .footer-box p,
+        .footer-box a {
+            font-size: 0.95rem;
+            margin: 10px 0;
+            color: rgba(255, 255, 255, 0.8);
+            display: block;
+            transition: all 0.3s ease;
+        }
+
+        .footer-box a:hover {
+            color: var(--pro-green);
+            padding-left: 8px;
+        }
+
+        .footer-bottom {
+            margin-top: 2.5rem;
+            padding-top: 1.5rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            text-align: center;
+            font-size: 0.85rem;
+            color: rgba(255, 255, 255, 0.5);
+        }
+
+        /* =================================
+           RESPONSIVE BREAKPOINTS
+           ================================= */
+        @media (max-width: 768px) {
+            .menu-toggle { display: block !important; }
+            .auth-btn { display: none !important; }
+            
+            .hero { min-height: 70vh; padding: 1.5rem 4%; }
+            .hero-content { padding: 1.5rem; }
+            
+            .carousel-wrapper { height: 350px; }
+            
+            .footer-inner { grid-template-columns: 1fr; gap: 2rem; }
+        }
+
+        @media (min-width: 769px) {
+            .menu-toggle { display: none !important; }
+            .auth-btn { display: inline-block !important; }
+            .side-nav { display: none !important; }
+            .menu-overlay { display: none !important; }
+        }
+
+        @media (max-width: 480px) {
+            #navbar { padding: 0.6rem 3%; min-height: 60px; }
+            .logo { font-size: 1rem; }
+            .hero-content h1 { font-size: 1.8rem; }
+            .carousel-wrapper { height: 300px; }
+            .star-border { padding: 0.8rem 1.5rem; font-size: 1rem; }
+        }
+
+        /* Touch device optimizations */
+        @media (hover: none) and (pointer: coarse) {
+            .star-border, .menu-toggle, .side-nav a {
+                -webkit-tap-highlight-color: transparent;
+            }
+        }
+
+        html, body { overflow-x: hidden; max-width: 100%; }
+    </style>
 </head>
-
 <body>
-  <!-- Navigation Bar -->
-  <nav id="navbar">
-    <a href="index.html" class="logo">
-      <img src="favicon.ico" alt="Logo">
-      <span>Peer-2-Peer <span class="pro-text">PRO</span></span>
-    </a>
 
-    <div class="nav-right">
-      <a href="login.html" class="auth-btn login">Login</a>
-      <!-- ✅ Sign Up linked to the new registration page -->
-      <a href="registration.html" class="auth-btn signup">Sign Up</a>
-      <button class="menu-toggle" id="menuToggle" aria-label="Toggle Menu">☰</button>
-    </div>
-  </nav>
+    <!-- NAVBAR -->
+    <nav id="navbar">
+        <div class="logo-wrapper">
+            <a href="index.html" class="logo">
+                Peer-2-Peer <span class="pro-text">PRO</span>
+            </a>
+        </div>
+        <div class="nav-right">
+            <a href="login.html" class="auth-btn login">Log In</a>
+            <a href="login.html" class="auth-btn signup">Sign Up</a>
+            <button class="menu-toggle" aria-label="Open menu">☰</button>
+        </div>
+    </nav>
 
-  <!-- Side Menu for Mobile -->
-  <div class="menu-overlay" id="menuOverlay"></div>
-  <div class="side-nav" id="sideNav">
-    <a href="javascript:void(0)" class="close-btn" id="closeBtn">×</a>
-    <ul>
-      <li><a href="index.html">Home</a></li>
-      <li><a href="login.html">Log In</a></li>
-      <!-- ✅ Separate Sign Up link on mobile -->
-      <li><a href="registration.html">Sign Up</a></li>
-    </ul>
-  </div>
+    <!-- SIDE NAVIGATION -->
+    <div class="menu-overlay"></div>
+    <aside class="side-nav">
+        <button class="close-btn" aria-label="Close menu">×</button>
+        <ul>
+            <li><a href="index.html">Home</a></li>
+            <li><a href="login.html">Log In</a></li>
+            <li><a href="login.html">Student Sign Up</a></li>
+            <li><a href="login.html">Teacher Sign Up</a></li>
+            <li><a href="login.html">School Sign Up</a></li>
+        </ul>
+    </aside>
 
-  <!-- Hero Section -->
-  <section class="hero">
-    <div class="hero-content">
-      <h1>Empowering Students Through Peer-to-Peer Learning</h1>
-      <p>A smarter, more relatable way to learn.</p>
-      <!-- ✅ Hero CTA also routes to registration -->
-      <a href="registration.html" class="hero-cta">Get Started Free</a>
-    </div>
-  </section>
+    <!-- HERO SECTION -->
+    <section class="hero">
+        <!-- Background Image Slider -->
+        <div class="hero-bg-slider">
+            <div class="hero-bg-slide"></div>
+            <div class="hero-bg-slide"></div>
+            <div class="hero-bg-slide"></div>
+        </div>
 
-  <!-- Carousel Section -->
-  <section class="logos-carousel-section">
-    <h2>What we offer</h2>
-    <p>Join Peer-2-Peer Pro and become something bigger.</p>
-    <div class="logos-track">
-      <!-- ✅ Images wrapped in <a> so the links actually work -->
-      <a href="https://wa.me/27732792426" target="_blank" rel="noopener">
-        <img src="peer1.png" alt="Partner 1" class="logo-item">
-      </a>
-      <a href="https://wa.me/27732792426" target="_blank" rel="noopener">
-        <img src="peer2.png" alt="Partner 2" class="logo-item">
-      </a>
-      <a href="https://wa.me/27732792426" target="_blank" rel="noopener">
-        <img src="peer3.png" alt="Partner 3" class="logo-item">
-      </a>
-      <a href="https://wa.me/27732792426" target="_blank" rel="noopener">
-        <img src="peer3.png" alt="Partner 4" class="logo-item">
-      </a>
-      <a href="https://wa.me/27732792426" target="_blank" rel="noopener">
-        <img src="peer4.png" alt="Partner 5" class="logo-item">
-      </a>
-      <!-- Duplicate for seamless scroll -->
-      <a href="https://wa.me/27732792426" target="_blank" rel="noopener">
-        <img src="peer1.png" alt="Partner 1" class="logo-item">
-      </a>
-      <a href="https://wa.me/27732792426" target="_blank" rel="noopener">
-        <img src="peer2.png" alt="Partner 2" class="logo-item">
-      </a>
-      <a href="https://wa.me/27732792426" target="_blank" rel="noopener">
-        <img src="peer3.png" alt="Partner 3" class="logo-item">
-      </a>
-      <a href="https://wa.me/27732792426" target="_blank" rel="noopener">
-        <img src="peer3.png" alt="Partner 4" class="logo-item">
-      </a>
-      <a href="https://wa.me/27732792426" target="_blank" rel="noopener">
-        <img src="peer4.png" alt="Partner 5" class="logo-item">
-      </a>
-    </div>
-  </section>
+        <!-- Particle Rays Effect -->
+        <canvas id="particleRaysCanvas" class="particle-rays-container" aria-hidden="true"></canvas>
 
-  <!-- Footer -->
-  <footer class="footer">
-    <div class="footer-inner">
-      <div class="footer-box">
-        <h4>Contact</h4>
-        <a href="mailto:admin@peer-2-peer.co.za">admin@peer-2-peer.co.za</a>
-        <a href="https://wa.me/27732792426" target="_blank" rel="noopener">WhatsApp Us</a>
-      </div>
-      <div class="footer-box">
-        <h4>Join Us</h4>
-        <a href="registration.html">Student Sign Up</a>
-        <a href="registration.html#teacher">Teacher Sign Up</a>
-        <a href="registration.html#school">School Sign Up</a>
-      </div>
-      <p>© 2026 Peer-2-Peer PRO</p>
-      <p>Empowering Education Through Seamless Connection | All Rights Reserved.</p>
-    </div>
-  </footer>
+        <div class="hero-content">
+            <h1>Empowering Students Through Peer-to-Peer Learning</h1>
+            <p>A smarter, more relatable way to learn. Connect with peers, share knowledge, and grow together.</p>
+            <a href="login.html" 
+               class="star-border" 
+               id="starBorderBtn"
+               style="--star-border-radius: 50px; --star-border-thickness: 2px; --star-border-surface: rgba(50, 205, 50, 0.15); --star-border-text: #ffffff; --star-border-track: rgba(127, 223, 240, 0.3);">
+                Get Started Free
+            </a>
+        </div>
+    </section>
 
-  <!-- JavaScript for Mobile Menu -->
-  <script>
-    const menuToggle = document.getElementById('menuToggle');
-    const sideNav = document.getElementById('sideNav');
-    const closeBtn = document.getElementById('closeBtn');
-    const menuOverlay = document.getElementById('menuOverlay');
+    <!-- CIRCULAR CAROUSEL SECTION -->
+    <section class="carousel-section">
+        <h2>What We Offer</h2>
+        <p>Join Peer-2-Peer Pro and become something bigger.</p>
+        <div class="carousel-wrapper">
+            <div id="circularCarousel" 
+                 data-preset="orbit" 
+                 data-intro="rise" 
+                 data-card-width="200" 
+                 data-aspect-ratio="1" 
+                 data-speed="10" 
+                 data-captions="false"
+                 data-autoplay="drift"
+                 data-direction="left"
+                 data-draggable="true"
+                 data-momentum="0.6"
+                 data-snap="true"
+                 data-pause-on-hover="true"
+                 data-parallax="0.3"
+                 data-stretch="0.5"
+                 data-depth-fade="0.55"
+                 data-corner-radius="16"
+                 data-gap="20">
+                <!-- Items injected via JS -->
+            </div>
+        </div>
+    </section>
 
-    menuToggle.addEventListener('click', () => {
-      sideNav.classList.add('active');
-      menuOverlay.classList.add('active');
-      document.body.style.overflow = 'hidden';
-    });
+    <!-- FOOTER -->
+    <footer class="footer">
+        <div class="footer-inner">
+            <div class="footer-box">
+                <h4>Contact</h4>
+                <a href="mailto:admin@peer-2-peer.co.za">admin@peer-2-peer.co.za</a>
+                <a href="https://wa.me/27732792426" target="_blank" rel="noopener">WhatsApp Us</a>
+            </div>
+            <div class="footer-box">
+                <h4>Join Us</h4>
+                <a href="login.html">Student Sign Up</a>
+                <a href="login.html">Teacher Sign Up</a>
+                <a href="login.html">School Sign Up</a>
+            </div>
+            <div class="footer-box">
+                <h4>About</h4>
+                <p>Empowering Education Through Seamless Connection. Building a community where every student can teach and learn.</p>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            © 2026 Peer-2-Peer PRO | All Rights Reserved.
+        </div>
+    </footer>
 
-    function closeMenu() {
-      sideNav.classList.remove('active');
-      menuOverlay.classList.remove('active');
-      document.body.style.overflow = 'auto';
-    }
+    <script>
+        /* ============================================
+           UTILITY FUNCTIONS
+           ============================================ */
+        const clamp = (v, min, max) => Math.min(max, Math.max(min, v));
+        const wrap = (v, total) => ((v % total) + total) % total;
+        const easeOut = t => 1 - Math.pow(1 - t, 4);
+        const easeOutQuint = t => 1 - Math.pow(1 - t, 5);
+        const TAU = Math.PI * 2;
+        const TO_RAD = Math.PI / 180;
 
-    closeBtn.addEventListener('click', closeMenu);
-    menuOverlay.addEventListener('click', closeMenu);
+        function rgb(hex) {
+            const raw = hex.replace(/^#/, '');
+            const value = parseInt(raw.length === 3 ? raw.replace(/./g, '$&$&') : raw, 16);
+            return [((value >> 16) & 255) / 255, ((value >> 8) & 255) / 255, (value & 255) / 255];
+        }
 
-    document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape' && sideNav.classList.contains('active')) closeMenu();
-    });
+        /* ============================================
+           MOBILE MENU TOGGLE
+           ============================================ */
+        const menuToggle = document.querySelector('.menu-toggle');
+        const sideNav = document.querySelector('.side-nav');
+        const closeBtn = document.querySelector('.close-btn');
+        const overlay = document.querySelector('.menu-overlay');
 
-    document.querySelectorAll('.side-nav a:not(.close-btn)').forEach(link => {
-      link.addEventListener('click', closeMenu);
-    });
-  </script>
+        function openMenu() {
+            sideNav.classList.add('active');
+            overlay.classList.add('active');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeMenu() {
+            sideNav.classList.remove('active');
+            overlay.classList.remove('active');
+            document.body.style.overflow = '';
+        }
+
+        menuToggle.addEventListener('click', openMenu);
+        closeBtn.addEventListener('click', closeMenu);
+        overlay.addEventListener('click', closeMenu);
+
+        // Close menu when clicking nav links on mobile
+        sideNav.querySelectorAll('a').forEach(link => {
+            link.addEventListener('click', closeMenu);
+        });
+
+        /* ============================================
+           STAR BORDER COMPONENT (Vanilla JS)
+           ============================================ */
+        (function initStarBorder() {
+            const btn = document.getElementById('starBorderBtn');
+            if (!btn) return;
+
+            const canvas = document.createElement('canvas');
+            canvas.className = 'star-border__light';
+            canvas.setAttribute('aria-hidden', 'true');
+            btn.insertBefore(canvas, btn.firstChild);
+
+            const ctx = canvas.getContext('2d');
+            const BLEED = 48;
+            let raf = 0;
+            let alive = true;
+            let resizePending = false;
+
+            const settings = {
+                color: '#32cd32',
+                trailColor: '#7fdff0',
+                duration: 4,
+                thickness: 2,
+                radius: 50,
+                trailLength: 0.3,
+                stars: 1,
+                glow: 0.6,
+                sparkle: false,
+                direction: 1,
+                hover: 'lap',
+                clickPulse: true,
+                light: false
+            };
+
+            const state = {
+                width: 0, height: 0, dpr: 1, phase: 0, velocity: 0,
+                motion: 0, lap: -1, time: 0, reveal: 1, boost: 0,
+                flash: 0, emit: 0, hovered: false, focused: false,
+                pointerX: 0, pointerY: 0, visible: true
+            };
+
+            const pulses = [];
+            const dust = [];
+            const colors = { head: rgb(settings.color), tail: rgb(settings.trailColor) };
+
+            function outline(w, h, r) {
+                r = Math.max(0, Math.min(r, w / 2, h / 2));
+                const arc = (Math.PI * r) / 2;
+                const across = Math.max(0, w - 2 * r);
+                const down = Math.max(0, h - 2 * r);
+                const segments = [
+                    { length: across, x: r, y: 0, dx: 1, dy: 0, angle: null },
+                    { length: arc, x: w - r, y: r, dx: 0, dy: 0, angle: -Math.PI / 2 },
+                    { length: down, x: w, y: r, dx: 0, dy: 1, angle: null },
+                    { length: arc, x: w - r, y: h - r, dx: 0, dy: 0, angle: 0 },
+                    { length: across, x: w - r, y: h, dx: -1, dy: 0, angle: null },
+                    { length: arc, x: r, y: h - r, dx: 0, dy: 0, angle: Math.PI / 2 },
+                    { length: down, x: 0, y: h - r, dx: 0, dy: -1, angle: null },
+                    { length: arc, x: r, y: r, dx: 0, dy: 0, angle: Math.PI }
+                ];
+                return {
+                    r, segments,
+                    total: Math.max(1, segments.reduce((s, seg) => s + seg.length, 0))
+                };
+            }
+
+            const point = { x: 0, y: 0, nx: 0, ny: -1 };
+
+            function pointAt(shape, dist, pt) {
+                let s = wrap(dist, shape.total);
+                for (const seg of shape.segments) {
+                    if (seg.length > 0 && s <= seg.length) {
+                        if (seg.angle === null) {
+                            pt.x = seg.x + seg.dx * s;
+                            pt.y = seg.y + seg.dy * s;
+                            pt.nx = seg.dy;
+                            pt.ny = -seg.dx;
+                        } else {
+                            const angle = seg.angle + s / shape.r;
+                            pt.nx = Math.cos(angle);
+                            pt.ny = Math.sin(angle);
+                            pt.x = seg.x + pt.nx * shape.r;
+                            pt.y = seg.y + pt.ny * shape.r;
+                        }
+                        return pt;
+                    }
+                    s -= seg.length;
+                }
+                return pt;
+            }
+
+            function mix(a, b, t) {
+                return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
+            }
+
+            function rgba(rgbArr, alpha) {
+                return `rgba(${Math.round(rgbArr[0])}, ${Math.round(rgbArr[1])}, ${Math.round(rgbArr[2])}, ${clamp(alpha, 0, 1).toFixed(3)})`;
+            }
+
+            function stroke(x1, y1, x2, y2, w, style) {
+                ctx.lineWidth = w;
+                ctx.strokeStyle = style;
+                ctx.beginPath();
+                ctx.moveTo(x1, y1);
+                ctx.lineTo(x2, y2);
+                ctx.stroke();
+            }
+
+            function drawTrail(s, shape, head, length, sign, intensity) {
+                if (length < 0.5 || intensity <= 0) return;
+                const steps = clamp(Math.ceil(length / 2), 2, 90);
+                pointAt(shape, head, point);
+                let px = point.x, py = point.y;
+                for (let i = 1; i <= steps; i++) {
+                    pointAt(shape, head - sign * length * (i / steps), point);
+                    const u = 1 - (i - 0.5) / steps;
+                    const fade = u * u * intensity;
+                    let tone = mix(colors.tail, colors.head, u);
+                    if (!s.light) tone = mix(tone, [255, 255, 255], u ** 6 * 0.65);
+                    stroke(px, py, point.x, point.y, 2 + 6 * s.glow, rgba(tone, fade * (s.light ? 0.1 : 0.2) * s.glow));
+                    stroke(px, py, point.x, point.y, s.thickness, rgba(tone, fade));
+                    px = point.x; py = point.y;
+                }
+            }
+
+            function drawHead(s, x, y, intensity, twinkle) {
+                if (intensity <= 0) return;
+                const reach = (12 + 40 * s.glow) * (s.light ? 0.6 : 1);
+                const bloom = ctx.createRadialGradient(x, y, 0, x, y, reach);
+                const strength = (s.light ? 0.08 : 0.4) * s.glow * intensity;
+                bloom.addColorStop(0, rgba(colors.head, strength));
+                bloom.addColorStop(0.2, rgba(colors.head, strength * 0.4));
+                bloom.addColorStop(0.5, rgba(colors.head, strength * 0.1));
+                bloom.addColorStop(1, rgba(colors.head, 0));
+                ctx.fillStyle = bloom;
+                ctx.fillRect(x - reach, y - reach, reach * 2, reach * 2);
+            }
+
+            function draw(s, shape) {
+                ctx.setTransform(1, 0, 0, 1, 0, 0);
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                if (state.width < 2 || state.height < 2) return;
+                const offset = (BLEED + s.thickness / 2) * state.dpr;
+                ctx.setTransform(state.dpr, 0, 0, state.dpr, offset, offset);
+                ctx.globalCompositeOperation = s.light ? 'source-over' : 'lighter';
+                ctx.lineCap = 'butt';
+
+                const total = shape.total;
+                const spacing = total / s.stars;
+                const speed = Math.abs(state.motion);
+                const sign = state.motion >= 0 ? 1 : -1;
+                const span = s.trailLength * s.duration;
+                const length = Math.min(speed * span, spacing * 0.92, total * 0.6);
+                const intensity = state.reveal * (1 + 0.4 * state.boost + 0.6 * state.flash);
+
+                const ring = state.flash * (s.light ? 0.18 : 0.32) + state.boost * state.reveal * (s.light ? 0.07 : 0.12);
+                if (ring > 0.005) {
+                    ctx.lineWidth = s.thickness + 2 * s.glow;
+                    ctx.strokeStyle = rgba(colors.head, ring);
+                    ctx.beginPath();
+                    ctx.roundRect(0, 0, Math.max(1, state.width - s.thickness), Math.max(1, state.height - s.thickness), Math.max(0, shape.r));
+                    ctx.stroke();
+                }
+
+                const still = clamp(1 - speed / Math.max(1, (total / s.duration) * 0.6), 0, 1) * Math.min(1, intensity);
+                const rest = (10 + 14 * s.glow + s.thickness * 2) * still;
+                for (let i = 0; i < s.stars; i++) {
+                    const head = state.phase + i * spacing;
+                    drawTrail(s, shape, head, length, sign, Math.min(1, intensity));
+                    if (still > 0.01) {
+                        drawTrail(s, shape, head, rest, 1, still, false);
+                        drawTrail(s, shape, head, rest, -1, still, false);
+                    }
+                }
+
+                pulses.forEach(pulse => {
+                    const progress = pulse.age / 0.65;
+                    const fade = (1 - progress) ** 2;
+                    const travel = (total / 2) * (1 - (1 - Math.min(1, pulse.age / 0.5)) ** 2);
+                    const tail = Math.min(travel, total * 0.16);
+                    [1, -1].forEach(way => {
+                        const front = pulse.origin + way * travel;
+                        drawTrail(s, shape, front, tail, way, fade);
+                        pointAt(shape, front, point);
+                        drawHead(s, point.x, point.y, fade * 0.8, 0.8);
+                    });
+                });
+
+                for (let i = 0; i < s.stars; i++) {
+                    pointAt(shape, state.phase + i * spacing, point);
+                    const twinkle = 0.82 + 0.18 * Math.sin(state.time * 6.1 + i * 2.3) * Math.sin(state.time * 2.7 + i);
+                    drawHead(s, point.x, point.y, Math.min(1.3, intensity), twinkle);
+                }
+            }
+
+            let lastTime = performance.now();
+
+            function frame(now) {
+                raf = 0;
+                if (resizePending) { resizePending = false; applyMeasure(); }
+                if (!alive) return;
+                const dt = Math.min(0.05, Math.max(0.001, (now - lastTime) / 1000));
+                lastTime = now;
+                state.time += dt;
+
+                const total = outline(state.width - settings.thickness, state.height - settings.thickness, settings.radius - settings.thickness / 2).total;
+                const cruise = (settings.direction * total) / settings.duration;
+                state.velocity += (cruise - state.velocity) * (1 - Math.exp(-dt / 0.45));
+                let extra = 0;
+                if (state.lap >= 0) {
+                    const before = easeOutQuint(Math.min(1, state.lap / 0.9));
+                    state.lap += dt;
+                    extra = (easeOutQuint(Math.min(1, state.lap / 0.9)) - before) * total * settings.direction;
+                    if (state.lap >= 0.9) state.lap = -1;
+                }
+                state.motion = state.velocity + extra / dt;
+                state.phase = wrap(state.phase + state.velocity * dt + extra, total);
+                state.flash *= Math.exp(-dt / 0.22);
+
+                const shape = outline(state.width - settings.thickness, state.height - settings.thickness, settings.radius - settings.thickness / 2);
+                draw(settings, shape);
+
+                const moving = Math.abs(state.motion) > 0.05 || cruise !== 0 || state.lap >= 0;
+                if (state.visible && (moving || state.hovered || state.flash > 0.01 || pulses.length > 0)) {
+                    raf = requestAnimationFrame(frame);
+                }
+            }
+
+            function wake() {
+                if (raf || !alive || !state.visible) return;
+                lastTime = performance.now();
+                raf = requestAnimationFrame(frame);
+            }
+
+            function applyMeasure() {
+                state.width = btn.offsetWidth;
+                state.height = btn.offsetHeight;
+                state.dpr = Math.min(window.devicePixelRatio || 1, 2);
+                canvas.width = Math.max(1, Math.round((state.width + BLEED * 2) * state.dpr));
+                canvas.height = Math.max(1, Math.round((state.height + BLEED * 2) * state.dpr));
+            }
+
+            const ro = new ResizeObserver(() => { resizePending = true; wake(); });
+            ro.observe(btn);
+
+            const io = new IntersectionObserver(entries => {
+                state.visible = entries.some(e => e.isIntersecting);
+                if (state.visible) wake();
+            });
+            io.observe(btn);
+
+            btn.addEventListener('pointerenter', () => {
+                state.hovered = true;
+                if (settings.hover === 'lap' && state.lap < 0) state.lap = 0;
+                wake();
+            });
+            btn.addEventListener('pointerleave', () => { state.hovered = false; wake(); });
+            btn.addEventListener('click', () => {
+                if (settings.clickPulse) {
+                    const shape = outline(state.width - settings.thickness, state.height - settings.thickness, settings.radius - settings.thickness / 2);
+                    pulses.push({ origin: state.phase, age: 0 });
+                    if (pulses.length > 4) pulses.shift();
+                    state.flash = 1;
+                    wake();
+                }
+            });
+
+            applyMeasure();
+            wake();
+
+            // Cleanup on page unload
+            window.addEventListener('beforeunload', () => { alive = false; cancelAnimationFrame(raf); ro.disconnect(); io.disconnect(); });
+        })();
+
+        /* ============================================
+           PARTICLE RAYS COMPONENT (Vanilla JS WebGL)
+           ============================================ */
+        (function initParticleRays() {
+            const canvas = document.getElementById('particleRaysCanvas');
+            if (!canvas) return;
+
+            const gl = canvas.getContext('webgl2', { alpha: true, antialias: false, depth: false, stencil: false });
+            if (!gl) return;
+
+            const MAX_WAVES = 6;
+            const settings = {
+                color: rgb('#000033'),
+                particleColor: rgb('#32cd32'),
+                intensity: 0.8,
+                spread: 1.2,
+                length: 1,
+                originX: 0.5,
+                angle: 0,
+                rayCount: 14,
+                particleCount: 12000,
+                particleSize: 1,
+                speed: 0.7,
+                sparkle: 0.8,
+                hoverRadius: 0.16,
+                rippleStrength: 0.8,
+                rippleSpeed: 1,
+                intro: true,
+                introDuration: 1.6,
+                lightMode: false
+            };
+
+            const field = `#version 300 es
+precision highp float;
+uniform vec2 resolution; uniform vec2 source; uniform vec2 scale;
+uniform mat2 rotation; uniform float time; uniform float reveal;
+uniform float rays; uniform float intensity; uniform vec3 tint;
+uniform bool light; uniform vec4 waves[${MAX_WAVES}]; uniform int waveCount;
+float bell(float x){return exp(-x*x);}
+float hash(float n){vec3 v=fract(vec3(n)*vec3(.1031,.11369,.13787));v+=dot(v,v.yzx+19.19);return fract((v.x+v.y)*v.z);}
+float aperture(vec2 p){
+  float x=p.x*rays/(.52*max(.45,1.+2.15*p.y));
+  x+=.19*sin(1.72*x+3.8)+.08*sin(3.1*x+.24*time)-.16;
+  float slit=floor(x+.5);float seed=hash(slit+24.);
+  float shift=.09*sin(slit*4.1+time*.24)+.065*sin(time*.51+seed*31.);
+  float d=x-slit-shift;
+  float shaft=bell(d/(.14+.2*seed))+.29*bell((d-.14)*7.);
+  float flutter=.7+.30*sin(time*.46+seed*47.);
+  float edge=1.-smoothstep(.3,.50,abs(x)/rays);
+  float fringes=1.-smoothstep(.31,.49,abs(x-slit));
+  return shaft*flutter*(.58+seed)*edge*fringes;
+}
+float illumination(vec2 p,float shafts){
+  float y=max(p.y,0.);
+  float a=bell(p.x/(.127+.035*y));float b=bell(p.x/(.249+.105*y));float c=bell(p.x/(.65+.06*y));
+  float column=.71*a*bell(y*3.88)+.30*b*bell(y*1.83)+.088*c*bell(y*1.79);
+  float plume=.24*bell(p.x/(.056+.108*y))*bell((y-.36)*3.47);
+  plume+=.066*bell(p.x/.19)*bell((y-.69)*6.2);plume+=.043*bell(p.x/.08)*bell((y-.46)*12.);
+  float fan=bell(p.x/(.208+.34*y));
+  float contrast=.33-.17*bell(p.x/(.060+.14*y));
+  float streaks=(shafts-.19)*contrast*bell(y*4.65)*fan;
+  return max(0.,column+plume+streaks)*smoothstep(-.2,.0,p.y)*(1.-smoothstep(.83,1.1,y));
+}
+float opening(float y){
+  float delay=max(y,0.)*.395;float elapsed=reveal*1.6;
+  float front=smoothstep(-.065,.57,elapsed-delay);
+  float ignition=.21*bell((elapsed-.12)/.12)*bell(y/.067);
+  return mix(front+ignition,1.,smoothstep(.4,.625,elapsed))*smoothstep(0.,.075,reveal);
+}`;
+
+            const screenVertex = `#version 300 es
+void main(){vec2 p=vec2(gl_VertexID==1?3.:-1.,gl_VertexID==2?3.:-1.);gl_Position=vec4(p,0.,1.);}`;
+
+            const beamFragment = field + `
+out vec4 fragColor;
+void main(){
+  vec2 point=vec2(gl_FragCoord.x,resolution.y-gl_FragCoord.y)/resolution.y;
+  vec2 bend=vec2(0.);float pulse=0.;
+  for(int i=0;i<waveCount;i++){
+    vec2 delta=point-waves[i].xy;float r=length(delta);float t=waves[i].z-r/1.38;
+    if(t<-.25||t>.45)continue;
+    float attenuation=exp(-1.75*r);float strength=waves[i].w*attenuation;
+    float phase=(t-.032)*11.8;float bow=(1.-1.18*phase)*bell(phase)*smoothstep(0.,.045,waves[i].z);
+    bend+=delta*(.0188*strength*bow/max(r,.03));
+    pulse+=strength*attenuation*bell((t-.08)*8.)*smoothstep(-.06,.04,t);
+  }
+  vec2 p=((point-source-bend)*rotation)/scale;
+  float beam=illumination(p,aperture(p));
+  float energy=beam*opening(p.y)*intensity*(1.+.39*pulse);
+  float grain=fract(52.982*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))-.5;
+  float y=max(0.,p.y);
+  float hot=bell(p.x/(.079+.08*y))*(.147+.30*smoothstep(.79,1.58,energy));
+  float scatter=.056*smoothstep(.025,.48,y)*bell(p.x/(.18+.09*y));
+  vec3 chroma=tint*mix(tint,vec3(1.),.40+.5*smoothstep(.0,.75,energy));
+  vec3 rgb=energy*mix(chroma,vec3(1.),.78*hot+scatter);
+  rgb.b+=energy*.025*(1.-tint.b)*(1.-smoothstep(.2,1.,energy));
+  rgb=max(vec3(0.),rgb+grain*min(energy,.004));
+  float alpha=max(max(rgb.r,rgb.g),rgb.b);
+  if(light){alpha=min(.94,energy*.83);rgb=mix(tint,vec3(1.),hot*.68)*alpha;}
+  fragColor=vec4(rgb,alpha);
+}`;
+
+            const dustVertex = field + `
+uniform vec3 dustColor;uniform float size;uniform vec4 pointer;uniform float clock;
+out vec2 uv;out vec4 ink;out float focus;
+void main(){
+  float id=float(gl_InstanceID)+1.;float phase=hash(id+50231.)*6.2831853;
+  float depth=hash(id+981.)*2.-1.;float z=depth*depth;
+  float y=fract(hash(id*1.21)+time*(.0019+.0013*depth))*1.24-.12;
+  float radius=sqrt(-2.*log(max(.00001,hash(id+7777.))));
+  float x=radius*cos(phase)*(.155+.01*y+.11*z);
+  x*=1.-.37*bell((y-.40)*5.)*(1.-z);
+  vec2 p=vec2(x,y);
+  p.x+=.018*sin(16.*y+6.*depth+.4*time)*cos(39.*x+depth);
+  p.y+=.011*cos(24.*x+.31*time)*sin(43.*y+7.*depth);
+  vec2 drift=vec2(sin(time*.39+y*18.+phase),cos(time*.26+x*25.+phase));
+  p+=(.01+.018*z)*drift;
+  vec2 point=source+rotation*(p*scale);
+  float seed=hash(id+2488.);
+  float twinkle=.5+.5*sin(time*(1.2+2.1*seed)+phase*7.);
+  vec2 offset=point-pointer.xy;
+  float hover=.68*pointer.w*(1.-smoothstep(.0,pointer.z,length(offset)));
+  float flicker=.5+.5*sin(clock*(14.+seed*22.)+phase);
+  point+=hover*(.038*offset+.003*vec2(sin(clock*10.+phase),cos(clock*7.+phase)));
+  vec2 trail=vec2(.00048,.00041)*vec2(drift.x,sin(phase*11.));
+  vec2 velocity=vec2(0.);float flash=0.;vec2 displacement=vec2(0.);
+  for(int i=0;i<waveCount;i++){
+    vec2 delta=point-waves[i].xy;float r=max(length(delta),.00001);
+    float t=(waves[i].z-r/(1.38+.26*depth))/.24;
+    if(t<=0.||t>4.5)continue;
+    vec2 dir=delta/r;float strength=waves[i].w*exp(-3.1*r)*(.94+.38*depth+.2*drift.y);
+    float envelope=strength*exp(1.-t)*(1.-smoothstep(2.2,4.5,t));
+    displacement+=dir*(.101*t*envelope);velocity+=dir*(.0046*(1.-t)*envelope*smoothstep(.0,.08,t));
+    flash+=max(0.,envelope*(1.-t))*smoothstep(.0,.08,t);
+  }
+  point+=displacement;trail+=velocity;
+  float shafts=aperture(p);float beam=illumination(p,shafts);
+  float lit=(.34+.66*bell(p.x/(.17+.25*max(0.,p.y))))*(1.-smoothstep(.53,1.03,p.y));
+  float power=(.16+1.05*beam+.64*lit+shafts*.58)*smoothstep(-.095,.03,p.y)*(1.-smoothstep(.78,1.03,p.y))*bell((p.y-.36)*1.6);
+  power*=smoothstep(.0,.13,reveal*1.6-.43*max(p.y,0.)-.15*seed);
+  power*= (.09+.41*seed*seed+.52*pow(seed,16.))*(.54+.46*twinkle);
+  power*=.22+.44*smoothstep(.02,.24,p.y)+.49*smoothstep(.5,.8,p.y);
+  power*=.855+.82*shafts-.40*bell(p.x/(.035+.07*p.y))*bell(p.y*3.);
+  power*=1.+.43*bell((p.y-.21)*6.)*bell((abs(p.x)-.13)*12.);
+  power*=intensity*(1.+3.2*hover*pow(flicker,3.)+.12*flash);
+  float motion=smoothstep(.0008,.005,length(velocity));
+  if(motion>0.){vec2 shifted=p+(displacement*rotation)/scale;float glint=illumination(shifted,aperture(shifted));power*=mix(1.,.16+.80*smoothstep(.025,.73,glint),motion);}
+  float blur=pow(z,5.);float sharp=.00043+.00079*hash(id+521.)+.0001*seed;
+  float width=size*(sharp+.0064*blur);float sigma=max(.60/resolution.y,width);
+  float streak=length(trail);float major=sigma+streak;focus=1.-blur;
+  power*= (.88/(1.+6.*blur))*min(1.,width/sigma)*pow(sigma/major,.91);
+  vec3 color=mix(tint,dustColor,.60+.40*seed);
+  color=mix(color,vec3(1.),.49*bell(p.x/.067)*smoothstep(.09,.32,p.y));
+  color=mix(color,vec3(1.),min(.86,.32*power+.35*hover*flicker));
+  if(light){color=mix(dustColor,vec3(1.),min(1.,smoothstep(.26,.63,beam)+.35*flicker*hover));power*=1.38;}
+  ink=vec4(color,power);
+  vec2 along=streak>.0000001?trail/streak:vec2(1.,0.);vec2 across=vec2(-along.y,along.x);
+  float extent=min(5.,3.4+6.*power);
+  uv=(vec2(gl_VertexID&1,gl_VertexID>>1)*2.-1.)*extent;
+  point+=along*(uv.x*major)+across*(uv.y*sigma);
+  gl_Position=vec4(point*vec2(2.*resolution.y/resolution.x,-2.)+vec2(-1.,1.),0.,1.);
+}`;
+
+            const dustFragment = `#version 300 es
+precision highp float;in vec2 uv;in vec4 ink;in float focus;uniform bool light;out vec4 fragColor;
+void main(){float d=dot(uv,uv);float soft=.54*(1.-smoothstep(.36,1.7,d));float spot=mix(soft,exp(-.72*d),focus);
+float energy=ink.a*(spot+.155*exp(-.14*d));vec3 color=light?ink.rgb:mix(ink.rgb*ink.rgb,ink.rgb,spot);
+fragColor=vec4(color*min(1.,energy),min(1.,energy));}`;
+
+            function createProgram(vertexSrc, fragmentSrc) {
+                const program = gl.createProgram();
+                for (const [type, src] of [[gl.VERTEX_SHADER, vertexSrc], [gl.FRAGMENT_SHADER, fragmentSrc]]) {
+                    const shader = gl.createShader(type);
+                    gl.shaderSource(shader, src);
+                    gl.compileShader(shader);
+                    gl.attachShader(program, shader);
+                    gl.deleteShader(shader);
+                }
+                gl.linkProgram(program);
+                const u = {};
+                const count = gl.getProgramParameter(program, gl.ACTIVE_UNIFORMS);
+                for (let i = 0; i < count; i++) {
+                    const name = gl.getActiveUniform(program, i).name;
+                    u[name.replace('[0]', '')] = gl.getUniformLocation(program, name);
+                }
+                return { program, u };
+            }
+
+            const beam = createProgram(screenVertex, beamFragment);
+            const dust = createProgram(dustVertex, dustFragment);
+
+            const pointer = { x: 0, y: 0, targetX: 0, targetY: 0, active: false, strength: 0 };
+            const rotation = new Float32Array(4);
+            const waves = new Float32Array(MAX_WAVES * 4);
+            let waveCount = 0;
+            let visible = true;
+            let resizePending = true;
+            let raf = 0;
+            let last = 0;
+            let time = 0;
+            let clock = 0;
+            let reveal = settings.intro ? 0 : 1;
+
+            function ripple(x, y, strength) {
+                if (strength <= 0) return;
+                if (waveCount === MAX_WAVES) { waves.copyWithin(0, 4); waveCount--; }
+                waves.set([x, y, 0, strength], waveCount++ * 4);
+            }
+
+            function frame(now) {
+                raf = 0;
+                if (!visible || document.hidden) return;
+                if (resizePending) {
+                    const w = canvas.clientWidth;
+                    const h = canvas.clientHeight;
+                    if (!w || !h) return;
+                    const ratio = Math.min(window.devicePixelRatio || 1, 2, Math.sqrt(3200000 / (w * h)));
+                    canvas.width = Math.max(1, Math.round(w * ratio));
+                    canvas.height = Math.max(1, Math.round(h * ratio));
+                    gl.viewport(0, 0, canvas.width, canvas.height);
+                    resizePending = false;
+                }
+
+                const aspect = canvas.width / canvas.height;
+                const width = Math.max(0.01, settings.spread) * Math.min(1, Math.max(0.46, aspect));
+                const height = Math.max(0.01, settings.length);
+                const sn = Math.sin(settings.angle);
+                const cs = Math.cos(settings.angle);
+                rotation[0] = rotation[3] = cs;
+                rotation[1] = -sn;
+                rotation[2] = sn;
+
+                const dt = Math.min(0.05, Math.max(0, (now - last) / 1000));
+                last = now;
+                const hovering = pointer.active && settings.sparkle > 0 && settings.hoverRadius > 0;
+
+                clock += dt;
+                time += dt * Math.max(settings.speed, 0);
+                const follow = 1 - Math.exp(-dt * 22);
+                pointer.x += (pointer.targetX - pointer.x) * follow;
+                pointer.y += (pointer.targetY - pointer.y) * follow;
+                const target = hovering ? settings.sparkle : 0;
+                pointer.strength += (target - pointer.strength) * (1 - Math.exp(-dt * (target ? 18 : 10)));
+
+                for (let i = 0; i < waveCount; i++) waves[i * 4 + 2] += dt * Math.max(0.01, settings.rippleSpeed);
+                while (waveCount && waves[2] > 2.2) { waves.copyWithin(0, 4); waveCount--; }
+
+                const previous = reveal;
+                reveal = settings.intro ? Math.min(1, reveal + dt / Math.max(0.1, settings.introDuration)) : 1;
+                if (settings.intro && previous < 0.46 && reveal >= 0.46) {
+                    ripple(settings.originX * aspect + sn * height * 0.075, cs * height * 0.075, settings.rippleStrength);
+                }
+
+                const bind = ({ program, u }) => {
+                    gl.useProgram(program);
+                    gl.uniform2f(u.resolution, canvas.width, canvas.height);
+                    gl.uniform2f(u.source, settings.originX * aspect, 0);
+                    gl.uniformMatrix2fv(u.rotation, false, rotation);
+                    gl.uniform2f(u.scale, width, height);
+                    gl.uniform1f(u.time, time);
+                    gl.uniform1f(u.reveal, reveal);
+                    gl.uniform1f(u.rays, Math.max(1, settings.rayCount));
+                    gl.uniform1f(u.intensity, Math.max(0, settings.intensity));
+                    gl.uniform3fv(u.tint, settings.color);
+                    gl.uniform1i(u.light, Number(settings.lightMode));
+                    gl.uniform1i(u.waveCount, waveCount);
+                    if (waveCount) gl.uniform4fv(u.waves, waves);
+                };
+
+                gl.disable(gl.BLEND);
+                bind(beam);
+                gl.drawArrays(gl.TRIANGLES, 0, 3);
+
+                if (settings.particleCount > 0 && settings.particleSize > 0) {
+                    gl.enable(gl.BLEND);
+                    gl.blendFunc(gl.ONE, settings.lightMode ? gl.ONE_MINUS_SRC_ALPHA : gl.ONE);
+                    bind(dust);
+                    gl.uniform3fv(dust.u.dustColor, settings.particleColor);
+                    gl.uniform1f(dust.u.size, settings.particleSize);
+                    gl.uniform1f(dust.u.clock, clock);
+                    gl.uniform4f(dust.u.pointer, pointer.x * aspect, pointer.y,
+                        Math.max(0.0001, settings.hoverRadius * Math.min(1, aspect)), pointer.strength);
+                    gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, Math.min(100000, Math.floor(settings.particleCount)));
+                }
+
+                if (settings.speed > 0 || reveal < 1 || waveCount || hovering || pointer.strength > 0.001) {
+                    raf = requestAnimationFrame(frame);
+                }
+            }
+
+            function wake() {
+                if (raf || !visible || document.hidden) return;
+                last = performance.now();
+                raf = requestAnimationFrame(frame);
+            }
+
+            const ro = new ResizeObserver(() => { resizePending = true; wake(); });
+            ro.observe(canvas);
+
+            const io = new IntersectionObserver(entries => {
+                visible = entries.some(e => e.isIntersecting);
+                if (!visible) { pointer.active = false; }
+                wake();
+            });
+            io.observe(canvas);
+
+            const moveHandler = event => {
+                if (!visible) return;
+                const rect = canvas.getBoundingClientRect();
+                const x = (event.clientX - rect.left) / rect.width;
+                const y = (event.clientY - rect.top) / rect.height;
+                if (!(x >= 0 && x <= 1 && y >= 0 && y <= 1)) { pointer.active = false; return; }
+                if (!pointer.active) { pointer.x = x; pointer.y = y; }
+                pointer.targetX = x;
+                pointer.targetY = y;
+                pointer.active = true;
+                if (event.type === 'pointerdown' && event.button === 0) {
+                    ripple((x * rect.width) / rect.height, y, settings.rippleStrength);
+                }
+                wake();
+            };
+
+            window.addEventListener('pointermove', moveHandler, { passive: true });
+            window.addEventListener('pointerdown', moveHandler, { passive: true });
+            window.addEventListener('pointerup', () => { pointer.active = false; }, { passive: true });
+            document.addEventListener('visibilitychange', wake);
+
+            wake();
+
+            window.addEventListener('beforeunload', () => {
+                cancelAnimationFrame(raf);
+                ro.disconnect();
+                io.disconnect();
+                gl.deleteProgram(beam.program);
+                gl.deleteProgram(dust.program);
+            });
+        })();
+
+        /* ============================================
+           CIRCULAR CAROUSEL COMPONENT (Vanilla JS)
+           ============================================ */
+        (function initCircularCarousel() {
+            const container = document.getElementById('circularCarousel');
+            if (!container) return;
+
+            const items = [
+                { src: 'peer1.png', alt: 'Students collaborating', title: 'Collaborate', subtitle: 'Learn Together' },
+                { src: 'peer2.png', alt: 'Peer mentoring session', title: 'Mentor', subtitle: 'Guide Others' },
+                { src: 'peer3.png', alt: 'Modern learning space', title: 'Innovate', subtitle: 'New Methods' },
+                { src: 'peer4.png', alt: 'Online study group', title: 'Connect', subtitle: 'Stay Engaged' },
+                { src: 'peer5.png', alt: 'Digital classroom', title: 'Grow', subtitle: 'Build Skills' },
+                { src: 'peer6.png', alt: 'Study materials', title: 'Resources', subtitle: 'Shared Knowledge' },
+                { src: 'peer1.png', alt: 'Night study session', title: 'Dedicate', subtitle: 'Anytime Access' },
+                { src: 'peer2.png', alt: 'Campus life', title: 'Community', subtitle: 'Belong Here' }
+            ];
+
+            const preset = container.dataset.preset || 'orbit';
+            const cardW = parseInt(container.dataset.cardWidth) || 200;
+            const aspectRatio = parseFloat(container.dataset.aspectRatio) || 1;
+            const gap = parseInt(container.dataset.gap) || 20;
+            const cornerRadius = parseInt(container.dataset.cornerRadius) || 16;
+            const autoplay = container.dataset.autoplay || 'drift';
+            const speed = parseFloat(container.dataset.speed) || 10;
+            const direction = container.dataset.direction || 'left';
+            const draggable = container.dataset.draggable !== 'false';
+            const momentum = parseFloat(container.dataset.momentum) || 0.6;
+            const snap = container.dataset.snap !== 'false';
+            const pauseOnHover = container.dataset.pauseOnHover !== 'false';
+            const parallax = parseFloat(container.dataset.parallax) || 0.3;
+            const stretch = parseFloat(container.dataset.stretch) || 0.5;
+            const depthFade = parseFloat(container.dataset.depthFade) || 0.55;
+            const captions = container.dataset.captions === 'true';
+
+            const PRESETS = {
+                cylinder: { axis: 'y', tilt: -5, perspective: 2500, curve: 1, spread: 1, billboard: false, backfaces: true },
+                orbit: { axis: 'y', tilt: -16, perspective: 1500, curve: 0, spread: 1.45, billboard: true, backfaces: false },
+                wheel: { axis: 'x', tilt: 0, perspective: 1800, curve: 0, spread: 1, billboard: false, backfaces: true },
+                panorama: { axis: 'y', tilt: 0, perspective: 0, curve: 1, spread: 1, billboard: false, backfaces: false }
+            };
+
+            const layout = PRESETS[preset] || PRESETS.orbit;
+            const axis = layout.axis;
+            const tiltValue = layout.tilt;
+            const curveValue = layout.billboard ? 0 : clamp(layout.curve, 0, 1);
+            const cardH = cardW / clamp(aspectRatio, 0.2, 5);
+            const along = axis === 'x' ? cardH : cardW;
+            const count = items.length;
+            const step = 360 / count;
+
+            const radius = (() => {
+                const pitch = (along + gap) * layout.spread;
+                const chord = pitch / (2 * Math.sin(Math.PI / count));
+                const arc = (count * pitch) / (2 * Math.PI);
+                return Math.max(chord + (arc - chord) * curveValue, along * 0.6);
+            })();
+
+            // Build DOM structure
+            container.setAttribute('data-axis', axis);
+            container.setAttribute('data-shape', preset);
+            container.setAttribute('data-draggable', draggable ? '' : undefined);
+            container.style.setProperty('--cc-fade', '#000022');
+            container.style.setProperty('--cc-radius', `${cornerRadius}px`);
+            container.style.setProperty('--cc-inner', '0.4');
+
+            const viewDiv = document.createElement('div');
+            viewDiv.className = 'circular-carousel__view';
+
+            const stageDiv = document.createElement('div');
+            stageDiv.className = 'circular-carousel__stage';
+
+            const cameraDiv = document.createElement('div');
+            cameraDiv.className = 'circular-carousel__camera';
+
+            const ringDiv = document.createElement('div');
+            ringDiv.className = 'circular-carousel__ring';
+
+            const cardRefs = [];
+            items.forEach((item, index) => {
+                const card = document.createElement('div');
+                card.className = 'circular-carousel__card';
+                card.dataset.ccIndex = index;
+                card.setAttribute('role', 'group');
+                card.setAttribute('aria-roledescription', 'slide');
+                card.setAttribute('aria-label', `${item.title || item.alt || `Image ${index + 1}`}, ${index + 1} of ${count}`);
+
+                // Front tiles
+                const tile = createTile(item, index, false);
+                card.appendChild(tile);
+
+                // Back faces for cylinder/wheel
+                if (layout.backfaces) {
+                    const backTile = createTile(item, index, true);
+                    card.appendChild(backTile);
+                }
+
+                ringDiv.appendChild(card);
+                cardRefs.push(card);
+            });
+
+            function createTile(item, index, back) {
+                const tile = document.createElement('div');
+                tile.className = 'circular-carousel__tile';
+                tile.setAttribute('aria-hidden', 'true');
+
+                const frame = document.createElement('div');
+                frame.className = 'circular-carousel__frame';
+                frame.style.height = axis === 'x' ? `${along}px` : `${cardH}px`;
+                frame.style.borderRadius = `${cornerRadius}px`;
+
+                const img = document.createElement('img');
+                img.className = 'circular-carousel__photo';
+                img.src = item.src;
+                img.alt = '';
+                img.draggable = false;
+                img.decoding = 'async';
+
+                if (axis === 'x') {
+                    img.style.left = '0';
+                    img.style.top = '0';
+                    img.style.width = `${cardW}px`;
+                    img.style.height = `${cardH}px`;
+                } else {
+                    img.style.left = '0';
+                    img.style.top = '0';
+                    img.style.width = `${cardW}px`;
+                    img.style.height = `${cardH}px`;
+                }
+
+                const shade = document.createElement('div');
+                shade.className = 'circular-carousel__shade';
+
+                frame.appendChild(img);
+                frame.appendChild(shade);
+
+                if (back) {
+                    const inner = document.createElement('div');
+                    inner.className = 'circular-carousel__inner';
+                    frame.appendChild(inner);
+                }
+
+                tile.appendChild(frame);
+                return tile;
+            }
+
+            cameraDiv.appendChild(ringDiv);
+            stageDiv.appendChild(cameraDiv);
+            viewDiv.appendChild(stageDiv);
+            container.appendChild(viewDiv);
+
+            // Caption element
+            let captionEl = null;
+            if (captions) {
+                captionEl = document.createElement('div');
+                captionEl.className = 'circular-carousel__caption';
+                captionEl.setAttribute('aria-hidden', 'true');
+                container.appendChild(captionEl);
+            }
+
+            // Live region for accessibility
+            const liveRegion = document.createElement('div');
+            liveRegion.className = 'circular-carousel__live';
+            liveRegion.setAttribute('aria-live', 'polite');
+            liveRegion.setAttribute('aria-atomic', 'true');
+            container.appendChild(liveRegion);
+
+            // State
+            const state = {
+                angle: 0, velocity: 0, target: null, dir: 0,
+                press: null, drag: false, hover: false,
+                pointer: { inside: false, x: 0, y: 0 },
+                yaw: 0, pitch: 0, introDone: false,
+                holdUntil: 0, stepAt: 0, suppressClick: false,
+                fit: 1, shift: 0, drop: 0, last: 0, ready: false
+            };
+
+            const directionSign = (direction === 'right' ? 1 : -1) * (layout.inward ? -1 : 1);
+            state.dir = directionSign;
+
+            // Measure and fit
+            function measure() {
+                const rect = container.getBoundingClientRect();
+                if (!rect.width || !rect.height) return;
+                const room = captions ? 76 : 0;
+                const width = rect.width * 0.94;
+                const height = (rect.height - room) * 0.92;
+                const P = layout.inward ? radius : (parseFloat(container.dataset.perspective) || layout.perspective);
+
+                let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+                if (layout.inward) {
+                    minX = -width / 2; maxX = width / 2;
+                    minY = -cardH / 2; maxY = cardH / 2;
+                } else {
+                    const corners = [[-cardW/2,-cardH/2],[cardW/2,-cardH/2],[-cardW/2,cardH/2],[cardW/2,cardH/2]];
+                    const limit = layout.window ? layout.window * step : 180;
+                    for (let a = -limit; a <= limit; a += limit / 24) {
+                        for (const [cx, cy] of corners) {
+                            let p;
+                            if (axis === 'x') {
+                                p = rotateY(rotateX([cx, cy, radius], -a), tiltValue);
+                            } else if (layout.billboard) {
+                                const c = rotateY([0, 0, radius], a);
+                                p = rotateX([c[0]+cx, cy, c[2]], tiltValue);
+                            } else {
+                                p = rotateX(rotateY([cx, cy, radius], a), tiltValue);
+                            }
+                            p = [p[0], p[1], p[2] - radius];
+                            if (p[2] >= P * 0.95) continue;
+                            const k = P / (P - p[2]);
+                            minX = Math.min(minX, p[0]*k); maxX = Math.max(maxX, p[0]*k);
+                            minY = Math.min(minY, p[1]*k); maxY = Math.max(maxY, p[1]*k);
+                        }
+                    }
+                }
+                const spanX = Math.max(maxX - minX, 1);
+                const spanY = Math.max(maxY - minY, 1);
+                state.fit = Math.min(1, width / spanX, height / spanY);
+                state.shift = -((minY + maxY) / 2) * state.fit - room / 2;
+                state.drop = axis === 'x' ? (rect.width / state.fit) * 0.55 + cardW : (rect.height / state.fit) * 0.55 + cardH;
+                stageDiv.style.perspective = `${P}px`;
+                stageDiv.style.transform = `translate3d(0, ${state.shift}px, 0) scale(${state.fit})`;
+            }
+
+            function rotateX(p, deg) {
+                const r = deg * TO_RAD; const c = Math.cos(r); const s = Math.sin(r);
+                return [p[0], p[1]*c - p[2]*s, p[1]*s + p[2]*c];
+            }
+            function rotateY(p, deg) {
+                const r = deg * TO_RAD; const c = Math.cos(r); const s = Math.sin(r);
+                return [p[0]*c + p[2]*s, p[1], -p[0]*s + p[2]*c];
+            }
+
+            // Render loop
+            let raf = 0;
+            let visible = true;
+            let activeIndex = 0;
+
+            function nearest(angle) {
+                return Math.round(angle / step) * step;
+            }
+
+            function advance(dt, now) {
+                const paused = (pauseOnHover && state.hover) || state.drag || now < state.holdUntil;
+                const cruise = autoplay === 'drift' && !paused ? speed * state.dir : 0;
+                let busy = state.drag;
+
+                if (state.drag) {
+                    state.velocity = 0;
+                } else if (state.target !== null) {
+                    let remaining = dt;
+                    const damping = 2 * Math.sqrt(118);
+                    while (remaining > 0) {
+                        const h = Math.min(remaining, 1/240);
+                        const accel = 118 * (state.target - state.angle) - damping * state.velocity;
+                        state.velocity += accel * h;
+                        state.angle += state.velocity * h;
+                        remaining -= h;
+                    }
+                    if (Math.abs(state.target - state.angle) < 0.004 && Math.abs(state.velocity) < 0.03) {
+                        state.angle = state.target;
+                        state.velocity = 0;
+                        state.target = null;
+                    }
+                    busy = true;
+                } else {
+                    const tau = 0.18 + momentum * 1.5;
+                    state.velocity += (cruise - state.velocity) * (1 - Math.exp(-dt / tau));
+                    state.angle += state.velocity * dt;
+                    if (cruise === 0 && snap && Math.abs(state.velocity) < 9) {
+                        state.target = nearest(state.angle);
+                    }
+                    busy = busy || cruise !== 0 || Math.abs(state.velocity) > 0.01 || state.target !== null;
+                }
+
+                if (autoplay === 'step' && !paused) {
+                    if (!state.stepAt) state.stepAt = now + 3000;
+                    if (now >= state.stepAt) {
+                        state.target = (state.target ?? nearest(state.angle)) + step * state.dir;
+                        state.stepAt = now + 3000;
+                    }
+                    busy = true;
+                } else {
+                    state.stepAt = 0;
+                }
+
+                if (now < state.holdUntil) busy = true;
+
+                const ease = 1 - Math.exp(-dt / 0.35);
+                const aimYaw = state.pointer.inside ? state.pointer.x * parallax * 9 : 0;
+                const aimPitch = state.pointer.inside ? -state.pointer.y * parallax * 6 : 0;
+                state.yaw += (aimYaw - state.yaw) * ease;
+                state.pitch += (aimPitch - state.pitch) * ease;
+                if (Math.abs(aimYaw - state.yaw) > 0.01 || Math.abs(aimPitch - state.pitch) > 0.01) busy = true;
+
+                return busy;
+            }
+
+            function render(now) {
+                const swell = 1 + stretch * 0.12 * Math.min(1, Math.abs(state.velocity) / 420);
+                const R = radius * swell;
+
+                if (axis === 'x') {
+                    cameraDiv.style.transform = `translate3d(0, 0, ${-R}px) rotateY(${tiltValue + state.yaw}deg) rotateX(${state.pitch}deg)`;
+                    ringDiv.style.transform = `rotateX(${-state.angle}deg)`;
+                } else if (layout.inward) {
+                    cameraDiv.style.transform = `translate3d(0, 0, ${parseFloat(container.dataset.perspective || layout.perspective) - 1}px) rotateX(${tiltValue + state.pitch}deg) rotateY(${state.yaw}deg)`;
+                    ringDiv.style.transform = `rotateY(${state.angle}deg)`;
+                } else {
+                    cameraDiv.style.transform = `translate3d(0, 0, ${-R}px) rotateX(${tiltValue + state.pitch}deg) rotateY(${state.yaw}deg)`;
+                    ringDiv.style.transform = `rotateY(${state.angle}deg)`;
+                }
+
+                for (let i = 0; i < count; i++) {
+                    const card = cardRefs[i];
+                    const base = i * step;
+                    let transform;
+                    if (axis === 'x') {
+                        transform = `rotateX(${-base}deg) translateZ(${R}px)`;
+                    } else if (layout.inward) {
+                        transform = `rotateY(${base}deg) translateZ(${-R}px)`;
+                    } else {
+                        transform = `rotateY(${base}deg) translateZ(${R}px)`;
+                        if (layout.billboard) transform += ` rotateY(${- (base + state.angle)}deg)`;
+                    }
+                    card.style.transform = transform;
+
+                    const world = (((base + state.angle + 180) % 360) + 360) % 360 - 180;
+                    const facing = Math.cos(world * TO_RAD);
+                    if (layout.inward) card.style.visibility = Math.abs(world) > 86 ? 'hidden' : '';
+                    const fade = depthFade * Math.pow((1 - facing) / 2, 1.25);
+                    card.style.setProperty('--cc-depth', fade.toFixed(3));
+                }
+
+                const idx = ((Math.round(-state.angle / step) % count) + count) % count || 0;
+                if (idx !== activeIndex) {
+                    activeIndex = idx;
+                    if (captions && captionEl) {
+                        const item = items[idx];
+                        captionEl.innerHTML = `<span class="circular-carousel__title">${item.title || item.alt}<span class="circular-carousel__subtitle">${item.subtitle || ''}</span></span><span class="circular-carousel__count">${String(idx+1).padStart(2,'0')} / ${String(count).padStart(2,'0')}</span>`;
+                    }
+                    liveRegion.textContent = `${items[idx].title || items[idx].alt || `Image ${idx+1}`}, ${idx+1} of ${count}`;
+                }
+            }
+
+            function frame(now) {
+                raf = 0;
+                const dt = state.last ? Math.min((now - state.last) / 1000, 0.05) : 1/60;
+                state.last = now;
+                const busy = advance(dt, now);
+                render(now);
+                if (busy && visible && !document.hidden) raf = requestAnimationFrame(frame);
+                else state.last = 0;
+            }
+
+            function wake() {
+                if (!raf && visible && !document.hidden) raf = requestAnimationFrame(frame);
+            }
+
+            // Drag handling
+            function handlePointerDown(event) {
+                state.suppressClick = false;
+                if (!draggable || event.button !== 0) return;
+                state.press = {
+                    id: event.pointerId, x: event.clientX, y: event.clientY,
+                    angle: state.angle, moved: false, origin: 0,
+                    samples: [{ time: performance.now(), angle: state.angle }]
+                };
+            }
+
+            function handlePointerMove(event) {
+                if (event.pointerType === 'mouse') {
+                    const rect = container.getBoundingClientRect();
+                    state.pointer.inside = true;
+                    state.pointer.x = clamp(((event.clientX - rect.left) / rect.width) * 2 - 1, -1, 1);
+                    state.pointer.y = clamp(((event.clientY - rect.top) / rect.height) * 2 - 1, -1, 1);
+                }
+                const press = state.press;
+                if (!press || press.id !== event.pointerId) { wake(); return; }
+                const delta = axis === 'x' ? event.clientY - press.y : event.clientX - press.x;
+                const cross = axis === 'x' ? event.clientX - press.x : event.clientY - press.y;
+                if (!press.moved) {
+                    if (Math.abs(delta) < 5) return;
+                    if (Math.abs(cross) > Math.abs(delta) * 1.2 && event.pointerType !== 'mouse') {
+                        state.press = null; return;
+                    }
+                    press.moved = true; press.origin = delta;
+                    state.drag = true; state.target = null; state.velocity = 0;
+                    container.setAttribute('data-dragging', '');
+                    try { container.setPointerCapture(event.pointerId); } catch(e) {}
+                }
+                const perPixel = 180 / (Math.PI * radius * state.fit);
+                state.angle = press.angle + (delta - press.origin) * perPixel * (layout.inward ? -1 : 1);
+                const now = performance.now();
+                press.samples.push({ time: now, angle: state.angle });
+                while (press.samples.length > 2 && now - press.samples[0].time > 110) press.samples.shift();
+                wake();
+            }
+
+            function releasePointer(event) {
+                const press = state.press;
+                if (!press || press.id !== event.pointerId) return;
+                state.press = null;
+                if (!press.moved) return;
+                state.drag = false;
+                container.removeAttribute('data-dragging');
+                state.suppressClick = true;
+                const first = press.samples[0];
+                const last = press.samples[press.samples.length - 1];
+                const span = (last.time - first.time) / 1000;
+                const velocity = span > 0.008 ? clamp((last.angle - first.angle) / span, -1400, 1400) : 0;
+                state.velocity = velocity;
+                if (Math.abs(velocity) > 60) state.dir = Math.sign(velocity);
+                const coasting = autoplay === 'drift' && !(pauseOnHover && state.hover && event.pointerType === 'mouse');
+                if (snap && !coasting) {
+                    const tau = 0.18 + momentum * 1.5;
+                    state.target = Math.round((state.angle + velocity * tau * 0.55) / step) * step;
+                }
+                wake();
+            }
+
+            function handleClick(event) {
+                if (state.suppressClick) { state.suppressClick = false; return; }
+                const card = event.target.closest?.('[data-cc-index]');
+                if (!card) return;
+                const index = Number(card.getAttribute('data-cc-index'));
+                let target = -index * step;
+                target += 360 * Math.round((state.angle - target) / 360);
+                state.target = target;
+                state.holdUntil = performance.now() + 2800;
+                wake();
+            }
+
+            function handleKeyDown(event) {
+                const forward = axis === 'x' ? 'ArrowDown' : 'ArrowRight';
+                const backward = axis === 'x' ? 'ArrowUp' : 'ArrowLeft';
+                if (event.key === forward) { state.target = (state.target ?? nearest(state.angle)) - step * (layout.inward ? -1 : 1); state.holdUntil = performance.now() + 2800; wake(); }
+                else if (event.key === backward) { state.target = (state.target ?? nearest(state.angle)) + step * (layout.inward ? -1 : 1); state.holdUntil = performance.now() + 2800; wake(); }
+                else if (event.key === 'Home') { state.target = 0; state.holdUntil = performance.now() + 2800; wake(); }
+                else if (event.key === 'End') { state.target = -(count-1)*step; state.holdUntil = performance.now() + 2800; wake(); }
+                else return;
+                event.preventDefault();
+            }
+
+            // Event listeners
+            container.addEventListener('pointerdown', handlePointerDown);
+            window.addEventListener('pointermove', handlePointerMove, { passive: true });
+            window.addEventListener('pointerup', releasePointer, { passive: true });
+            window.addEventListener('pointercancel', releasePointer, { passive: true });
+            container.addEventListener('click', handleClick);
+            container.addEventListener('keydown', handleKeyDown);
+            container.addEventListener('pointerenter', () => { state.hover = true; wake(); });
+            container.addEventListener('pointerleave', () => { state.hover = false; state.pointer.inside = false; wake(); });
+
+            // Resize & visibility
+            const ro = new ResizeObserver(() => { measure(); wake(); });
+            ro.observe(container);
+            const io = new IntersectionObserver(entries => {
+                visible = entries.some(e => e.isIntersecting);
+                if (visible) wake(); else { cancelAnimationFrame(raf); raf = 0; state.last = 0; }
+            });
+            io.observe(container);
+            document.addEventListener('visibilitychange', () => { if (document.hidden) { cancelAnimationFrame(raf); raf = 0; state.last = 0; } else wake(); });
+
+            // Init
+            measure();
+            state.ready = true;
+            container.setAttribute('data-ready', '');
+            wake();
+
+            // Cleanup
+            window.addEventListener('beforeunload', () => {
+                cancelAnimationFrame(raf);
+                ro.disconnect();
+                io.disconnect();
+            });
+        })();
+    </script>
 </body>
-
 </html>

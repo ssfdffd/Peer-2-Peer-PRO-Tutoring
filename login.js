@@ -205,6 +205,7 @@ async function handleLogin(event) {
       
       // ✅ CRITICAL FIX: Save the numeric user ID so the school portal can fetch data
       sessionStorage.setItem("p2p_userId", data.userId || "");
+      sessionStorage.setItem("p2p_token", data.token || "");
 
       // 🎓 Save grade and school for student portal
       if (data.grade) {

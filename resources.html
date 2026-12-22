@@ -6,9 +6,25 @@
 <title>Resources Library | Peer-2-Peer PRO</title>
 <link rel="icon" type="image/png" sizes="512x512" href="android-chrome-512x512.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
+<!-- FIX 1: Added standard favicon fallback -->
+<link rel="icon" href="favicon.ico">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="resources.css">
+
+<!-- FIX 2: Added styles to ensure the logo image and text align perfectly -->
+<style>
+  .logo-container {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    text-decoration: none;
+    color: inherit;
+  }
+  .logo-container img {
+    display: block;
+  }
+</style>
 </head>
 <body>
 
@@ -19,8 +35,9 @@
 
 <!-- NAVBAR -->
 <nav class="glass-nav">
+  <!-- FIX 3: Replaced placeholder div with actual favicon image -->
   <a href="student-portal.html" class="logo-container">
-    <div class="logo-badge">P2P</div>
+    <img src="favicon.ico" alt="Brand Logo" width="32" height="32">
     <span class="logo-glow">Peer-2-Peer <span class="premium">PRO</span></span>
   </a>
   <button class="back-button" onclick="goBack()">

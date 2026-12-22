@@ -3,15 +3,40 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#000033">
   <title>Peer-2-Peer PRO | School Portal</title>
+  
+  <!-- ============================================
+       FAVICON SETUP - Complete Coverage
+       ============================================ -->
+  <link rel="icon" type="image/x-icon" href="favicon.ico">
+  <link rel="icon" type="image/png" sizes="32x32" href="favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="favicon-16x16.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+  
   <link rel="stylesheet" href="school-portal.css">
+  
+  <!-- FIX: Added styles to ensure the logo image and text align perfectly -->
+  <style>
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      text-decoration: none;
+      color: inherit;
+    }
+    .logo img {
+      display: block;
+    }
+  </style>
 </head>
 <body>
 
   <!-- Navigation Bar -->
   <nav id="navbar">
+    <!-- FIX: Updated logo image with proper alt text and dimensions -->
     <a href="index.html" class="logo">
-      <img src="favicon.ico" alt="Logo">
+      <img src="favicon.ico" alt="Brand Logo" width="32" height="32">
       <span>Peer-2-Peer <span class="pro-text">PRO</span></span>
     </a>
     <div class="nav-right">
@@ -289,52 +314,52 @@
     </section>
 
     <!-- ============ PAYMENT ============ -->
-<section class="tab-panel" id="panel-payment">
-  <div class="card">
-    <h3>💳 Platform Subscription Payment</h3>
-    <p class="sub">Pay for your school's learners to access Peer-2-Peer PRO.</p>
+    <section class="tab-panel" id="panel-payment">
+      <div class="card">
+        <h3>💳 Platform Subscription Payment</h3>
+        <p class="sub">Pay for your school's learners to access Peer-2-Peer PRO.</p>
 
-    <div class="payment-calculator">
-      <div class="form-row">
-        <div class="input-group">
-          <label>Number of Learners *</label>
-          <input type="number" id="paymentLearners" min="1" max="10000" placeholder="e.g. 500">
+        <div class="payment-calculator">
+          <div class="form-row">
+            <div class="input-group">
+              <label>Number of Learners *</label>
+              <input type="number" id="paymentLearners" min="1" max="10000" placeholder="e.g. 500">
+            </div>
+            <div class="input-group">
+              <label>Rate per Learner (ZAR) *</label>
+              <input type="number" id="paymentRate" min="1" step="0.01" placeholder="e.g. 50.00">
+            </div>
+            <div class="input-group">
+              <label>Total Amount (ZAR)</label>
+              <input type="text" id="paymentTotal" readonly style="font-weight: 800; font-size: 1.2rem; color: var(--pro-green);">
+            </div>
+          </div>
+          <button class="btn primary" id="initiatePayment">💳 Proceed to Payment</button>
         </div>
-        <div class="input-group">
-          <label>Rate per Learner (ZAR) *</label>
-          <input type="number" id="paymentRate" min="1" step="0.01" placeholder="e.g. 50.00">
-        </div>
-        <div class="input-group">
-          <label>Total Amount (ZAR)</label>
-          <input type="text" id="paymentTotal" readonly style="font-weight: 800; font-size: 1.2rem; color: var(--pro-green);">
+
+        <div class="info-box" id="paymentInfo" style="display:none; margin-top: 20px;">
+          <span>ℹ️</span>
+          <div>
+            <strong>Payment Instructions</strong>
+            <p>You will be redirected to Paystack's secure payment gateway. After successful payment, you'll receive a confirmation email.</p>
+          </div>
         </div>
       </div>
-      <button class="btn primary" id="initiatePayment">💳 Proceed to Payment</button>
-    </div>
 
-    <div class="info-box" id="paymentInfo" style="display:none; margin-top: 20px;">
-      <span>ℹ️</span>
-      <div>
-        <strong>Payment Instructions</strong>
-        <p>You will be redirected to Paystack's secure payment gateway. After successful payment, you'll receive a confirmation email.</p>
+      <div class="card">
+        <h3>📋 Payment History</h3>
+        <div class="table-wrap">
+          <table id="paymentsTable">
+            <thead>
+              <tr><th>Date</th><th>Reference</th><th>Learners</th><th>Rate</th><th>Total</th><th>Status</th></tr>
+            </thead>
+            <tbody id="paymentsBody">
+              <tr><td colspan="6" class="empty">No payments yet.</td></tr>
+            </tbody>
+          </table>
+        </div>
       </div>
-    </div>
-  </div>
-
-  <div class="card">
-    <h3>📋 Payment History</h3>
-    <div class="table-wrap">
-      <table id="paymentsTable">
-        <thead>
-          <tr><th>Date</th><th>Reference</th><th>Learners</th><th>Rate</th><th>Total</th><th>Status</th></tr>
-        </thead>
-        <tbody id="paymentsBody">
-          <tr><td colspan="6" class="empty">No payments yet.</td></tr>
-        </tbody>
-      </table>
-    </div>
-  </div>
-</section>
+    </section>
 
   </main>
 

@@ -4,8 +4,14 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>My Timetable | Peer-2-Peer PRO</title>
+
+<!-- FIX 1: Added Favicon Links -->
+<link rel="icon" type="image/png" href="favicon-32x32.png">
+<link rel="icon" href="favicon.ico">
+
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
 <style>
 :root {
   --navy: #000033; --green: #32cd32; --sky: #7fdff0; --white: #fff;
@@ -20,10 +26,14 @@ body { font-family: 'Inter', sans-serif; background: linear-gradient(135deg, var
 @keyframes pulse { 0%, 100% { opacity: 0.7; } 50% { opacity: 1; } }
 
 .glass-nav { position: sticky; top: 0; z-index: 100; background: rgba(0,0,51,0.85); backdrop-filter: blur(20px); border-bottom: 2px solid var(--green); padding: 14px 5%; display: flex; justify-content: space-between; align-items: center; }
-.logo-container { display: flex; align-items: center; gap: 12px; text-decoration: none; }
-.logo-badge { width: 38px; height: 38px; border-radius: 10px; background: linear-gradient(135deg, var(--green), var(--sky)); display: flex; align-items: center; justify-content: center; font-weight: 800; color: var(--navy); }
+
+/* FIX 2: Ensured logo container handles the image perfectly */
+.logo-container { display: flex; align-items: center; gap: 12px; text-decoration: none; color: inherit; }
+.logo-container img { display: block; }
+
 .logo-glow { font-family: 'Fredoka', sans-serif; font-size: 1.4rem; font-weight: 700; color: var(--white); }
 .premium { color: var(--green); }
+
 .back-button { display: flex; gap: 8px; background: rgba(255,255,255,0.08); color: var(--white); border: 1px solid var(--glass-border); padding: 10px 20px; border-radius: 40px; font-weight: 600; cursor: pointer; transition: var(--t); text-decoration: none; }
 .back-button:hover { background: var(--green); color: var(--navy); }
 
@@ -74,9 +84,10 @@ input:focus, select:focus { outline: none; border-color: var(--green); }
 <canvas id="bgCanvas"></canvas>
 <div class="bg-gradient"></div>
 
+<!-- FIX 3: Replaced placeholder div with actual favicon image -->
 <nav class="glass-nav">
   <a href="student-portal.html" class="logo-container">
-    <div class="logo-badge">P2P</div>
+    <img src="favicon.ico" alt="Brand Logo" width="32" height="32">
     <span class="logo-glow">Peer-2-Peer <span class="premium">PRO</span></span>
   </a>
   <a href="student-portal.html" class="back-button"><i class="fas fa-arrow-left"></i><span>Back</span></a>

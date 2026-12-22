@@ -1,5 +1,18 @@
 // Peer-2-Peer PRO — School Portal
-const API_BASE = "https://damp-art-617fp2p-authentification-login.buhle-1ce.workers.dev";
+const API_BASE = "https://auth.peer-2-peer.co.za"; // same API as login.js
+
+// Sends the school's login token with every API call
+async function apiFetch(url, options = {}) {
+  const token = sessionStorage.getItem("p2p_token") || "";
+  const res = await fetch(url, { ...options, headers: { ...options.headers, Authorization: `Bearer ${token}` } });
+  if (res.status === 401) {
+    sessionStorage.clear();
+    window.location.href = "login.html";
+  }
+  return res;
+}
+
+const esc = v => String(v ?? "").replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 
 document.addEventListener("DOMContentLoaded", () => {
   const role = sessionStorage.getItem("p2p_role");
@@ -9,7 +22,7 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   const schoolUserId = sessionStorage.getItem("p2p_userId");
-  if (!schoolUserId) {
+  if (!schoolUserId || !sessionStorage.getItem("p2p_token")) {
     showNotification("No school user ID found. Please log in again.", "error", "Session Error");
     setTimeout(() => window.location.href = "login.html", 2000);
     return;
@@ -29,7 +42,7 @@ document.addEventListener("DOMContentLoaded", () => {
 // ============================================
 async function loadSchoolPortal(schoolUserId) {
   try {
-    const res = await fetch(`${API_BASE}/api/school/get-profile?schoolUserId=${schoolUserId}`);
+    const res = await apiFetch(`${API_BASE}/api/school/get-profile?schoolUserId=${schoolUserId}`);
     const data = await res.json();
 
     if (!data.success) {
@@ -40,6 +53,7 @@ async function loadSchoolPortal(schoolUserId) {
     // Fill header, overview, and stats
     fillSchoolInfo(data.school, data.user);
     fillStats(data.stats);
+    setText("statStatus", data.user.access?.toLowerCase() === "granted" ? "Active" : "Pending");
     fillStudentInfo(data.stats);
 
     // Load related data
@@ -128,7 +142,7 @@ function setText(id, value) {
 // ============================================
 async function loadTeachers(schoolUserId) {
   try {
-    const res = await fetch(`${API_BASE}/api/school/get-teachers?schoolUserId=${schoolUserId}`);
+    const res = await apiFetch(`${API_BASE}/api/school/get-teachers?schoolUserId=${schoolUserId}`);
     const data = await res.json();
     if (data.success) renderTeachers(data.teachers || []);
   } catch (e) {
@@ -138,7 +152,7 @@ async function loadTeachers(schoolUserId) {
 
 async function loadSchedules(schoolUserId) {
   try {
-    const res = await fetch(`${API_BASE}/api/school/get-schedules?schoolUserId=${schoolUserId}`);
+    const res = await apiFetch(`${API_BASE}/api/school/get-schedules?schoolUserId=${schoolUserId}`);
     const data = await res.json();
     if (data.success) renderSchedules(data.schedules || []);
   } catch (e) {
@@ -148,7 +162,7 @@ async function loadSchedules(schoolUserId) {
 
 async function loadPaymentHistory(schoolUserId) {
   try {
-    const res = await fetch(`${API_BASE}/api/payment/get-history?schoolUserId=${schoolUserId}`);
+    const res = await apiFetch(`${API_BASE}/api/payment/get-history?schoolUserId=${schoolUserId}`);
     const data = await res.json();
     if (data.success) renderPayments(data.payments || []);
   } catch (e) {
@@ -236,7 +250,7 @@ async function saveTeachers() {
   }
 
   try {
-    const res = await fetch(`${API_BASE}/api/school/save-teachers`, {
+    const res = await apiFetch(`${API_BASE}/api/school/save-teachers`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ schoolUserId, teachers })
@@ -265,11 +279,11 @@ function renderTeachers(teachers) {
   tbody.innerHTML = teachers.map((t, i) => `
     <tr>
       <td>${i + 1}</td>
-      <td>${t.first_name}</td>
-      <td>${t.surname}</td>
-      <td>${t.phone}</td>
-      <td>${t.email}</td>
-      <td><span class="status-badge ${t.status === "active" ? "active" : "pending"}">${t.status}</span></td>
+      <td>${esc(t.first_name)}</td>
+      <td>${esc(t.surname)}</td>
+      <td>${esc(t.phone)}</td>
+      <td>${esc(t.email)}</td>
+      <td><span class="status-badge ${t.status === "active" ? "active" : "pending"}">${esc(t.status)}</span></td>
     </tr>
   `).join("");
 }
@@ -289,7 +303,7 @@ function initStudentSetup() {
     }
 
     try {
-      const res = await fetch(`${API_BASE}/api/school/save-students`, {
+      const res = await apiFetch(`${API_BASE}/api/school/save-students`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ schoolUserId, count, year })
@@ -331,7 +345,7 @@ function initScheduleForm() {
     };
 
     try {
-      const res = await fetch(`${API_BASE}/api/school/save-schedule`, {
+      const res = await apiFetch(`${API_BASE}/api/school/save-schedule`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ schoolUserId, schedule })
@@ -360,13 +374,13 @@ function renderSchedules(schedules) {
   }
   tbody.innerHTML = schedules.map(s => `
     <tr>
-      <td>${s.day}</td>
-      <td>${s.date}</td>
+      <td>${esc(s.day)}</td>
+      <td>${esc(s.date)}</td>
       <td>${s.start_time} - ${s.end_time}</td>
-      <td>${s.class_room}</td>
-      <td>${s.grade}</td>
-      <td>${s.subject}</td>
-      <td>${s.topic}</td>
+      <td>${esc(s.class_room)}</td>
+      <td>${esc(s.grade)}</td>
+      <td>${esc(s.subject)}</td>
+      <td>${esc(s.topic)}</td>
       <td><button class="delete-btn" onclick="deleteSchedule(${s.id})">🗑️</button></td>
     </tr>
   `).join("");
@@ -375,7 +389,7 @@ function renderSchedules(schedules) {
 window.deleteSchedule = async function(id) {
   const schoolUserId = sessionStorage.getItem("p2p_userId");
   try {
-    const res = await fetch(`${API_BASE}/api/school/delete-schedule`, {
+    const res = await apiFetch(`${API_BASE}/api/school/delete-schedule`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ schoolUserId, scheduleId: id })
@@ -408,7 +422,7 @@ function initPolicies() {
     };
 
     try {
-      const res = await fetch(`${API_BASE}/api/school/save-policies`, {
+      const res = await apiFetch(`${API_BASE}/api/school/save-policies`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ schoolUserId, policies })
@@ -468,7 +482,7 @@ async function initiatePayment() {
   button.textContent = "Processing...";
 
   try {
-    const res = await fetch(`${API_BASE}/api/payment/initialize`, {
+    const res = await apiFetch(`${API_BASE}/api/payment/initialize`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ schoolUserId, learnerCount: learners, ratePerLearner: rate, email })
@@ -550,7 +564,7 @@ window.handleLogout = async function() {
   const sessionId = sessionStorage.getItem("p2p_sessionId");
   try {
     if (email && sessionId) {
-      await fetch(`${API_BASE}/api/logout`, {
+      await apiFetch(`${API_BASE}/api/logout`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ email, sessionId })

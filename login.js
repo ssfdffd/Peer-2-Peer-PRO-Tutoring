@@ -1,4 +1,4 @@
-// Peer-2-Peer PRO login and registration frontend.
+// Peer-2-Peer PRO login and registration frontend — SECURED VERSION
 const API_BASE = "https://auth.peer-2-peer.co.za";
 
 document.addEventListener("DOMContentLoaded", () => {
@@ -103,10 +103,18 @@ function validatePassword(password) {
     /[!@#$%^&*(),.?":{}|<>_\-+=]/.test(p);
 }
 
-async function postJSON(path, payload) {
+function authHeaders() {
+  const token = sessionStorage.getItem("p2p_sessionToken");
+  const headers = { "Content-Type": "application/json" };
+  if (token) headers["Authorization"] = `Bearer ${token}`;
+  return headers;
+}
+
+async function postJSON(path, payload, useAuth = false) {
+  const headers = useAuth ? authHeaders() : { "Content-Type": "application/json" };
   const response = await fetch(`${API_BASE}${path}`, {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
+    headers,
     body: JSON.stringify(payload)
   });
   let data = {};
@@ -152,13 +160,17 @@ function showAccountCreated(form, result, roleWord) {
 window.handleLogout = async function() {
   const email = sessionStorage.getItem("p2p_email");
   const sessionId = sessionStorage.getItem("p2p_sessionId");
-  try { if (email && sessionId) await postJSON("/api/logout", { email, sessionId }); } catch {}
+  const sessionToken = sessionStorage.getItem("p2p_sessionToken");
+  try {
+    if (sessionToken) await postJSON("/api/logout", { email, sessionId, sessionToken }, true);
+    else if (email && sessionId) await postJSON("/api/logout", { email, sessionId });
+  } catch {}
   sessionStorage.clear();
   window.location.href = "login.html";
 };
 
 // ============================================
-// ✅ LOGIN HANDLER — FIXED
+// LOGIN HANDLER
 // ============================================
 async function handleLogin(event) {
   event.preventDefault();
@@ -175,14 +187,13 @@ async function handleLogin(event) {
     const { response, data } = await postJSON("/api/login", { identifier, password });
 
     if (response.ok && data.success) {
-      // Persist session
       sessionStorage.setItem("p2p_email", data.email || "");
       sessionStorage.setItem("p2p_name", data.name || "");
       sessionStorage.setItem("p2p_role", data.role || "");
       sessionStorage.setItem("p2p_uniqueId", data.uniqueId || "");
       sessionStorage.setItem("p2p_sessionId", data.sessionId || "");
+      sessionStorage.setItem("p2p_sessionToken", data.sessionToken || "");
 
-      // ✅ CRITICAL FIX: numeric users.id required by school-portal.js
       if (data.userId !== undefined && data.userId !== null && data.userId !== "") {
         sessionStorage.setItem("p2p_userId", String(data.userId));
       } else {
@@ -194,7 +205,6 @@ async function handleLogin(event) {
 
       const role = String(data.role || "").toLowerCase();
 
-      // Guard: school users MUST have a numeric userId to open the portal
       if (role === "school" && !sessionStorage.getItem("p2p_userId")) {
         window.showNotification(
           "Login succeeded but the server did not return your user ID. Please contact support.",

@@ -1,18 +1,5 @@
 // Peer-2-Peer PRO — School Portal
-const API_BASE = "https://auth.peer-2-peer.co.za"; // same API as login.js
-
-// Sends the school's login token with every API call
-async function apiFetch(url, options = {}) {
-  const token = sessionStorage.getItem("p2p_token") || "";
-  const res = await fetch(url, { ...options, headers: { ...options.headers, Authorization: `Bearer ${token}` } });
-  if (res.status === 401) {
-    sessionStorage.clear();
-    window.location.href = "login.html";
-  }
-  return res;
-}
-
-const esc = v => String(v ?? "").replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+const API_BASE = "https://auth.peer-2-peer.co.za";
 
 document.addEventListener("DOMContentLoaded", () => {
   const role = sessionStorage.getItem("p2p_role");
@@ -22,7 +9,7 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   const schoolUserId = sessionStorage.getItem("p2p_userId");
-  if (!schoolUserId || !sessionStorage.getItem("p2p_token")) {
+  if (schoolUserId === null || schoolUserId === "") {
     showNotification("No school user ID found. Please log in again.", "error", "Session Error");
     setTimeout(() => window.location.href = "login.html", 2000);
     return;
@@ -42,7 +29,11 @@ document.addEventListener("DOMContentLoaded", () => {
 // ============================================
 async function loadSchoolPortal(schoolUserId) {
   try {
-    const res = await apiFetch(`${API_BASE}/api/school/get-profile?schoolUserId=${schoolUserId}`);
+    const res = await fetch(`${API_BASE}/api/school/get-profile?schoolUserId=${encodeURIComponent(schoolUserId)}`);
+    if (!res.ok) {
+      showNotification(`Server returned ${res.status}. Could not load school profile.`, "error", "Load Error");
+      return;
+    }
     const data = await res.json();
 
     if (!data.success) {
@@ -50,20 +41,15 @@ async function loadSchoolPortal(schoolUserId) {
       return;
     }
 
-    // Fill header, overview, and stats
     fillSchoolInfo(data.school, data.user);
     fillStats(data.stats);
-    setText("statStatus", data.user.access?.toLowerCase() === "granted" ? "Active" : "Pending");
     fillStudentInfo(data.stats);
 
-    // Load related data
     await loadTeachers(schoolUserId);
     await loadSchedules(schoolUserId);
     await loadPaymentHistory(schoolUserId);
 
-    // Fill policies if they exist
     if (data.policies) fillPolicies(data.policies);
-
   } catch (error) {
     console.error("Failed to load school portal:", error);
     showNotification("Failed to connect to server.", "error", "Connection Error");
@@ -77,7 +63,6 @@ function fillSchoolInfo(school, user) {
   const s = school || {};
   const u = user || {};
 
-  // Header
   setText("schoolName", s.school_name || "Your School");
   setText("schoolCode", u.uniqueId || "—");
   setText("principalName", s.principal_name || "—");
@@ -91,7 +76,6 @@ function fillSchoolInfo(school, user) {
   const adminEmailLink = document.getElementById("adminEmail");
   if (adminEmailLink && u.email) adminEmailLink.href = `mailto:${u.email}`;
 
-  // Overview card
   setText("ovSchoolName", s.school_name || "—");
   setText("ovEmis", s.emis_number || "—");
   setText("ovSchoolType", s.school_type || "—");
@@ -120,6 +104,8 @@ function fillStudentInfo(stats) {
     if (yearInput) yearInput.value = stats.academicYear || "2026";
     if (infoBox) infoBox.style.display = "flex";
     if (infoText) infoText.textContent = `${stats.students} students registered for ${stats.academicYear || "2026"}`;
+    const codeEl = document.getElementById("studentSchoolCode");
+    if (codeEl) codeEl.textContent = sessionStorage.getItem("p2p_uniqueId") || "—";
   }
 }
 
@@ -131,7 +117,6 @@ function fillPolicies(p) {
   if (p.policy_additional) document.getElementById("policyAdditional").value = p.policy_additional;
 }
 
-// Helper to safely set text content
 function setText(id, value) {
   const el = document.getElementById(id);
   if (el) el.textContent = value;
@@ -142,32 +127,26 @@ function setText(id, value) {
 // ============================================
 async function loadTeachers(schoolUserId) {
   try {
-    const res = await apiFetch(`${API_BASE}/api/school/get-teachers?schoolUserId=${schoolUserId}`);
+    const res = await fetch(`${API_BASE}/api/school/get-teachers?schoolUserId=${encodeURIComponent(schoolUserId)}`);
     const data = await res.json();
     if (data.success) renderTeachers(data.teachers || []);
-  } catch (e) {
-    console.error("Failed to load teachers:", e);
-  }
+  } catch (e) { console.error("Failed to load teachers:", e); }
 }
 
 async function loadSchedules(schoolUserId) {
   try {
-    const res = await apiFetch(`${API_BASE}/api/school/get-schedules?schoolUserId=${schoolUserId}`);
+    const res = await fetch(`${API_BASE}/api/school/get-schedules?schoolUserId=${encodeURIComponent(schoolUserId)}`);
     const data = await res.json();
     if (data.success) renderSchedules(data.schedules || []);
-  } catch (e) {
-    console.error("Failed to load schedules:", e);
-  }
+  } catch (e) { console.error("Failed to load schedules:", e); }
 }
 
 async function loadPaymentHistory(schoolUserId) {
   try {
-    const res = await apiFetch(`${API_BASE}/api/payment/get-history?schoolUserId=${schoolUserId}`);
+    const res = await fetch(`${API_BASE}/api/payment/get-history?schoolUserId=${encodeURIComponent(schoolUserId)}`);
     const data = await res.json();
     if (data.success) renderPayments(data.payments || []);
-  } catch (e) {
-    console.error("Failed to load payments:", e);
-  }
+  } catch (e) { console.error("Failed to load payments:", e); }
 }
 
 // ============================================
@@ -201,22 +180,10 @@ function initTeacherSetup() {
       row.className = "teacher-row";
       row.innerHTML = `
         <div class="row-number">#${i}</div>
-        <div class="input-group">
-          <label>First Name *</label>
-          <input type="text" name="t_firstName_${i}" required>
-        </div>
-        <div class="input-group">
-          <label>Surname *</label>
-          <input type="text" name="t_surname_${i}" required>
-        </div>
-        <div class="input-group">
-          <label>Phone *</label>
-          <input type="tel" name="t_phone_${i}" placeholder="082 123 4567" required>
-        </div>
-        <div class="input-group">
-          <label>Email *</label>
-          <input type="email" name="t_email_${i}" required>
-        </div>
+        <div class="input-group"><label>First Name *</label><input type="text" name="t_firstName_${i}" required></div>
+        <div class="input-group"><label>Surname *</label><input type="text" name="t_surname_${i}" required></div>
+        <div class="input-group"><label>Phone *</label><input type="tel" name="t_phone_${i}" placeholder="082 123 4567" required></div>
+        <div class="input-group"><label>Email *</label><input type="email" name="t_email_${i}" required></div>
       `;
       container.appendChild(row);
     }
@@ -250,7 +217,7 @@ async function saveTeachers() {
   }
 
   try {
-    const res = await apiFetch(`${API_BASE}/api/school/save-teachers`, {
+    const res = await fetch(`${API_BASE}/api/school/save-teachers`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ schoolUserId, teachers })
@@ -279,11 +246,11 @@ function renderTeachers(teachers) {
   tbody.innerHTML = teachers.map((t, i) => `
     <tr>
       <td>${i + 1}</td>
-      <td>${esc(t.first_name)}</td>
-      <td>${esc(t.surname)}</td>
-      <td>${esc(t.phone)}</td>
-      <td>${esc(t.email)}</td>
-      <td><span class="status-badge ${t.status === "active" ? "active" : "pending"}">${esc(t.status)}</span></td>
+      <td>${t.first_name}</td>
+      <td>${t.surname}</td>
+      <td>${t.phone}</td>
+      <td>${t.email}</td>
+      <td><span class="status-badge ${t.status === "active" ? "active" : "pending"}">${t.status}</span></td>
     </tr>
   `).join("");
 }
@@ -303,7 +270,7 @@ function initStudentSetup() {
     }
 
     try {
-      const res = await apiFetch(`${API_BASE}/api/school/save-students`, {
+      const res = await fetch(`${API_BASE}/api/school/save-students`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ schoolUserId, count, year })
@@ -334,18 +301,14 @@ function initScheduleForm() {
     const schoolUserId = sessionStorage.getItem("p2p_userId");
 
     const schedule = {
-      day: form.day.value,
-      date: form.date.value,
-      startTime: form.startTime.value,
-      endTime: form.endTime.value,
-      classRoom: form.classRoom.value,
-      grade: form.grade.value,
-      subject: form.subject.value,
-      topic: form.topic.value
+      day: form.day.value, date: form.date.value,
+      startTime: form.startTime.value, endTime: form.endTime.value,
+      classRoom: form.classRoom.value, grade: form.grade.value,
+      subject: form.subject.value, topic: form.topic.value
     };
 
     try {
-      const res = await apiFetch(`${API_BASE}/api/school/save-schedule`, {
+      const res = await fetch(`${API_BASE}/api/school/save-schedule`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ schoolUserId, schedule })
@@ -374,13 +337,13 @@ function renderSchedules(schedules) {
   }
   tbody.innerHTML = schedules.map(s => `
     <tr>
-      <td>${esc(s.day)}</td>
-      <td>${esc(s.date)}</td>
+      <td>${s.day}</td>
+      <td>${s.date}</td>
       <td>${s.start_time} - ${s.end_time}</td>
-      <td>${esc(s.class_room)}</td>
-      <td>${esc(s.grade)}</td>
-      <td>${esc(s.subject)}</td>
-      <td>${esc(s.topic)}</td>
+      <td>${s.class_room}</td>
+      <td>${s.grade}</td>
+      <td>${s.subject}</td>
+      <td>${s.topic}</td>
       <td><button class="delete-btn" onclick="deleteSchedule(${s.id})">🗑️</button></td>
     </tr>
   `).join("");
@@ -389,7 +352,7 @@ function renderSchedules(schedules) {
 window.deleteSchedule = async function(id) {
   const schoolUserId = sessionStorage.getItem("p2p_userId");
   try {
-    const res = await apiFetch(`${API_BASE}/api/school/delete-schedule`, {
+    const res = await fetch(`${API_BASE}/api/school/delete-schedule`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ schoolUserId, scheduleId: id })
@@ -422,7 +385,7 @@ function initPolicies() {
     };
 
     try {
-      const res = await apiFetch(`${API_BASE}/api/school/save-policies`, {
+      const res = await fetch(`${API_BASE}/api/school/save-policies`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ schoolUserId, policies })
@@ -457,7 +420,6 @@ function initPayment() {
 
   learnersInput?.addEventListener("input", calculateTotal);
   rateInput?.addEventListener("input", calculateTotal);
-
   document.getElementById("initiatePayment")?.addEventListener("click", initiatePayment);
 }
 
@@ -471,7 +433,6 @@ async function initiatePayment() {
     showNotification("Please enter valid learner count and rate.", "error", "Validation Error");
     return;
   }
-
   if (!email) {
     showNotification("Email not found. Please log in again.", "error", "Error");
     return;
@@ -482,7 +443,7 @@ async function initiatePayment() {
   button.textContent = "Processing...";
 
   try {
-    const res = await apiFetch(`${API_BASE}/api/payment/initialize`, {
+    const res = await fetch(`${API_BASE}/api/payment/initialize`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ schoolUserId, learnerCount: learners, ratePerLearner: rate, email })
@@ -490,7 +451,7 @@ async function initiatePayment() {
     const data = await res.json();
 
     if (data.success) {
-      showNotification(`Redirecting to Paystack... Amount: R ${data.amount.toFixed(2)}`, "success", "Payment Initiated");
+      showNotification(`Redirecting to Paystack... Amount: R ${Number(data.amount).toFixed(2)}`, "success", "Payment Initiated");
       setTimeout(() => { window.location.href = data.authorizationUrl; }, 1500);
     } else {
       showNotification(data.error || "Failed to initialize payment.", "error", "Payment Error");
@@ -531,10 +492,7 @@ function renderPayments(payments) {
 // ============================================
 function showNotification(message, type = "success", title = "") {
   const overlay = document.getElementById("customNotification");
-  if (!overlay) {
-    alert(message);
-    return;
-  }
+  if (!overlay) { alert(message); return; }
   const box = overlay.querySelector(".notification-box");
   const icon = document.getElementById("notifIcon");
   const titleEl = document.getElementById("notifTitle");
@@ -542,8 +500,7 @@ function showNotification(message, type = "success", title = "") {
 
   if (box) {
     box.className = "notification-box";
-    if (type === "error") box.style.borderTopColor = "var(--error-red)";
-    else box.style.borderTopColor = "var(--pro-green)";
+    box.style.borderTopColor = type === "error" ? "var(--error-red)" : "var(--pro-green)";
   }
   if (icon) icon.textContent = type === "error" ? "❌" : "✅";
   if (titleEl) titleEl.textContent = title || (type === "error" ? "Error" : "Success");
@@ -564,7 +521,7 @@ window.handleLogout = async function() {
   const sessionId = sessionStorage.getItem("p2p_sessionId");
   try {
     if (email && sessionId) {
-      await apiFetch(`${API_BASE}/api/logout`, {
+      await fetch(`${API_BASE}/api/logout`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ email, sessionId })

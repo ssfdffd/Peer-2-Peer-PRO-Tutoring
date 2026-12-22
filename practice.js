@@ -2,6 +2,7 @@
 // PEER-2-Peer PRO — Practice Questions Frontend (FINAL)
 // No login required. Grade + Topic -> Practice.
 // All syntax errors fixed. API endpoints aligned to worker.
+// Navbar updated to match brand standards.
 // ============================================================
 
 const API_BASE = (window.P2P_API_BASE || "https://p2p-live-lessons-worker.buhle-1ce.workers.dev").replace(/\/$/, "");
@@ -77,22 +78,26 @@ function render() {
   const root = $("#practice-app");
   if (!root) return;
   root.innerHTML = "";
-  root.appendChild(topbar());
+  root.appendChild(topbar()); // <-- Updated to render the new navbar
   if (State.phase === "setup") root.appendChild(renderSetup());
   if (State.phase === "quiz") root.appendChild(renderQuiz());
   if (State.phase === "results") root.appendChild(renderResults());
 }
 
+// ✅ FIX: Updated topbar to generate the consistent brand navbar
 function topbar() {
-  return el("header", { class: "topbar" },
-    el("div", { class: "brand" },
-      el("span", { class: "logo" }, "P2P"),
-      el("div", {},
-        el("h1", {}, "Practice Questions"),
-        el("p", { class: "tag" }, "Type your answer · deterministic grading · no AI")
+  return el("nav", { class: "glass-nav" },
+    el("a", { href: "student-portal.html", class: "logo-container" },
+      el("img", { src: "favicon.ico", alt: "Brand Logo", width: "32", height: "32" }),
+      el("span", { class: "logo-glow" }, 
+        "Peer-2-Peer ", 
+        el("span", { class: "premium" }, "PRO")
       )
     ),
-    el("div", { class: "who" }, "No login required")
+    el("a", { href: "student-portal.html", class: "back-button" },
+      el("i", { class: "fas fa-arrow-left" }),
+      el("span", {}, "Back to Portal")
+    )
   );
 }
 
@@ -149,7 +154,7 @@ function renderSetup() {
     )
   );
 
-  return el("div", {}, mathPanel, theoryPanel);
+  return el("div", { class: "container" }, mathPanel, theoryPanel);
 }
 
 // ---------- Quiz view ----------
@@ -158,7 +163,7 @@ function renderQuiz() {
   const total = State.questions.length;
   const pct = Math.round((State.index / total) * 100);
 
-  const header = el("div", {},
+  const header = el("div", { class: "quiz-header" },
     el("div", { class: "session-bar" },
       el("span", {}, "Question ", el("b", {}, `${State.index + 1} / ${total}`),
         " · ", el("b", {}, q.subject || "General"),
@@ -200,7 +205,7 @@ function renderQuiz() {
   );
 
   setTimeout(() => input.focus(), 50);
-  return el("div", {}, header, card);
+  return el("div", { class: "container" }, header, card);
 }
 
 function formatFront(text) {
@@ -330,7 +335,7 @@ function renderResults() {
     ));
   });
 
-  return el("div", {}, hero, el("section", { class: "panel" },
+  return el("div", { class: "container" }, hero, el("section", { class: "panel" },
     el("h2", {}, "📋 Review"),
     list
   ));

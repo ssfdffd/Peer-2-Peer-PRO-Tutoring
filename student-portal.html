@@ -4,6 +4,10 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Student Portal | Peer-2-Peer PRO</title>
+
+<!-- FIX 1: Added Favicon Link -->
+<link rel="icon" type="image/png" href="favicon-32x32.png">
+
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -35,7 +39,19 @@ body{
 /* ============ NAVBAR ============ */
 .glass-nav{position:sticky;top:0;z-index:100;background:rgba(0,0,51,0.85);backdrop-filter:blur(20px);border-bottom:2px solid var(--green);box-shadow:0 4px 30px rgba(50,205,50,0.2);}
 .nav-container{max-width:1400px;margin:0 auto;padding:15px 30px;display:flex;justify-content:space-between;align-items:center;gap:20px;}
-.logo-container{display:flex;align-items:center;gap:12px}
+
+/* FIX 2: Ensured logo container acts as a clean, clickable link */
+.logo-container{
+  display:flex;
+  align-items:center;
+  gap:12px;
+  text-decoration: none;
+  color: inherit;
+}
+.logo-container img {
+  display: block;
+}
+
 .logo-glow{font-family:'Fredoka',sans-serif;font-size:1.5rem;font-weight:700;color:var(--white);text-shadow:0 0 20px rgba(50,205,50,0.5);}
 .logo-glow .premium{color:var(--green);margin-left:4px}
 .nav-right{display:flex;align-items:center;gap:20px}
@@ -111,10 +127,12 @@ body{
 <!-- NAVBAR -->
 <nav class="glass-nav">
   <div class="nav-container">
-    <div class="logo-container">
-      <div style="width:36px;height:36px;border-radius:10px;background:linear-gradient(135deg,var(--green),var(--sky));display:flex;align-items:center;justify-content:center;font-weight:800;color:var(--navy)">P2P</div>
+    <!-- FIX 3: Replaced placeholder div with actual favicon image and made it a clickable link -->
+    <a href="index.html" class="logo-container">
+      <img src="favicon.ico" alt="Brand Logo" width="32" height="32">
       <span class="logo-glow">Peer-2-Peer <span class="premium">PRO</span></span>
-    </div>
+    </a>
+    
     <div class="nav-right">
       <div class="user-profile">
         <div class="avatar-small" id="studentAvatar">S</div>
@@ -224,17 +242,18 @@ body{
         <div class="feature-content"><h3>Study Timer</h3><p>Focus for 25 minutes, then take a fun break. Beat the clock!</p></div>
         <div class="feature-cta"><span>Start Timer</span><i class="fas fa-arrow-right"></i></div>
       </div>
+      
       <div class="feature-card" onclick="window.location.href='class-scheduler.html'">
-  <div class="feature-icon-wrapper">
-    <div class="feature-icon"><i class="fas fa-calendar-alt"></i></div>
-    <span class="feature-badge new">NEW</span>
-  </div>
-  <div class="feature-content">
-    <h3>Online Session Schedule</h3>
-    <p>See your upcoming live classes and tutoring sessions. Never miss a lesson!</p>
-  </div>
-  <div class="feature-cta"><span>View Schedule</span><i class="fas fa-arrow-right"></i></div>
-</div>
+        <div class="feature-icon-wrapper">
+          <div class="feature-icon"><i class="fas fa-calendar-alt"></i></div>
+          <span class="feature-badge new">NEW</span>
+        </div>
+        <div class="feature-content">
+          <h3>Online Session Schedule</h3>
+          <p>See your upcoming live classes and tutoring sessions. Never miss a lesson!</p>
+        </div>
+        <div class="feature-cta"><span>View Schedule</span><i class="fas fa-arrow-right"></i></div>
+      </div>
 
       <div class="feature-card" onclick="window.location.href='study-planner.html'">
         <div class="feature-icon-wrapper"><div class="feature-icon"><i class="fas fa-clipboard-list"></i></div></div>

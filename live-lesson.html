@@ -4,17 +4,36 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Live Lessons | Peer-2-Peer PRO</title>
+
+<!-- FIX 1: Added Favicon Link -->
+<link rel="icon" type="image/png" href="favicon-32x32.png">
+
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="live-lesson.css">
+
+<!-- FIX 2: Added styles to ensure the logo image and text align perfectly -->
+<style>
+  .logo-container {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    text-decoration: none;
+    color: inherit;
+  }
+  .logo-container img {
+    display: block;
+  }
+</style>
 </head>
 <body>
 
+<!-- FIX 3: Updated navbar to use the actual favicon image and made it a clickable link -->
 <nav class="glass-nav">
-  <div class="logo-container">
-    <div class="logo-badge">P2P</div>
+  <a href="index.html" class="logo-container">
+    <img src="favicon.ico" alt="Brand Logo" width="32" height="32">
     <span class="logo-glow">Live <span class="premium">Lessons</span></span>
-  </div>
+  </a>
   <a href="student-portal.html" class="back-btn">
     <i class="fas fa-arrow-left"></i> Back to Portal
   </a>
@@ -101,7 +120,7 @@
   </div>
 </div>
 
-<!-- STUDENT CLASSROOM MODAL (New) -->
+<!-- STUDENT CLASSROOM MODAL -->
 <div id="studentClassroomModal" class="classroom-modal hidden" role="dialog" aria-modal="true">
   <div class="classroom-panel">
     <div class="classroom-heading">

@@ -43,7 +43,8 @@ function populateGrades(ids) {
     sel.innerHTML = '<option value="">Select...</option>';
     for (let g = 1; g <= 12; g++) {
       const o = document.createElement("option");
-      o.value = g; o.textContent = `Grade ${g}`;
+      o.value = g;
+      o.textContent = `Grade ${g}`;
       sel.appendChild(o);
     }
   });
@@ -58,7 +59,9 @@ async function loadStats() {
     $("statSchool").textContent = d.stats?.school || 0;
     $("statPersonal").textContent = d.stats?.personal || 0;
     $("statMastered").textContent = d.stats?.mastered || 0;
-  } catch (e) { console.error("Stats load failed", e); }
+  } catch (e) {
+    console.error("Stats load failed", e);
+  }
 }
 
 function wireBrowse() {
@@ -67,26 +70,31 @@ function wireBrowse() {
     const sub = $("subjectSelect"), top = $("topicSelect");
     sub.innerHTML = '<option value="">Select...</option>';
     top.innerHTML = '<option value="">Select...</option>';
-    sub.disabled = !g; top.disabled = true;
+    sub.disabled = !g;
+    top.disabled = true;
     $("loadBtn").disabled = true;
     if (g && CAPS[g]) {
       Object.keys(CAPS[g]).forEach(s => {
         const o = document.createElement("option");
-        o.value = s; o.textContent = s;
+        o.value = s;
+        o.textContent = s;
         sub.appendChild(o);
       });
     }
   });
 
   $("subjectSelect").addEventListener("change", e => {
-    const g = $("gradeSelect").value, s = e.target.value, top = $("topicSelect");
+    const g = $("gradeSelect").value;
+    const s = e.target.value;
+    const top = $("topicSelect");
     top.innerHTML = '<option value="">Select...</option>';
     top.disabled = !s;
     $("loadBtn").disabled = true;
     if (g && s && CAPS[g][s]) {
       CAPS[g][s].forEach(t => {
         const o = document.createElement("option");
-        o.value = t; o.textContent = t;
+        o.value = t;
+        o.textContent = t;
         top.appendChild(o);
       });
     }
@@ -99,7 +107,6 @@ function wireBrowse() {
   $("loadBtn").addEventListener("click", loadDeck);
 }
 
-// FIX: Actually fetches and displays flashcards from the API
 async function loadDeck() {
   $("loadBtn").disabled = true;
   $("loadBtn").innerHTML = '<i class="fas fa-spinner fa-spin"></i> Loading…';
@@ -121,13 +128,13 @@ async function loadDeck() {
       return;
     }
     
-    deck = d.cards; 
+    deck = d.cards;
     idx = 0;
     $("playerBox").hidden = false;
     renderCard();
     $("playerBox").scrollIntoView({ behavior: "smooth", block: "center" });
-  } catch (e) { 
-    toast("Error: " + e.message); 
+  } catch (e) {
+    toast("Error: " + e.message);
   } finally {
     $("loadBtn").innerHTML = '<i class="fas fa-play"></i> Start Studying';
     $("loadBtn").disabled = false;
@@ -162,15 +169,21 @@ async function mark(status) {
       headers: { ...authHeaders(), "Content-Type": "application/json" },
       body: JSON.stringify({ cardId: c.id, status })
     });
-  } catch (e) { console.error("Progress save failed", e); }
+  } catch (e) {
+    console.error("Progress save failed", e);
+  }
   
   if (status === "known") {
     const current = parseInt($("statMastered").textContent) || 0;
     $("statMastered").textContent = current + 1;
   }
   
-  if (idx < deck.length - 1) { idx++; renderCard(); } 
-  else toast("🎉 Deck complete!");
+  if (idx < deck.length - 1) {
+    idx++;
+    renderCard();
+  } else {
+    toast("🎉 Deck complete!");
+  }
 }
 
 function wireGenerate() {
@@ -192,8 +205,9 @@ function wireGenerate() {
       $("playerBox").hidden = false;
       renderCard();
       $("playerBox").scrollIntoView({ behavior: "smooth" });
-    } catch (e) { toast("Error: " + e.message); }
-    finally {
+    } catch (e) {
+      toast("Error: " + e.message);
+    } finally {
       $("genBtn").disabled = false;
       $("genBtn").innerHTML = '<i class="fas fa-bolt"></i> Generate Deck';
     }

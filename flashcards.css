@@ -233,3 +233,10 @@ html, body {
 ::-webkit-scrollbar-track { background: rgba(0, 0, 0, 0.2); }
 ::-webkit-scrollbar-thumb { background: var(--green); border-radius: 4px; }
 ::-webkit-scrollbar-thumb:hover { background: var(--green-dark); }
+
+.result { margin: 14px 0 0; }
+.face { overflow-y: auto; justify-content: safe center; }
+.face p { overflow-wrap: anywhere; }
+.meta-grid datalist { display: none; }
+.flashcard:focus-visible, button:focus-visible { outline: 3px solid var(--sky); outline-offset: 3px; }
+@media (prefers-reduced-motion: reduce) { .flashcard, .bg-gradient { transition: none; animation: none; } #bgCanvas { display: none; } }

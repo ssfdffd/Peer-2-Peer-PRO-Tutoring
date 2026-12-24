@@ -1,0 +1,1048 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#000033">
+<title>Platform Policies | Peer-2-Peer PRO</title>
+<link rel="icon" type="image/png" href="favicon-32x32.png">
+<link rel="icon" href="favicon.ico">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --navy:#000033;--navy-light:#0a0a3e;--navy-dark:#050520;
+  --green:#32cd32;--green-dark:#28a428;--sky:#7fdff0;--white:#fff;
+  --glass:rgba(255,255,255,0.05);--glass-border:rgba(255,255,255,0.12);
+  --t:all 0.3s cubic-bezier(0.25,0.8,0.25,1);
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Inter',sans-serif;background:linear-gradient(135deg,var(--navy-light),#1a0a5e,#0f0f4a);color:var(--white);min-height:100vh;overflow-x:hidden}
+
+/* NAVBAR */
+.glass-nav{position:sticky;top:0;z-index:100;background:rgba(0,0,51,0.9);backdrop-filter:blur(20px);border-bottom:2px solid var(--green);padding:14px 5%;display:flex;justify-content:space-between;align-items:center}
+.logo-container{display:flex;align-items:center;gap:12px;text-decoration:none;color:inherit}
+.logo-container img{display:block}
+.logo-glow{font-family:'Fredoka',sans-serif;font-size:1.4rem;font-weight:700;color:var(--white)}
+.premium{color:var(--green)}
+.policy-nav{display:flex;gap:10px;flex-wrap:wrap}
+.policy-nav a{color:var(--white);text-decoration:none;padding:8px 16px;border-radius:40px;border:1px solid var(--glass-border);font-size:0.85rem;font-weight:600;transition:var(--t)}
+.policy-nav a:hover,.policy-nav a.active{background:var(--green);color:var(--navy);border-color:var(--green)}
+
+/* HERO */
+.policy-hero{text-align:center;padding:60px 20px 40px;max-width:900px;margin:0 auto}
+.policy-hero h1{font-family:'Fredoka',sans-serif;font-size:clamp(2rem,5vw,3.2rem);background:linear-gradient(135deg,var(--green),var(--sky));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;margin-bottom:15px}
+.policy-hero p{color:rgba(255,255,255,0.75);font-size:1.1rem;line-height:1.6}
+
+/* LAYOUT */
+.container{max-width:1200px;margin:0 auto;padding:20px 5% 60px;display:grid;grid-template-columns:260px 1fr;gap:30px}
+@media(max-width:900px){.container{grid-template-columns:1fr}}
+
+/* SIDEBAR TOC */
+.toc{position:sticky;top:90px;align-self:start;background:var(--glass);border:1px solid var(--glass-border);border-radius:20px;padding:20px;backdrop-filter:blur(10px);max-height:calc(100vh - 110px);overflow-y:auto}
+.toc h3{font-family:'Fredoka',sans-serif;color:var(--green);font-size:1rem;margin-bottom:15px;text-transform:uppercase;letter-spacing:1px}
+.toc ul{list-style:none}
+.toc li{margin-bottom:6px}
+.toc a{color:rgba(255,255,255,0.8);text-decoration:none;font-size:0.85rem;padding:6px 10px;border-radius:8px;display:block;transition:var(--t);border-left:2px solid transparent}
+.toc a:hover{background:rgba(50,205,50,0.1);color:var(--green);border-left-color:var(--green)}
+@media(max-width:900px){.toc{position:static;max-height:none}}
+
+/* CONTENT */
+.content{min-width:0}
+.policy-section{background:var(--glass);border:1px solid var(--glass-border);border-radius:20px;padding:30px;margin-bottom:20px;backdrop-filter:blur(10px)}
+.policy-section h2{font-family:'Fredoka',sans-serif;color:var(--sky);font-size:1.6rem;margin-bottom:15px;display:flex;align-items:center;gap:12px;padding-bottom:12px;border-bottom:1px solid var(--glass-border)}
+.policy-section h2 i{color:var(--green);font-size:1.4rem}
+.policy-section h3{font-family:'Fredoka',sans-serif;color:var(--green);font-size:1.15rem;margin:20px 0 10px}
+.policy-section h4{color:var(--sky);font-size:1rem;margin:15px 0 8px;font-weight:600}
+.policy-section p{color:rgba(255,255,255,0.85);line-height:1.7;margin-bottom:12px;font-size:0.95rem}
+.policy-section ul,.policy-section ol{margin:10px 0 15px 20px;color:rgba(255,255,255,0.85);line-height:1.7}
+.policy-section li{margin-bottom:8px;font-size:0.95rem}
+.policy-section strong{color:var(--white)}
+.policy-section code{background:rgba(0,0,0,0.4);padding:2px 8px;border-radius:4px;color:var(--sky);font-family:ui-monospace,monospace;font-size:0.85rem}
+
+/* TABLES */
+.policy-table{width:100%;border-collapse:collapse;margin:15px 0;font-size:0.9rem;overflow-x:auto;display:block}
+.policy-table table{width:100%;border-collapse:collapse;min-width:500px}
+.policy-table th{background:rgba(50,205,50,0.15);color:var(--green);padding:12px;text-align:left;border-bottom:2px solid var(--green);font-family:'Fredoka',sans-serif}
+.policy-table td{padding:12px;border-bottom:1px solid var(--glass-border);color:rgba(255,255,255,0.85);vertical-align:top}
+.policy-table tr:hover td{background:rgba(255,255,255,0.03)}
+
+/* CALLOUT */
+.callout{background:rgba(50,205,50,0.08);border-left:4px solid var(--green);padding:15px 20px;border-radius:8px;margin:15px 0}
+.callout.warn{background:rgba(255,165,2,0.08);border-left-color:#ffa502}
+.callout.info{background:rgba(127,223,240,0.08);border-left-color:var(--sky)}
+.callout strong{color:var(--green)}
+.callout.warn strong{color:#ffa502}
+.callout.info strong{color:var(--sky)}
+
+/* FOOTER */
+.footer{background:var(--navy);border-top:3px solid var(--green);padding:40px 5% 20px;text-align:center}
+.footer-links{display:flex;justify-content:center;gap:20px;flex-wrap:wrap;margin-bottom:20px}
+.footer-links a{color:rgba(255,255,255,0.8);text-decoration:none;font-size:0.9rem;transition:var(--t)}
+.footer-links a:hover{color:var(--green)}
+.footer-bottom{color:rgba(255,255,255,0.5);font-size:0.85rem}
+
+/* SCROLLBAR */
+::-webkit-scrollbar{width:8px}
+::-webkit-scrollbar-track{background:rgba(0,0,0,0.2)}
+::-webkit-scrollbar-thumb{background:var(--green);border-radius:4px}
+
+@media(max-width:600px){
+  .policy-nav{display:none}
+  .policy-section{padding:20px}
+  .policy-section h2{font-size:1.3rem}
+}
+</style>
+</head>
+<body>
+
+<nav class="glass-nav">
+  <a href="index.html" class="logo-container">
+    <img src="favicon.ico" alt="Brand Logo" width="32" height="32">
+    <span class="logo-glow">Platform <span class="premium">Policies</span></span>
+  </a>
+  <div class="policy-nav">
+    <a href="policies.html" class="active">Policies</a>
+    <a href="privacy.html">Privacy</a>
+    <a href="terms.html">Terms</a>
+  </div>
+</nav>
+
+<section class="policy-hero">
+  <h1><i class="fas fa-book"></i> Platform Policies</h1>
+  <p>Comprehensive operational, safeguarding, and compliance policies governing the Peer-2-Peer PRO platform for Partners, Instructors, Learners, and Parents.</p>
+</section>
+
+<div class="container">
+
+  <aside class="toc">
+    <h3>Contents</h3>
+    <ul>
+      <li><a href="#b2b-model">B2B Operating Model</a></li>
+      <li><a href="#partner-eligibility">Partner Eligibility</a></li>
+      <li><a href="#learner-access">Learner Access</a></li>
+      <li><a href="#access-security">Access & Security</a></li>
+      <li><a href="#dual-consent">Dual-Layer Consent</a></li>
+      <li><a href="#safeguarding">Safeguarding</a></li>
+      <li><a href="#online-learning">Online Learning</a></li>
+      <li><a href="#instructor-vault">Instructor Vault</a></li>
+      <li><a href="#scheduling">Scheduling & Fair-Use</a></li>
+      <li><a href="#attendance">Attendance</a></li>
+      <li><a href="#resources-ip">Resources & IP</a></li>
+      <li><a href="#recording">Recording & R2 Storage</a></li>
+      <li><a href="#complaints">Complaints</a></li>
+      <li><a href="#subscription">Subscription & Refund</a></li>
+      <li><a href="#billing">Billing & VAT</a></li>
+      <li><a href="#accessibility">Accessibility</a></li>
+      <li><a href="#aup">Acceptable Use</a></li>
+      <li><a href="#incidents">Incident Reporting</a></li>
+      <li><a href="#termination">Termination</a></li>
+      <li><a href="#instructor-conduct">Instructor Code</a></li>
+      <li><a href="#instructor-safeguard">Instructor Safeguarding</a></li>
+      <li><a href="#instructor-confidentiality">Confidentiality</a></li>
+      <li><a href="#no-remuneration">No-Remuneration</a></li>
+      <li><a href="#instructor-ip">Instructor IP</a></li>
+      <li><a href="#instructor-recording">Recording Consent</a></li>
+      <li><a href="#instructor-qualification">Qualification</a></li>
+      <li><a href="#non-employment">Non-Employment</a></li>
+      <li><a href="#instructor-aup">Instructor AUP</a></li>
+      <li><a href="#parent-terms">Parent Terms</a></li>
+      <li><a href="#parent-consent">Parent Consent</a></li>
+      <li><a href="#learner-registration">Learner Registration</a></li>
+      <li><a href="#learner-aup">Learner AUP</a></li>
+      <li><a href="#recording-notice">Recording Notice</a></li>
+      <li><a href="#payment-refund">Payment & Refund</a></li>
+      <li><a href="#emergency">Emergency Contact</a></li>
+      <li><a href="#internal-ops">Internal Operations</a></li>
+    </ul>
+  </aside>
+
+  <div class="content">
+
+    <!-- B2B MODEL -->
+    <section class="policy-section" id="b2b-model">
+      <h2><i class="fas fa-handshake"></i> B2B Operating Model & Legal Shield</h2>
+      <p>Peer-2-Peer PRO (Pty) Ltd provides a custom-built South African EdTech software and cloud infrastructure platform for Grades 1–12. The platform supplies live online classrooms (currently via Jitsi Meet, transitioning to dedicated Peer-2-Peer PRO WebRTC), isolated Cloudflare R2 recording vaults, free Peer-2-Peer PRO study materials, custom worksheet and test/practice-question builders, digital flashcards, study planners/timers, educational games, automated attendance timestamp logs, and compliance-vault workflows.</p>
+      
+      <div class="callout info">
+        <strong>Strict Legal Boundary:</strong> Peer-2-Peer PRO does not recruit, employ, pay, supervise, or dispatch individual freelance tutors, and does not contract directly with parents or learners for tutoring instruction. Peer-2-Peer PRO contracts strictly with two categories of B2B Partners.
+      </div>
+
+      <h3>Commercial Tracks</h3>
+      <ul>
+        <li><strong>Track A — Registered Schools:</strong> Public and independent schools using the platform at R8.00–R10.00 per learner per month for extra classes taught by the school's own educators.</li>
+        <li><strong>Track B — Private Tutoring Services/Companies:</strong> Registered CIPC entities (Pty Ltd, NPC, CC) or verified natural-person sole-proprietor tutoring owners paying R10.00 per learner per week (R40.00 per learner per 4-week month) plus R30.00 per month for R2 recording storage exceeding 8 GB.</li>
+      </ul>
+
+      <p>Under the Protection of Personal Information Act 4 of 2013 (POPIA), ss. 20–21, each Partner School or Private Tutoring Service is the Responsible Party controlling instructors, curriculum, schedules (including cross-nights), parent fees, and live supervision. Peer-2-Peer PRO operates strictly as the SaaS Infrastructure Provider & Operator. Under Chapter XI of the Electronic Communications and Transactions Act 25 of 2002 (ECTA), ss. 73–77, Peer-2-Peer PRO qualifies for intermediary safe-harbour protections and does not initiate, select recipients for, or modify live class transmissions.</p>
+    </section>
+
+    <!-- PARTNER ELIGIBILITY -->
+    <section class="policy-section" id="partner-eligibility">
+      <h2><i class="fas fa-user-check"></i> Partner Eligibility & Verification</h2>
+      <p>This policy prevents fraudulent, unregistered, or unidentifiable entities from accessing platform infrastructure used by minors.</p>
+
+      <h3>Track A: Schools</h3>
+      <ul>
+        <li>Tax Clearance / TCS PIN (or DoE exemption / SGB treasury letter for exempt public schools)</li>
+        <li>DBE / Provincial registration proof</li>
+        <li>EMIS number</li>
+        <li>Public / Independent status</li>
+        <li>Physical address, District code & address</li>
+        <li>Total learners, grades, curriculum & phases</li>
+        <li>Principal name, SACE no., email & phone</li>
+        <li>School Admin name, surname & phone</li>
+      </ul>
+      <p>All cross-checked against National EMIS, SARS eFiling, SACE register, and minuted SGB resolution. Unregistered independent schools are barred under the BELA Act 32 of 2024.</p>
+
+      <h3>Track B1: Registered Tutoring Companies</h3>
+      <ul>
+        <li>CIPC Registration Certificate (Pty Ltd, NPC, CC)</li>
+        <li>Tax Clearance / TCS PIN</li>
+        <li>Physical business address</li>
+        <li>Director certified SA ID (≤ 6 months)</li>
+        <li>Company resolution authorising sign-up</li>
+        <li>Grades / subjects / learner count</li>
+      </ul>
+
+      <h3>Track B2: Sole-Proprietor Tutoring Services</h3>
+      <ul>
+        <li>No anonymous groups permitted</li>
+        <li>Certified SA ID / passport (≤ 6 months)</li>
+        <li>Proof of residential / business address (≤ 3 months)</li>
+        <li>SARS tax reference no. or signed Sole-Proprietor Declaration</li>
+        <li>Signed Personal Legal Indemnity & Operator Acceptance</li>
+      </ul>
+
+      <div class="callout warn">
+        <strong>Zero Tolerance:</strong> Submission of forged or misleading credentials results in immediate rejection, permanent blacklisting, and referral to SAPS, DBE, or CIPC.
+      </div>
+    </section>
+
+    <!-- LEARNER ACCESS -->
+    <section class="policy-section" id="learner-access">
+      <h2><i class="fas fa-users"></i> Learner Access & Multi-Tenant Portal</h2>
+      <p>This policy establishes strict workspace separation and learner portal entitlements.</p>
+      <ul>
+        <li><strong>Multi-Tenant Isolation:</strong> Every Partner (School or Tutoring Service) operates inside a segregated tenant workspace with role-based access control (RBAC). Partner A cannot access Partner B's learners, recordings, codes, tests, or worksheets.</li>
+        <li><strong>Included Learner Features:</strong> Live classroom access, free Peer-2-Peer PRO academic notes, Partner-uploaded notes/worksheets, Partner-authored tests and practice questions, digital flashcards, study timer, study planner, and educational games.</li>
+        <li><strong>Contact-Boundary Rule:</strong> Partner instructors may not obtain learners' personal phone numbers from the platform or solicit private off-platform contact regarding Peer-2-Peer PRO sessions. All technical or safeguarding reports go to 073 279 2426 or admin@peer-2-peer.co.za.</li>
+      </ul>
+    </section>
+
+    <!-- ACCESS SECURITY -->
+    <section class="policy-section" id="access-security">
+      <h2><i class="fas fa-shield-alt"></i> Access Code, Authentication & Security</h2>
+      <p>This policy enforces technical access controls under POPIA s. 19 and the Cybercrimes Act 19 of 2020.</p>
+      <ul>
+        <li><strong>Unique IDs & Hashing:</strong> Every admin, instructor, and learner has a unique user ID and email login; account sharing is prohibited. Passwords use salted one-way cryptographic hashing and cannot be read even from Peer-2-Peer PRO's backend.</li>
+        <li><strong>Mandatory Admin MFA:</strong> TOTP authenticator app or email OTP MFA is enforced immediately for all Peer-2-Peer PRO internal admins, Information Officer, DSL, and Partner Admin portals.</li>
+        <li><strong>Password Standards:</strong> Minimum 12 characters for all admins, teachers, and tutors (8+ passphrase for younger learners with lockout after 5 failed attempts).</li>
+        <li><strong>Non-Guessable Dynamic Join Codes:</strong> Class access codes combine the cohort/grade identifier with a system-generated randomised security token (e.g., GR10-MOLOI-7K9P), rotated at least termly and backed by host waiting-room/lobby approval.</li>
+        <li><strong>Code Revocation:</strong> Partner Admins can immediately revoke learner or instructor access codes upon departure.</li>
+        <li><strong>Log Retention & Cold-Storage Cap:</strong> Session logs, timestamps, and previous codes remain in the live production database for 12 months, then archive to encrypted cold storage for a maximum of 24 months (3 years total) before permanent destruction.</li>
+      </ul>
+    </section>
+
+    <!-- DUAL CONSENT -->
+    <section class="policy-section" id="dual-consent">
+      <h2><i class="fas fa-user-shield"></i> Dual-Layer Parent & Guardian Consent</h2>
+      <p>This policy provides maximum statutory protection for minors under POPIA ss. 34–35 and the Children's Act 38 of 2005 through two independent consent checkpoints.</p>
+      
+      <h3>Layer 1 — Partner Contract Consent (Mandatory)</h3>
+      <p>Before issuing platform access to any minor (under 18), every School or Private Tutoring Service must obtain signed, written parental/guardian consent incorporated into its own enrolment contract covering platform use, offshore Cloudflare D1/R2 hosting, anti-screenshotting, mandatory class recording, cross-night supervision (where applicable), and non-SACE student-tutor disclosure (where applicable).</p>
+
+      <h3>Layer 2 — Independent Peer-2-Peer PRO Confirmation</h3>
+      <p>Upon learner onboarding, Peer-2-Peer PRO independently confirms consent directly with the parent/guardian (via email/WhatsApp confirmation + signed electronic acknowledgement) verifying the guardian's authority and understanding of platform terms.</p>
+
+      <div class="callout warn">
+        <strong>5-Day Lock & 14-Day Auto-Deletion Rule:</strong> If dual-layer consent is not confirmed within 5 calendar days, the learner account is locked immediately; if still unverified after 14 calendar days, the unverified minor's personal data is automatically and permanently deleted from production databases.
+      </div>
+
+      <p><strong>Right to Withdraw:</strong> Guardians may withdraw consent or submit a POPIA s. 24 deletion request at any time; Peer-2-Peer PRO responds in writing within 30 calendar days.</p>
+    </section>
+
+    <!-- SAFEGUARDING -->
+    <section class="policy-section" id="safeguarding">
+      <h2><i class="fas fa-child"></i> Safeguarding & Child Protection</h2>
+      <p>This policy establishes zero-tolerance child protection aligned with Constitution s. 28(2), Children's Act 38 of 2005 (s. 110), Criminal Law (Sexual Offences) Amendment Act 32 of 2007 (as amended by Act 13 of 2021), and BELA Act 32 of 2024.</p>
+
+      <h3>DSL & Conflict-Free Recusal</h3>
+      <p>Buhle Manyike serves as DSL (073 279 2426 / admin@peer-2-peer.co.za). If any report implicates the CEO or the CEO is unavailable, escalation bypasses directly to the Deputy DSL and independent oversight.</p>
+
+      <h3>Partner Duty & Boundaries</h3>
+      <p>Every Partner must appoint an internal Safeguarding Focal Point. Instructors are strictly prohibited from soliciting learner phone numbers/social handles, grooming, harassment, cyberbullying, or corporal punishment.</p>
+
+      <h3>Immediate Freeze & External Reporting</h3>
+      <p>Peer-2-Peer PRO may freeze any implicated Partner tenant, room, or instructor account within 2 hours of a credible alert. Suspected abuse, exploitation, or sexual misconduct is reported within 24 hours to SAPS, DSD, SACE (where applicable), and NRSO/NCPR registrars as required by law.</p>
+
+      <h3>Internal Action Protocol</h3>
+      <div class="policy-table">
+        <table>
+          <tr><th>Risk Level</th><th>Internal Response SLA</th><th>Mandatory Steps</th></tr>
+          <tr><td>Immediate Danger / Active Exploitation</td><td>Immediate (≤ 30 mins)</td><td>Lock offending account/room; preserve SHA-256 checksummed recording & logs (legal hold); call SAPS 10111 / Childline 116; alert Partner Safeguarding Focal Point.</td></tr>
+          <tr><td>Suspected Grooming / Boundary Breach</td><td>≤ 2 hours (same day)</td><td>Place Instructor account on precautionary hold; notify DSL/Deputy DSL & Partner Focal Point; prepare objective written fact log (verbatim quotes only).</td></tr>
+          <tr><td>Low-Level Bullying / Behaviour Issue</td><td>≤ 24 hours</td><td>Notify Partner Admin with session ID/timestamp; Partner executes disciplinary action under its school/company code.</td></tr>
+        </table>
+      </div>
+    </section>
+
+    <!-- ONLINE LEARNING -->
+    <section class="policy-section" id="online-learning">
+      <h2><i class="fas fa-laptop"></i> Online Learning, Cross-Nights & Digital Conduct</h2>
+      <p>This policy sets classroom rules, image-protection rights, and legal boundaries for after-hours and cross-night sessions.</p>
+      <ul>
+        <li><strong>Camera Rights:</strong> Learners/guardians may keep learner cameras on or off at any time without academic penalty. Instructors must keep their face visible on camera during live instruction.</li>
+        <li><strong>Ban on Unauthorised Screenshots, Editing & Deepfakes:</strong> Neither learners, parents, nor instructors may screenshot, screen-record, edit, deepfake, or distribute any participant's image or voice. Violations trigger permanent removal and legal referral under the Copyright Act, Cybercrimes Act 19 of 2020, Protection from Harassment Act 17 of 2011, Films & Publications Act 65 of 1996, and Constitution ss. 10 & 14.</li>
+        <li><strong>Cross-Nights & Extended Sessions (Zero Platform Liability):</strong> Private tutoring services and schools may host unlimited-duration classes and late-night cross-nights using Peer-2-Peer PRO's Jitsi Meet / dedicated WebRTC infrastructure. Peer-2-Peer PRO does NOT schedule, staff, supervise, or endorse cross-nights. The Partner bears 100% legal responsibility for written parental permission for late-night attendance, continuous adult supervision, learner wellbeing, and emergency escalation.</li>
+      </ul>
+    </section>
+
+    <!-- INSTRUCTOR VAULT -->
+    <section class="policy-section" id="instructor-vault">
+      <h2><i class="fas fa-folder-open"></i> Instructor & Tutor Verification Vault</h2>
+      <p>This policy establishes transparent child-safety vetting across school educators, qualified tutors, and university student teachers without shifting employer liability onto Peer-2-Peer PRO.</p>
+
+      <div class="callout info">
+        <strong>Legal Disclaimer — Vault, Not Employment Guarantee:</strong> Peer-2-Peer PRO operates a Verification Document Vault & Expiry Tracker displaying a "Verification Documents On File" badge. Each Partner remains 100% legally responsible for conducting background checks, obtaining signed applicant consents, confirming suitability to work with minors, and making hiring decisions. Peer-2-Peer PRO does not employ Partner instructors or guarantee future conduct.
+      </div>
+
+      <h3>Required Vault Checks</h3>
+      <ul>
+        <li>Certified SA ID / Passport & Right-to-Work (dated within 3–6 months)</li>
+        <li>Academic Qualifications / Transcript (SAQA/NQF where applicable)</li>
+        <li>SACE Registration (School educators & legally regulated roles)</li>
+        <li>SAPS Police Clearance Certificate (ALL, including student teachers, issued ≤ 6 months)</li>
+        <li>NRSO Screening (ALL adults working with minors)</li>
+        <li>NCPR Part B Screening (ALL adults working with minors)</li>
+        <li>Affidavit, Photo, Bio & Terms (signed s. 46 non-inclusion affidavit)</li>
+      </ul>
+
+      <div class="callout warn">
+        <strong>90-Day Provisional Cap:</strong> Zero unsupervised 1-on-1 access to minors without (i) certified ID, (ii) SAPS clearance ≤ 6 months, (iii) signed s. 46 affidavit, and (iv) proof of lodged NRSO + NCPR applications. Provisional status caps at 90 calendar days with mandatory 100% recording and spot-checks.
+      </div>
+    </section>
+
+    <!-- SCHEDULING -->
+    <section class="policy-section" id="scheduling">
+      <h2><i class="fas fa-calendar-alt"></i> Class Scheduling & Fair-Use Capacity</h2>
+      <p>This policy enables flexible scheduling while protecting platform infrastructure stability.</p>
+      <ul>
+        <li><strong>Unlimited Classes & Flexible Timing:</strong> Track B Private Tutoring Services may host unlimited online classes, at any time, with any number of students, subject only to fair-use infrastructure notice: for unscheduled live spikes exceeding 150 concurrent learners in a single room or large cross-night bootcamps, Partners must notify admin@peer-2-peer.co.za at least 72 hours in advance so WebRTC/server capacity is scaled smoothly.</li>
+        <li><strong>School Schedule Changes:</strong> Track A Schools requesting managed timetable updates should submit changes 2 weeks in advance.</li>
+        <li><strong>Internal Bookings:</strong> Parent-to-tutor booking cut-offs, rescheduling rules, and tutor compensation are managed solely by each Partner Tutoring Company.</li>
+      </ul>
+    </section>
+
+    <!-- ATTENDANCE -->
+    <section class="policy-section" id="attendance">
+      <h2><i class="fas fa-clipboard-check"></i> Attendance & Participation</h2>
+      <p>This policy protects learners' privacy while producing reliable attendance audit trails.</p>
+      <ul>
+        <li><strong>Zero Personal-Device Screenshots:</strong> Instructors are strictly prohibited from capturing attendance screenshots on personal phones, tablets, or laptops.</li>
+        <li><strong>Automated Verification:</strong> Attendance is confirmed solely via in-platform automated timestamps, join/leave connection logs, and server-side check-ins, retained 12 months live + max 24 months cold storage.</li>
+        <li><strong>Supplementary Status:</strong> Online sessions supplement and never replace compulsory schooling under SASA s. 3 (BELA Act 32 of 2024, Grade R to Grade 9 / age 15).</li>
+      </ul>
+    </section>
+
+    <!-- RESOURCES IP -->
+    <section class="policy-section" id="resources-ip">
+      <h2><i class="fas fa-book-open"></i> Educational Resources, Tests & Intellectual Property</h2>
+      <p>This policy protects Peer-2-Peer PRO's proprietary platform IP while empowering Partners to build legally compliant content libraries.</p>
+
+      <h3>Peer-2-Peer PRO Proprietary IP</h3>
+      <p>100% ownership of source code, WebRTC/UI, free Peer-2-Peer PRO study materials, flashcard engines, algorithms, trade marks, and templates (Copyright Act 98 of 1978; Trade Marks Act 194 of 1993; Patents Act 57 of 1978). Free study materials may not be scraped, resold, repackaged, or exported to competing platforms.</p>
+
+      <h3>Partner-Created Materials (100% Partner Ownership)</h3>
+      <p>Partners retain 100% legal ownership of original worksheets, study notes, tests, and practice questions authored and uploaded inside their workspace (subject to Copyright Act s. 21(1)(d) employer ownership rules). Uploading grants Peer-2-Peer PRO a non-exclusive, royalty-free licence solely to host, format, back up, and display the materials to that Partner's authorised learners while active.</p>
+
+      <h3>Anti-Plagiarism Warranty & Indemnity</h3>
+      <p>Partners warrant that uploaded materials, diagrams, quotes, and past papers do not infringe third-party copyright. Partners bear 100% legal liability and indemnify Peer-2-Peer PRO against any IP claim; infringing content is removed immediately under ECTA s. 77 notice-and-takedown.</p>
+    </section>
+
+    <!-- RECORDING -->
+    <section class="policy-section" id="recording">
+      <h2><i class="fas fa-video"></i> Mandatory Recording, R2 Storage & Evidentiary Integrity</h2>
+      <p>This policy protects learners, Partners, and Peer-2-Peer PRO by maintaining verifiable electronic evidence under ECTA s. 15, POPIA ss. 14, 18, 19, and RICA 70 of 2002.</p>
+      <ul>
+        <li><strong>Mandatory Recording for Track B Tutoring Services:</strong> Private tutoring companies must record every live class hosted on Peer-2-Peer PRO. Track A Schools opt in explicitly per school policy and parent notice.</li>
+        <li><strong>Isolated Cloudflare R2 Vaults & Storage Fee:</strong> Each Partner receives a dedicated, tenant-isolated Cloudflare R2 bucket (Oceania region). 8 GB of storage is included in the base monthly subscription; usage exceeding 8 GB is billed at R30.00 per month.</li>
+        <li><strong>Evidentiary Integrity (ECTA s. 15):</strong> Recordings are stored with immutable UTC timestamps, room/cohort IDs, and SHA-256 cryptographic checksums demonstrating non-tampering and chain of custody.</li>
+        <li><strong>Live Recording Notice (RICA / POPIA):</strong> Every recorded session must display a persistent on-screen recording indicator and pre-join consent banner.</li>
+        <li><strong>Zero Routine Viewing:</strong> Peer-2-Peer PRO does not routinely view Partner recordings. Access occurs strictly upon formal written trigger: (i) safeguarding complaint, (ii) formal legal/contractual dispute, or (iii) lawful court order/subpoena.</li>
+        <li><strong>Retention & Complete Purge:</strong> Default retention is one (1) school term (approx. 90–105 days). Upon expiry, recordings are permanently deleted from live DB, primary R2 buckets, AND all R2 object versions, soft-deletes, and caches within 30 calendar days (unless placed on legal/safeguarding hold).</li>
+      </ul>
+    </section>
+
+    <!-- COMPLAINTS -->
+    <section class="policy-section" id="complaints">
+      <h2><i class="fas fa-comments"></i> Complaints & Dispute Resolution</h2>
+      <p>This policy sets clear, fair resolution channels without unlawfully blocking access to courts or regulators.</p>
+      <ul>
+        <li><strong>Scope Boundary:</strong> Parent complaints regarding tutoring quality, fees, refunds, or scheduling belong strictly to the Partner School or Private Tutoring Service, not Peer-2-Peer PRO.</li>
+        <li><strong>Timelines (admin@peer-2-peer.co.za / 073 279 2426):</strong> Written acknowledgement within 3 business days; written finding within 7 business days (complex inquiries updated every 5 business days).</li>
+        <li><strong>Escalation:</strong> Level 1 (Support Desk) → Level 2 (CEO — or Deputy IO/DSL if conflicted) → Level 3 (Voluntary mediation / AFSA). Nothing in this Policy delays or waives any party's constitutional or statutory right to approach courts (Constitution s. 34), SAPS, DSD, the Information Regulator, NCC/Tribunal, or SACE.</li>
+      </ul>
+    </section>
+
+    <!-- SUBSCRIPTION -->
+    <section class="policy-section" id="subscription">
+      <h2><i class="fas fa-sync-alt"></i> B2B Subscription Cancellation, Downgrades & Refund</h2>
+      <ul>
+        <li><strong>End-Customer Refunds:</strong> Partners set and manage all cancellations/refunds directly with parents.</li>
+        <li><strong>Weekly/Monthly B2B Adjustments:</strong> Track B active-student counts recalculate at each billing cycle; upgrades apply immediately (pro-rated). Downgrades take effect on the next billing cycle.</li>
+        <li><strong>7-Day Cooling-Off (Where Applicable):</strong> Under ECTA s. 44, natural-person sole-proprietor Partners enrolling electronically may cancel within 7 calendar days (full refund within 30 days if services have not commenced with consent; pro-rata deduction if commenced).</li>
+        <li><strong>Outage Credit:</strong> Unexcused total Peer-2-Peer PRO platform outage exceeding 48 consecutive scheduled hours entitles affected Partners to a pro-rata monthly subscription credit.</li>
+      </ul>
+    </section>
+
+    <!-- BILLING -->
+    <section class="policy-section" id="billing">
+      <h2><i class="fas fa-file-invoice-dollar"></i> B2B Payment, Billing, R2 Storage & VAT</h2>
+      <div class="policy-table">
+        <table>
+          <tr><th>Partner Track</th><th>Base Platform Fee</th><th>Recording Storage</th></tr>
+          <tr><td>Track A: Schools</td><td>R8.00–R10.00 / learner / month</td><td>Opt-in recording; storage > 8 GB billed at R30.00 / month per Partner bucket.</td></tr>
+          <tr><td>Track B: Private Tutoring Services</td><td>R10.00 / student / week (R40.00 / 4-week month)</td><td>Mandatory recording; first 8 GB included. Usage > 8 GB billed at R30.00 / month.</td></tr>
+        </table>
+      </div>
+      <ul>
+        <li><strong>VAT Status & Auto-Registration Trigger:</strong> Peer-2-Peer PRO is not yet registered for VAT (0% / no VAT charged). Rolling 12-month taxable supplies are tracked; upon reaching R1,000,000 (VAT Act s. 23), Peer-2-Peer PRO registers within 21 business days and gives Partners 30 calendar days' written notice before charging VAT.</li>
+        <li><strong>Billing Cycle & Grace Period:</strong> 30-calendar-day (or 4-week Track B) cycle; 4-calendar-day grace period.</li>
+        <li><strong>Day 5 Arrears Action:</strong> Undisputed arrears on Day 5 pause Partner live-classroom join codes and instructor hosting portals (billing portal stays live; learners retain temporary read-only notes/flashcard access). Day-5 suspension does NOT trigger on any invoice portion formally disputed in good faith in writing before Day 4 expiry.</li>
+        <li><strong>Records:</strong> Payments via EFT or regulated gateways (National Payment System Act 78 of 1998); financial records kept 5 years (Tax Administration Act s. 29).</li>
+      </ul>
+    </section>
+
+    <!-- ACCESSIBILITY -->
+    <section class="policy-section" id="accessibility">
+      <h2><i class="fas fa-universal-access"></i> Accessibility & Inclusion</h2>
+      <p>Guided by section 9 of the Constitution, PEPUDA 4 of 2000, and South Africa's inclusive education mandate, Peer-2-Peer PRO strives to make its website and learning tools accessible to learners, parents, and educators with diverse visual, auditory, motor, and cognitive needs.</p>
+      <ul>
+        <li>Keyboard-navigable menus and forms with visible focus indicators</li>
+        <li>High-contrast text ratios and responsive mobile layouts for low-bandwidth / smartphone-only South African households</li>
+        <li>Clear semantic headings and descriptive alt-text on core instructional visuals</li>
+        <li>Support for screen readers and browser zoom (up to 200% without layout breakage)</li>
+      </ul>
+      <p><strong>SOWUG Roadmap:</strong> In collaboration with SOWUG, Peer-2-Peer PRO is progressing low-bandwidth mobile modes, downloadable offline study packs, accessible document templates, WebRTC closed captioning, and WCAG 2.1 Level AA alignment.</p>
+    </section>
+
+    <!-- AUP -->
+    <section class="policy-section" id="aup">
+      <h2><i class="fas fa-ban"></i> Acceptable Use</h2>
+      <p>This policy enforces ethical, lawful, and secure use across every tenant workspace.</p>
+      <h3>Prohibited Conduct</h3>
+      <ul>
+        <li>Account / code sharing</li>
+        <li>Unauthorised screenshots, screen recordings, deepfakes, or image sharing</li>
+        <li>Soliciting learner contact details</li>
+        <li>Grooming, harassment, cyberbullying, or hate speech</li>
+        <li>Explicit / CSAM content (Films & Publications Act 65 of 1996)</li>
+        <li>Plagiarised uploads or scraping Peer-2-Peer PRO free study materials</li>
+        <li>DoS, SQL injection, malware, or hacking (Cybercrimes Act 19 of 2020)</li>
+      </ul>
+      <h3>Enforcement</h3>
+      <p>Tier 1 Formal Written Warning → Tier 2 Temporary Suspension (7–30 days) → Tier 3 Permanent Removal & Legal Referral (zero-tolerance fast-track for safeguarding/grooming, contact solicitation, CSAM, deepfakes, cybercrime, fraud, or repeated serious bullying).</p>
+    </section>
+
+    <!-- INCIDENTS -->
+    <section class="policy-section" id="incidents">
+      <h2><i class="fas fa-exclamation-triangle"></i> Incident Reporting & Breach Notification</h2>
+      <p>This policy standardises rapid containment and statutory reporting for safeguarding, privacy, cyber, and outage events.</p>
+      <h3>24/7 Channels</h3>
+      <p>073 279 2426 (Call/WhatsApp) or admin@peer-2-peer.co.za (routed to IO/DSL — or Deputy if conflicted).</p>
+      <h3>Mandatory SLAs</h3>
+      <ul>
+        <li><strong>Safeguarding Emergency:</strong> Freeze implicated account/tenant within 2 hours; external report to SAPS/DSD within 24 hours (Children's Act s. 110; Sexual Offences Act s. 54).</li>
+        <li><strong>Privacy / Data Breach (POPIA s. 22):</strong> Cloudflare sub-processor notice 24–48 hours; internal assessment 72 hours; written notification to Information Regulator & affected data subjects as soon as reasonably possible.</li>
+        <li><strong>Cybercrime:</strong> Preserve forensic logs, isolate systems, notify SAPS (Cybercrimes Act 19 of 2020).</li>
+        <li><strong>Post-Incident Review:</strong> Written root-cause & corrective-action report within 14 days (OHSA ss. 8–9 duty-of-care context).</li>
+      </ul>
+    </section>
+
+    <!-- TERMINATION -->
+    <section class="policy-section" id="termination">
+      <h2><i class="fas fa-door-closed"></i> B2B Termination, Data Portability & Withdrawal</h2>
+      <ul>
+        <li><strong>Voluntary Termination:</strong> 30 calendar days' written notice by either party (admin@peer-2-peer.co.za / Partner registered email).</li>
+        <li><strong>Reciprocal Termination for Cause:</strong> Either party may terminate immediately for material safeguarding or POPIA breach, fraudulent onboarding records, unpaid undisputed arrears > 14 days after formal notice, IP infringement, liquidation/business rescue, or unexcused total Peer-2-Peer PRO outage > 5 consecutive scheduled teaching days.</li>
+        <li><strong>14-Day Data Portability & Exit Purge:</strong> Partners have 14 calendar days post-termination to export their 100%-owned worksheets, tests, practice questions, attendance logs, and authorised R2 recordings. Live codes deactivate on the exit date; pro-rata refunds of prepaid unused full periods cancelled without fault are issued within 30 days. Live logs archive max 24 months post-12-month window then destroy; recordings purge from R2 (incl. versions/backups) within 30 days post-term; s. 24 deletion requests answered in 30 days (TAA s. 29 5-year tax records excepted).</li>
+      </ul>
+      <p>Confidentiality, POPIA duties, IP ownership, indemnities, unpaid fees, and limitation of liability survive exit.</p>
+    </section>
+
+    <!-- INSTRUCTOR CONDUCT -->
+    <section class="policy-section" id="instructor-conduct">
+      <h2><i class="fas fa-user-graduate"></i> Instructor Code of Conduct</h2>
+      <p>This Code applies to every educator, tutor, student tutor, teaching assistant, and guest facilitator hosting or moderating sessions on Peer-2-Peer PRO. For SACE-registered educators, this Code operates in addition to the SACE Code of Professional Ethics (South African Council for Educators Act 31 of 2000). For non-SACE Track B tutors, it establishes binding baseline professional standards equivalent to industry child-safety ethics.</p>
+
+      <h3>Core Professional Standards</h3>
+      <div class="policy-table">
+        <table>
+          <tr><th>Area</th><th>Mandatory Conduct ("Do")</th><th>Prohibited Conduct ("Never")</th></tr>
+          <tr><td>Respect & Inclusion</td><td>Treat all learners with patience, dignity, and fairness regardless of race, gender, language, religion, disability, or background.</td><td>Humiliation, sarcasm, shaming, hate speech, discriminatory remarks, or singling out learners negatively.</td></tr>
+          <tr><td>Professional Boundaries</td><td>Keep all learner interactions strictly academic, visible, and inside the Partner's Peer-2-Peer PRO workspace.</td><td>Requesting/sharing personal phone numbers, WhatsApp, Instagram, TikTok, or gaming handles; private off-platform messaging or meetings.</td></tr>
+          <tr><td>Physical Presentation</td><td>Dress modestly and professionally; teach from a quiet, well-lit, clutter-free environment free of alcohol, tobacco, or offensive imagery.</td><td>Appearing intoxicated, inappropriately dressed, in a bedroom/bed where avoidable, or displaying suggestive or violent material.</td></tr>
+          <tr><td>Punctuality & Integrity</td><td>Join live sessions 5 minutes early, maintain honest attendance records, and verify learner lobby identities before admitting participants.</td><td>Falsifying attendance, allowing unverified strangers into sessions, outsourcing your login to another person, or cheating/leaking assessments.</td></tr>
+          <tr><td>Academic Support</td><td>Encourage independent thinking and cite sources accurately when using supplementary material.</td><td>Completing graded homework/exams on a learner's behalf or giving misleading guarantees of exam passes or marks.</td></tr>
+        </table>
+      </div>
+
+      <h3>Prohibition on Off-Platform Solicitation</h3>
+      <ol>
+        <li>Instructors may not contact learners privately outside Peer-2-Peer PRO's approved classroom or Partner-administered channels.</li>
+        <li>Instructors may not advertise private paid lessons, personal tutoring businesses, religious/political solicitation, or third-party products to learners inside Peer-2-Peer PRO classes, chats, or uploaded files.</li>
+        <li>If a learner attempts to message the Instructor privately or shares personal contact details, the Instructor must decline politely, redirect the learner to the Partner's official channel, and notify the Partner Safeguarding Focal Point immediately.</li>
+      </ol>
+
+      <h3>Breaches & Disciplinary Escalation</h3>
+      <p>Breaches of this Code may result in immediate suspension of platform access, preservation of recorded session evidence (SHA-256 checksummed), referral to the Partner, and — where legally required or appropriate — reporting to SACE, the Department of Social Development, the South African Police Service (SAPS), or relevant university disciplinary offices (for student tutors).</p>
+    </section>
+
+    <!-- INSTRUCTOR SAFEGUARDING -->
+    <section class="policy-section" id="instructor-safeguard">
+      <h2><i class="fas fa-hands-helping"></i> Instructor Safeguarding & Child Protection</h2>
+      <h3>Zero-Tolerance Commitment</h3>
+      <p>Peer-2-Peer PRO maintains a zero-tolerance stance toward child abuse, neglect, sexual exploitation, grooming, bullying, cyberbullying, and harassment — both online and offline. This Agreement gives effect to:</p>
+      <ul>
+        <li>Section 28(2) of the Constitution (best interests of the child are of paramount importance)</li>
+        <li>Children's Act 38 of 2005 (including mandatory reporting under s. 110)</li>
+        <li>Criminal Law (Sexual Offences and Related Matters) Amendment Act 32 of 2007 (including mandatory reporting under s. 54 and the NRSO framework under Amendment Act 13 of 2021)</li>
+        <li>Protection from Harassment Act 17 of 2011</li>
+      </ul>
+
+      <h3>Mandatory Safeguarding Rules on the Platform</h3>
+      <ol>
+        <li><strong>No Unapproved 1-on-1 Sessions:</strong> Unsupervised 1-on-1 video or audio sessions with minors are strictly prohibited unless (a) the Instructor holds fully cleared SAPS, NRSO, and NCPR Part B documentation in the vault, (b) explicit written parental consent for 1-on-1 tutoring is recorded, and (c) the session is recorded in the Partner's R2 vault. Instructors operating under a 90-day s. 46 provisional affidavit may never host unsupervised 1-on-1 sessions.</li>
+        <li><strong>Active Lobby & Room Control:</strong> Instructors must keep the classroom lobby enabled, verify learners against the Partner roster before admission, and immediately mute/remove disruptive or unauthorised participants.</li>
+        <li><strong>Screen-Share & File Safety:</strong> Close all personal browser tabs, emails, photos, and desktop notifications before screen sharing. Never upload or link unvetted external websites, adult content, or downloadable executables.</li>
+        <li><strong>Overnight / "Cross-Night" Sessions:</strong> Where a Partner hosts late-night or overnight revision marathons, the Partner bears full legal responsibility for named adult supervision, rest breaks, and parent notification. Peer-2-Peer PRO provides software uptime only.</li>
+        <li><strong>Dual-Layer Consent Check:</strong> Never admit a learner whose account shows an unverified parental consent flag or bypass the platform's join-code system to teach minors on personal Zoom/Meet links.</li>
+      </ol>
+
+      <h3>Mandatory Reporting Protocol (Immediate Action)</h3>
+      <p>If you witness, suspect, or receive a disclosure of abuse, grooming, self-harm, severe bullying, domestic violence, or imminent harm to a child, do not investigate it yourself and do not promise absolute secrecy. Follow these steps immediately:</p>
+      <div class="policy-table">
+        <table>
+          <tr><th>Urgency / Scenario</th><th>Required Action & Contact</th></tr>
+          <tr><td>Immediate Life-Safety Threat</td><td>Call SAPS 10111 or Ambulance / Emergency 10177 / 112 immediately.</td></tr>
+          <tr><td>Learner Disclosure / Non-Emergency Risk</td><td>Document objective, verbatim facts (date, time, session ID, words used) without leading questions. Report within 2 hours (and always same day) to the Partner Safeguarding Focal Point AND Peer-2-Peer PRO DSL.</td></tr>
+        </table>
+      </div>
+      <p><strong>Peer-2-Peer PRO Safeguarding Channel:</strong> DSL: Buhle Manyike (CEO) — 073 279 2426 | admin@peer-2-peer.co.za</p>
+      <p><strong>National Child Protection Helplines:</strong> Childline South Africa: 116 (24/7 toll-free) | SAPS Crime Stop: 08600 10111 | DSD GBV Command Centre: 0800 428 428</p>
+      <div class="callout warn">
+        <strong>Criminal Offence Warning:</strong> Failure to report known or reasonably suspected abuse or sexual offences against a child is a criminal offence under s. 110 of the Children's Act and s. 54 of Act 32 of 2007. Good-faith reports made internally or externally are protected under the Protected Disclosures Act 26 of 2000.
+      </div>
+    </section>
+
+    <!-- INSTRUCTOR CONFIDENTIALITY -->
+    <section class="policy-section" id="instructor-confidentiality">
+      <h2><i class="fas fa-lock"></i> Instructor Confidentiality & POPIA</h2>
+      <h3>POPIA Roles & Statutory Scope</h3>
+      <p>Under the Protection of Personal Information Act 4 of 2013 (POPIA) — including the Amended POPIA Regulations (GN 6126, GG 52523, effective 17 April 2025) — and the Promotion of Access to Information Act 2 of 2000 (PAIA):</p>
+      <ul>
+        <li>The Partner (School or Private Tutoring Service) is the Responsible Party for learner and parent personal information processed for educational instruction;</li>
+        <li>Peer-2-Peer PRO (Pty) Ltd acts as the Operator (ss. 20–21) providing cloud infrastructure, classrooms, and R2 recording vaults; and</li>
+        <li>The Instructor is an authorised individual processor/user acting strictly under the Partner's instructions and security rules.</li>
+      </ul>
+
+      <h3>Confidential Information Defined</h3>
+      <ol>
+        <li><strong>Learner & Parent Personal Information</strong> (including Special Personal Information / Children's PI under POPIA ss. 26 & 34–35): Names, surnames, ID numbers, dates of birth, school/EMIS details, contact numbers, emails, attendance, grades, assessment results, voice/video recordings, safeguarding disclosures, and disability/medical notes.</li>
+        <li><strong>Partner Business Information:</strong> Learner enrolment counts, fee structures, internal policies, rosters, and custom teaching content.</li>
+        <li><strong>Peer-2-Peer PRO Proprietary Information:</strong> Platform architecture, WebRTC/Jitsi configurations, database structures, dynamic join-code algorithms, pricing models, security protocols, non-public commercial terms, and investor metrics.</li>
+      </ol>
+
+      <h3>Binding Handling & Non-Disclosure Obligations</h3>
+      <ul>
+        <li>Access learner data strictly on a need-to-know basis for assigned classes only;</li>
+        <li>Store all lesson files, rosters, and assessments strictly inside the Peer-2-Peer PRO platform — never download, screenshot, photograph, print to personal spaces, or transfer learner PI or recordings to personal phones, WhatsApp groups, Google Drives, USB sticks, or home laptops;</li>
+        <li>Keep screens locked when unattended and never display one learner's marks, fees, or safeguarding details to other learners or parents;</li>
+        <li>Never disclose or share learner PI for marketing, social media ("class selfies" / TikTok clips), testimonials, research, or investor decks; and</li>
+        <li>Comply with POPIA Reg. 2–3 (April 2025) by forwarding any parent/learner objection or data-subject request received verbally or in writing to the Partner and Peer-2-Peer PRO Information Officer within 24 hours.</li>
+      </ul>
+
+      <h3>Security Compromise (Data Breach) Notification — POPIA s. 22</h3>
+      <p>If you suspect or discover a lost/stolen device with active login, misdirected email/file, phishing attack, shared password, or unauthorised access to learner data, you must notify both the Partner Admin and Peer-2-Peer PRO's Information Officer (admin@peer-2-peer.co.za / 073 279 2426) immediately and no later than 12 hours after discovery.</p>
+
+      <h3>Transborder Hosting Notice & Survival</h3>
+      <p>Peer-2-Peer PRO stores platform data offshore on Cloudflare D1 (Oceania) and Cloudflare R2 (Oceania for resources/recordings; Western North America for verification vault documents) under POPIA s. 72 safeguards. Confidentiality obligations survive indefinitely after an Instructor leaves the Partner or loses platform access.</p>
+    </section>
+
+    <!-- NO REMUNERATION -->
+    <section class="policy-section" id="no-remuneration">
+      <h2><i class="fas fa-money-bill-wave"></i> No-Remuneration & Independent Engagement</h2>
+      <h3>Zero Payment Obligation by Peer-2-Peer PRO</h3>
+      <p>Because Peer-2-Peer PRO (Pty) Ltd operates strictly as a B2B SaaS platform, Peer-2-Peer PRO collects software subscription fees from Partners only (Track A Schools: R8–R10 per learner/month; Track B Private Tutoring Services: R10 per student/week [= R40/month] plus R30/month for R2 recording storage exceeding 8 GB).</p>
+
+      <div class="policy-table">
+        <table>
+          <tr><th>Compensation / Statutory Item</th><th>Peer-2-Peer PRO Responsibility</th><th>Partner Responsibility</th></tr>
+          <tr><td>Teaching Salary / Hourly Rate / Stipend</td><td>R0.00 (None)</td><td>100% (per Partner–Instructor contract)</td></tr>
+          <tr><td>Commission / Per-Learner Payouts</td><td>R0.00 (None)</td><td>100% (if offered by Partner)</td></tr>
+          <tr><td>Overtime / Cross-Night / Weekend Pay</td><td>R0.00 (None)</td><td>100% (per BCEA / Partner contract)</td></tr>
+          <tr><td>Leave Pay / Sick Leave / 13th Cheque</td><td>R0.00 (None)</td><td>100% (where applicable)</td></tr>
+          <tr><td>PAYE / Provisional Tax / Tax Certificates</td><td>None</td><td>100% (Tax Administration Act / Income Tax Act)</td></tr>
+          <tr><td>UIF / SDL / COIDA Contributions</td><td>None</td><td>100% (where legally applicable)</td></tr>
+          <tr><td>Data, Devices & Teaching Equipment</td><td>None (platform access only)</td><td>Determined solely between Partner & Instructor</td></tr>
+        </table>
+      </div>
+
+      <h3>Waiver of Remuneration Claims Against Peer-2-Peer PRO</h3>
+      <p>The Instructor explicitly acknowledges and agrees that:</p>
+      <ol>
+        <li>They have no claim against Peer-2-Peer PRO (Pty) Ltd for salaries, stipends, hourly fees, commissions, bonuses, severance, unfair dismissal compensation, expenses, or statutory benefits;</li>
+        <li>Any late payment, non-payment, or rate dispute must be raised exclusively with the Partner, never with Peer-2-Peer PRO;</li>
+        <li>If the Partner's B2B subscription is paused for non-payment on Day 5, that pause reflects a software billing matter between Peer-2-Peer PRO and the Partner — it does not create a payment debt owed by Peer-2-Peer PRO to the Instructor; and</li>
+        <li>Peer-2-Peer PRO is not yet registered for VAT (below the compulsory R1,000,000 turnover threshold under the VAT Act 89 of 1991 / SARS Interpretation Note 70 (Issue 2)). Instructors must satisfy their own personal tax obligations directly with SARS.</li>
+      </ol>
+    </section>
+
+    <!-- INSTRUCTOR IP -->
+    <section class="policy-section" id="instructor-ip">
+      <h2><i class="fas fa-lightbulb"></i> Instructor Intellectual Property & Uploaded Content</h2>
+      <h3>Ownership Boundaries (No 70/30 Revenue Split)</h3>
+      <p>Peer-2-Peer PRO's B2B model replaces any legacy freelance revenue-sharing split with clear, statutory ownership aligned to the Copyright Act 98 of 1978, Trade Marks Act 194 of 1993, Patents Act 57 of 1978, and ECTA 25 of 2002 (s. 77).</p>
+
+      <div class="policy-table">
+        <table>
+          <tr><th>Asset Category</th><th>Legal Owner</th><th>Permitted Use</th></tr>
+          <tr><td>Peer-2-Peer PRO Software & Brand</td><td>100% Peer-2-Peer PRO (Pty) Ltd</td><td>Instructor may use strictly to host authorised Partner lessons. Zero copying, reverse-engineering, or resale.</td></tr>
+          <tr><td>Peer-2-Peer PRO Study Materials</td><td>100% Peer-2-Peer PRO (Pty) Ltd</td><td>Free/paid in-platform access for authorised learners and Instructors. May not be scraped, reprinted, or re-uploaded to rival sites.</td></tr>
+          <tr><td>Partner-Funded / Employee Materials</td><td>100% Partner (per Copyright Act s. 21(1)(d))</td><td>Hosted solely within that Partner's workspace.</td></tr>
+          <tr><td>Instructor's Original Pre-Existing Materials</td><td>100% Instructor (subject to Partner contract)</td><td>Limited licence below while actively teaching on the platform.</td></tr>
+          <tr><td>Class Recordings (Video/Audio/Chat)</td><td>Controlled by Partner (Responsible Party); vaulted by Peer-2-Peer PRO</td><td>Safeguarding, quality assurance, evidentiary integrity, & revision inside the Partner workspace only.</td></tr>
+        </table>
+      </div>
+
+      <h3>Limited Platform Licence Granted by Instructor / Partner</h3>
+      <p>By uploading notes, slides, worksheets, tests, practice questions, or video/audio content to Peer-2-Peer PRO, the Instructor (and Partner, where employer-owned) grants Peer-2-Peer PRO a non-exclusive, royalty-free, worldwide licence strictly to host, compress, store (Cloudflare R2 Oceania), back up, display, and transmit the content to authorised learners within the Partner's workspace for the duration of the Partner's subscription. Peer-2-Peer PRO will not sell or republish Partner-original notes to competing Partners without separate written consent.</p>
+
+      <h3>Third-Party Copyright Warranty & ECTA s. 77 Takedown</h3>
+      <p>The Instructor warrants that every uploaded document, image, textbook extract, worksheet, or assessment question:</p>
+      <ol>
+        <li>Is 100% original, properly licensed, or lawfully permitted under South African copyright exceptions (no pirated commercial textbooks, copyrighted study guides, or unauthorised scanned answer books);</li>
+        <li>Contains no defamatory, plagiarised, malicious, or unlawful material; and</li>
+        <li>May be removed immediately by Peer-2-Peer PRO upon receiving a valid ECTA s. 77 take-down notice without liability to the Instructor or Partner.</li>
+      </ol>
+    </section>
+
+    <!-- INSTRUCTOR RECORDING -->
+    <section class="policy-section" id="instructor-recording">
+      <h2><i class="fas fa-microphone"></i> Instructor Class Recording, Monitoring & Data Processing Consent</h2>
+      <h3>Recording Policy by Track</h3>
+      <div class="policy-table">
+        <table>
+          <tr><th>Track</th><th>Recording Rule</th><th>Storage & Evidentiary Standard</th></tr>
+          <tr><td>Track B: Private Tutoring Services</td><td>MANDATORY for every live online class (no exceptions).</td><td>Stored in Partner-dedicated Cloudflare R2 bucket (Oceania) with immutable UTC timestamps and SHA-256 cryptographic checksums (ECTA s. 15 evidentiary weight).</td></tr>
+          <tr><td>Track A: Public & Independent Schools</td><td>OPT-IN per school configuration (mandatory if Partner enables recording for a class or 1-on-1 session).</td><td>Same Cloudflare R2 bucket, immutable timestamps, and SHA-256 integrity standard when enabled.</td></tr>
+        </table>
+      </div>
+      <p>A persistent, visible on-screen recording indicator is displayed throughout every recorded session.</p>
+
+      <h3>RICA Consent (Party-to-Communication Lawful Recording)</h3>
+      <p>Under the Regulation of Interception of Communications and Provision of Communication-Related Information Act 70 of 2002 (RICA), ss. 4–5 — noting the Constitutional Court's interim relief direction in <em>President v Speaker</em> [2025] ZACC 12 pending legislative updates — recording a live electronic communication is lawful when carried out by or with the prior consent of a party to the communication.</p>
+      <p>By starting a recorded session, the Instructor explicitly consents to the automated audio, video, screen-share, chat transcript, attendance log, and metadata recording of all sessions they host or co-host for:</p>
+      <ul>
+        <li>Learner safeguarding, child protection, and harassment prevention;</li>
+        <li>Academic quality assurance and revision playback (where enabled by the Partner);</li>
+        <li>Resolving parent, learner, or Partner complaints and disciplinary matters; and</li>
+        <li>Legal, regulatory, SAPS, SACE, or court evidentiary preservation (ECTA s. 15).</li>
+      </ul>
+
+      <h3>Strict Ban on Unauthorised External Recording</h3>
+      <p>Instructors are strictly prohibited from recording sessions, learners' faces, or audio using personal mobile phones, OBS, Loom, external screen-capture apps, or third-party AI note-takers outside Peer-2-Peer PRO's built-in recording system.</p>
+
+      <h3>Retention, Automated Deletion & Storage Fee Awareness</h3>
+      <ol>
+        <li><strong>Default Retention:</strong> Recordings and session logs are retained for 1 school term (90–105 calendar days) from the session date, then permanently purged from live databases, Cloudflare R2 buckets, object versions, soft-deletes, and caches within 30 calendar days post-expiry.</li>
+        <li><strong>Legal Hold Exception:</strong> If a safeguarding report, dispute, police inquiry, or court preservation order arises before expiry, the affected recording is placed on an immediate legal hold until formally resolved.</li>
+        <li><strong>Audit Logs:</strong> System access and security logs are kept 12 months live, then in encrypted cold storage for max 24 months (3 years total).</li>
+        <li><strong>R2 Storage Quota (Track B):</strong> Each Partner receives 8 GB included per R2 bucket. Usage above 8 GB is billed to the Partner at R30.00/month — Instructors must avoid uploading unnecessarily bloated raw video files where compressed formats suffice.</li>
+      </ol>
+    </section>
+
+    <!-- INSTRUCTOR QUALIFICATION -->
+    <section class="policy-section" id="instructor-qualification">
+      <h2><i class="fas fa-award"></i> Instructor Qualification, Vetting & Suitability</h2>
+      <h3>Dual-Track Classification & Platform Badging</h3>
+      <div class="policy-table">
+        <table>
+          <tr><th>Category</th><th>Applicable Track</th><th>Platform Badge Displayed</th></tr>
+          <tr><td>SACE-Registered Educator</td><td>Track A (Schools) & Track B (Qualified Teachers)</td><td>"SACE-Registered Educator" (No. verified against SACE roll)</td></tr>
+          <tr><td>Non-SACE / University Student Tutor</td><td>Track B (Private Tutoring Services ONLY)</td><td>"Supplementary Tutor — Non-SACE" (Mandatory transparent label)</td></tr>
+        </table>
+      </div>
+      <p>Note: Public and Independent Schools (Track A) remain fully bound by the SACE Act 31 of 2000 and Employment of Educators Act 76 of 1998. Non-SACE university student tutors are never authorised to act as formal school educators without lawful SACE registration/exemption.</p>
+
+      <h3>Mandatory Verification Document Vault Checklist</h3>
+      <p>Every Instructor must supply clear, legible copies to the Partner for upload to Peer-2-Peer PRO's Verification Document Vault (Cloudflare R2 — WNAM):</p>
+      <ol>
+        <li>Certified SA ID / Valid Passport (& Work Permit if non-SA)</li>
+        <li>Academic Qualification / Proof of University Enrolment</li>
+        <li>SACE Registration Certificate (if Educator)</li>
+        <li>SAPS Police Clearance Certificate (issued ≤ 6 months ago)</li>
+        <li>NRSO Clearance (Form 7 / J738 + SAPS 69(i), Act 13 of 2021)</li>
+        <li>NCPR Part B Clearance (Form 29/30, Children's Act s. 126)</li>
+        <li>Partner Written Authorisation (Principal / Director sign-off)</li>
+      </ol>
+
+      <div class="callout warn">
+        <strong>Provisional 90-Day Cap (s. 46 Affidavit):</strong> If SAPS, NRSO, or NCPR certificates are applied for but delayed, the Instructor may sign a sworn statutory affidavit (section 46) confirming no disqualifying convictions/listings, attaching official application receipts. Provisional hosting is capped at 90 calendar days, and zero unsupervised 1-on-1 access is permitted until full certificates are lodged. Uncured expiry triggers automatic account lock.
+      </div>
+
+      <h3>Suitability Declaration & 24-Hour Ongoing Disclosure Duty</h3>
+      <p>The Instructor solemnly declares that:</p>
+      <ol>
+        <li>They have never been convicted of a sexual offence, offence involving violence against a child, fraud, dishonesty, or child abuse/neglect in South Africa or any other jurisdiction;</li>
+        <li>Their name does not appear on the National Register for Sex Offenders (NRSO) or Part B of the National Child Protection Register (NCPR);</li>
+        <li>They have never been struck off the SACE roll, dismissed from a school or tutoring company for misconduct involving learners, or interdicted under the Protection from Harassment Act 17 of 2011; and</li>
+        <li><strong>24-Hour Duty to Disclose:</strong> They will notify the Partner and Peer-2-Peer PRO (admin@peer-2-peer.co.za) in writing within 24 hours if arrested, criminally charged, convicted, interdicted, investigated for safeguarding misconduct, or suspended by SACE/a university during their time on the platform.</li>
+      </ol>
+
+      <h3>Verification Scope Disclaimer</h3>
+      <p>Peer-2-Peer PRO checks only document presence, date currency, and visible completeness within its Verification Document Vault. It does not replace the Partner's independent legal duty to interview, reference-check, vet, and supervise its instructors, and Peer-2-Peer PRO does not warrant or guarantee future human behaviour.</p>
+    </section>
+
+    <!-- NON EMPLOYMENT -->
+    <section class="policy-section" id="non-employment">
+      <h2><i class="fas fa-briefcase"></i> Instructor Non-Employment & Non-Exclusivity</h2>
+      <h3>Freedom to Work Elsewhere (Non-Exclusivity)</h3>
+      <ol>
+        <li><strong>Zero Exclusivity:</strong> Peer-2-Peer PRO (Pty) Ltd places no restriction on the Instructor teaching, tutoring, studying, freelancing, or holding employment at other schools, universities, NGOs, or private tutoring businesses — including competing platforms — outside the Partner's scheduled sessions.</li>
+        <li><strong>Partner Contract Governs Conflicts:</strong> Any exclusivity, moonlighting, outside-work permission, or SACE/public-service remuneration approval (e.g., Public Service / Educators' Act rules) is governed strictly between the Instructor and the Partner. Peer-2-Peer PRO takes no role in approving or policing outside work.</li>
+      </ol>
+
+      <h3>Express Non-Employment Disclaimer (LRA s. 200A / BCEA s. 83A)</h3>
+      <p>To eliminate any ambiguity, the Instructor acknowledges that regarding Peer-2-Peer PRO (Pty) Ltd:</p>
+      <ul>
+        <li>Peer-2-Peer PRO does not set the Instructor's working hours, session frequency, or leave schedule;</li>
+        <li>Peer-2-Peer PRO does not supply a minimum number of learners, guarantee revenue, or pay remuneration;</li>
+        <li>Peer-2-Peer PRO does not subject the Instructor to workplace disciplinary control as an employer (only neutral software-security, POPIA, and child-safeguarding access rules);</li>
+        <li>Peer-2-Peer PRO does not deduct PAYE, UIF, or SDL on the Instructor's behalf; and</li>
+        <li>Nothing in this Pack creates an employment, fixed-term, agency, partnership, franchise, or joint-venture relationship between the Instructor and Peer-2-Peer PRO.</li>
+      </ul>
+
+      <h3>Narrow Anti-Poaching & Credential Non-Misuse Rule</h3>
+      <p>While the Instructor is entirely free to work elsewhere, the Instructor agrees not to:</p>
+      <ol>
+        <li><strong>Harvest or Solicit Minors:</strong> Extract learner or parent contact details, names, or academic profiles from Peer-2-Peer PRO to solicit private tutoring business off-platform without the Partner's express written consent;</li>
+        <li><strong>Misappropriate Platform Assets:</strong> Copy, download, mirror, or upload Peer-2-Peer PRO's proprietary academic notes, flashcards, practice banks, study-planner assets, or software layouts onto rival tutoring platforms or personal paid courses; or</li>
+        <li><strong>Impersonate Peer-2-Peer PRO:</strong> Represent themselves on social media, CVs, websites, or advertisements as "employed by", "certified by", "endorsed by", or "an official tutor of" Peer-2-Peer PRO (Pty) Ltd. Permitted factual wording is limited to: "Taught authorised classes for [Partner Name] hosted on the Peer-2-Peer PRO platform."</li>
+      </ol>
+    </section>
+
+    <!-- INSTRUCTOR AUP -->
+    <section class="policy-section" id="instructor-aup">
+      <h2><i class="fas fa-user-cog"></i> Instructor Platform Acceptable Use</h2>
+      <h3>Account Security, Passwords & MFA</h3>
+      <ol>
+        <li><strong>Unique Personal Login:</strong> Your Instructor account is issued to you alone. Never share passwords, MFA one-time codes, or session links with colleagues, teaching assistants, student peers, or relatives.</li>
+        <li><strong>Passwords & Mandatory MFA:</strong> Instructor accounts must use a unique passphrase of at least 12 characters (stored only via salted one-way cryptographic hashing) and mandatory Multi-Factor Authentication (MFA) enabled at all times.</li>
+        <li><strong>Device Hygiene:</strong> Keep your browser, antivirus, and operating system updated. Avoid hosting classes containing learner data over unsecured public Wi-Fi without trusted encryption, and log out immediately on shared devices.</li>
+      </ol>
+
+      <h3>Classroom Hosting & Technical Rules (Jitsi / WebRTC)</h3>
+      <div class="policy-table">
+        <table>
+          <tr><th>Rule</th><th>Standard Requirement</th></tr>
+          <tr><td>Dynamic Join Codes</td><td>Use only system-generated, non-guessable join codes (e.g., GR10-MOLOI-7K9P). Never post join codes on public social media, flyers, or open WhatsApp groups.</td></tr>
+          <tr><td>Lobby Control</td><td>Keep the waiting room/lobby active and cross-check every entrant's display name against the Partner's authorised class roster.</td></tr>
+          <tr><td>Large Classes & Cross-Nights</td><td>Classes exceeding 150 concurrent learners or scheduled overnight/cross-night marathons require at least 72 hours' advance notice to admin@peer-2-peer.co.za so WebRTC/Jitsi server capacity can be provisioned.</td></tr>
+          <tr><td>Recording Integrity</td><td>Never disable, hide, crop, or tamper with the mandatory on-screen recording banner or lobby notifications.</td></tr>
+          <tr><td>R2 Storage Discipline</td><td>Upload optimised PDFs and compressed media where possible so the Partner stays within its 8 GB included Cloudflare R2 bucket (usage above 8 GB is billed to the Partner at R30.00/month).</td></tr>
+        </table>
+      </div>
+
+      <h3>Strictly Prohibited Technical & Platform Conduct</h3>
+      <p>The Instructor must never:</p>
+      <ul>
+        <li>Probe, scan, penetration-test, hack, scrape, bot-automate, or reverse-engineer any part of Peer-2-Peer PRO, its APIs, Cloudflare D1 database, or R2 buckets;</li>
+        <li>Upload malware, ransomware, executable scripts, phishing links, or corrupted files;</li>
+        <li>Circumvent access controls, Day-5 billing pauses, consent-verification locks, or recording triggers;</li>
+        <li>Submit false attendance records, fake learner accounts, or manipulated test/assessment results; or</li>
+        <li>Use Peer-2-Peer PRO bandwidth, storage, or classrooms for personal streaming, cryptocurrency mining, commercial advertising, or non-educational file hosting.</li>
+      </ul>
+
+      <h3>Monitoring, Enforcement & Protected Disclosures</h3>
+      <p>Peer-2-Peer PRO logs technical access, IP/device telemetry, MFA events, join-code usage, and security alerts (12 months live, encrypted cold storage max 24 months). Violations may result in immediate account suspension, evidence preservation, notice to the Partner, and legal referral where criminal offences apply (Cybercrimes Act 19 of 2020). Good-faith reports of platform vulnerabilities, safeguarding failures, or fraud sent to admin@peer-2-peer.co.za are protected under the Protected Disclosures Act 26 of 2000.</p>
+    </section>
+
+    <!-- PARENT TERMS -->
+    <section class="policy-section" id="parent-terms">
+      <h2><i class="fas fa-users-cog"></i> Parent / Guardian Terms & Conditions</h2>
+      <h3>Parties & Role</h3>
+      <p>These Terms govern your child's use of Peer-2-Peer PRO (Pty) Ltd's online platform accessed through the Partner. Under the Protection of Personal Information Act 4 of 2013 (POPIA), ss. 20–21, the Partner is the Responsible Party for your child's tutoring/extra classes, and Peer-2-Peer PRO is the SaaS Infrastructure Provider & Operator.</p>
+
+      <h3>Eligible Services</h3>
+      <p>Through the Partner's workspace, your child may access live online classrooms (Jitsi Meet / dedicated WebRTC), free Peer-2-Peer PRO study materials, Partner-uploaded notes/worksheets, Partner-created tests and practice questions, digital flashcards, study planner, study timer, and educational games. Online sessions are supplementary and do not replace compulsory full-time schooling under South African Schools Act 84 of 1996, s. 3 (as amended by BELA Act 32 of 2024, Grade R–9 / age 15).</p>
+
+      <h3>Dual-Layer Consent Gate</h3>
+      <p>Live classroom access is enabled only after (a) you sign consent with the Partner and (b) Peer-2-Peer PRO independently confirms consent with you via email or WhatsApp. Accounts lacking confirmed consent are locked after 5 calendar days and permanently deleted after 14 calendar days.</p>
+
+      <h3>Instructors & Non-SACE Tutors</h3>
+      <p>School educators are governed by the SACE Act 31 of 2000 and Employment of Educators Act 76 of 1998. Private tutoring companies may assign non-SACE university student tutors (badged "Supplementary Tutor — Non-SACE"). The Partner remains legally responsible for hiring, supervising, and conducting criminal/register checks (SAPS, NRSO, NCPR) on its instructors. Peer-2-Peer PRO hosts a Verification Document Vault only and does not guarantee future human conduct.</p>
+
+      <h3>Cross-Nights & After-Hours Classes</h3>
+      <p>Where a Partner offers extended revision sessions or late-night cross-nights, the Partner bears 100% responsibility for written parental permission, adult supervision, learner fatigue/wellbeing, and emergency response. Peer-2-Peer PRO does not schedule, staff, or endorse cross-nights.</p>
+
+      <h3>Cameras, Image Protection & Contact Boundaries</h3>
+      <p>Your child may keep their camera on or off without penalty; instructors must keep their faces visible while teaching. Neither you nor your child may screenshot, screen-record, edit, deepfake, or share any participant's image/voice (Cybercrimes Act 19 of 2020; Protection from Harassment Act 17 of 2011; Copyright Act 98 of 1978). Instructors may not request your child's private phone number or contact details off-platform; report any breach immediately to 073 279 2426 or admin@peer-2-peer.co.za.</p>
+
+      <h3>Intellectual Property</h3>
+      <p>Peer-2-Peer PRO owns its code, platform tools, and free study materials (no scraping, reselling, or copying to competing platforms). Original worksheets/tests uploaded by the Partner belong to the Partner.</p>
+
+      <h3>Limitation of Liability & Complaints</h3>
+      <p>Peer-2-Peer PRO is not liable for Partner-run instruction, cross-nights, off-platform contact, or Partner billing disputes. Nothing limits non-excludable rights under the Constitution, POPIA, Children's Act, or CPA where applicable. Platform technical or safeguarding complaints go to admin@peer-2-peer.co.za / 073 279 2426 (acknowledged within 3 business days, resolved within 7 business days).</p>
+
+      <h3>Governing Law</h3>
+      <p>Republic of South Africa.</p>
+    </section>
+
+    <!-- PARENT CONSENT -->
+    <section class="policy-section" id="parent-consent">
+      <h2><i class="fas fa-file-signature"></i> Parent / Guardian Consent & Authorisation</h2>
+      <p>Issued under POPIA ss. 34–35, Children's Act 38 of 2005, and ECTA 25 of 2002 (s. 13). Both the Partner and Peer-2-Peer PRO independently confirm this consent before unlocking live classroom access.</p>
+
+      <h3>Explicit Consent Declarations</h3>
+      <ul>
+        <li><strong>Authority:</strong> The parent/guardian confirms they are a competent person / legal guardian legally authorised to consent for the minor learner (POPIA s. 1; Children's Act s. 18).</li>
+        <li><strong>Platform Access:</strong> The parent/guardian authorises the Partner to enrol their child on Peer-2-Peer PRO's platform for classes, tests, flashcards, study tools, and free/Partner learning materials.</li>
+        <li><strong>Dual-Layer Verification:</strong> The parent/guardian consents to Peer-2-Peer PRO contacting them directly via mobile/email to independently confirm this consent within 5 calendar days.</li>
+        <li><strong>Offshore Cloud Hosting (POPIA s. 72):</strong> The parent/guardian acknowledges that user data, tests, and metadata are stored on Cloudflare D1 (Oceania); learning resources and class recordings on Cloudflare R2 (Oceania); and verification documents on Cloudflare R2 (Western North America — WNAM), encrypted in transit (TLS 1.3) and at rest (AES-256).</li>
+        <li><strong>Class Recordings & Evidence (Policy 13 / ECTA s. 15):</strong> The parent/guardian consents to live classes being recorded where required (Track B tutoring companies: mandatory; Track A schools: only if school opts in) with a visible on-screen indicator, retained in isolated R2 vaults for 1 school term (90–105 days) default (unless extended/legal hold).</li>
+        <li><strong>Cross-Nights / Extended Sessions (if applicable):</strong> Where authorised, the parent/guardian consents to their child attending Partner-supervised after-hours/cross-night classes (Note: Partner bears 100% supervision responsibility).</li>
+        <li><strong>Webcam & Anti-Screenshot Rule:</strong> The parent/guardian understands their child may turn their camera on/off freely, and undertakes that neither they nor their child will screenshot, record, alter, deepfake, or share any teacher/tutor/learner image.</li>
+        <li><strong>Non-SACE Student Tutor Notice (Track B):</strong> The parent/guardian acknowledges private tutoring services may assign vetted non-SACE student tutors (SAPS/NRSO/NCPR vetting on file or provisional ≤ 90 days).</li>
+        <li><strong>POPIA s. 24 Rights:</strong> The parent/guardian understands they may withdraw consent, object, or request deletion at any time via admin@peer-2-peer.co.za or 073 279 2426, and Peer-2-Peer PRO must respond in writing within 30 calendar days.</li>
+      </ul>
+    </section>
+
+    <!-- LEARNER REGISTRATION -->
+    <section class="policy-section" id="learner-registration">
+      <h2><i class="fas fa-user-plus"></i> Learner Registration</h2>
+      <p>Data minimisation applied under POPIA s. 10. Only information strictly required to provision a unique learner account, connect to the Partner's classes, and confirm parental consent is collected.</p>
+
+      <h3>Learner Account Details</h3>
+      <p>The following information is collected for each learner:</p>
+      <ul>
+        <li>First name(s) and surname</li>
+        <li>Date of birth and age</li>
+        <li>Current grade (1–12) and education phase</li>
+        <li>School name (if different from Partner)</li>
+        <li>Enrolling Partner name</li>
+        <li>Learner email address (unique login)</li>
+        <li>Learner contact number (optional; hidden from tutors)</li>
+        <li>Curriculum (CAPS / IEB / Cambridge / Other)</li>
+        <li>Subjects enrolled</li>
+      </ul>
+
+      <h3>Security & Account Rules</h3>
+      <ul>
+        <li><strong>Unique Account & Hashed Password:</strong> Your account is linked to your unique email address. Your password is one-way cryptographically hashed (minimum 8-character passphrase; lockout after 5 failed attempts). Nobody — not even Peer-2-Peer PRO staff — can read your password.</li>
+        <li><strong>Class Join Codes:</strong> You will join classes using a non-guessable dynamic join code (e.g., GR10-MOLOI-7K9P) issued by your Partner, subject to host waiting-room approval. Never share your login or join code with outsiders.</li>
+        <li><strong>No Off-Platform Contact:</strong> Teachers and tutors cannot see your phone number on Peer-2-Peer PRO. If an instructor asks for your phone number, WhatsApp, or social-media handle during class, tell your parent and report immediately to 073 279 2426 or admin@peer-2-peer.co.za.</li>
+      </ul>
+
+      <h3>Special Accessibility / Support Needs (Optional)</h3>
+      <p>Learners may optionally disclose reasonable digital accommodations (e.g., low-bandwidth printable packs, extra time on tests, hearing/visual considerations). This information is shared strictly to assess support; a dedicated assistive tech roadmap is active with SOWUG.</p>
+    </section>
+
+    <!-- LEARNER AUP -->
+    <section class="policy-section" id="learner-aup">
+      <h2><i class="fas fa-child"></i> Learner Acceptable Use Agreement</h2>
+      <p>Written in plain language (CPA s. 22 principle) so every Grade 1–12 learner knows how to stay safe, respectful, and lawful online. Aligned with Cybercrimes Act 19 of 2020, Protection from Harassment Act 17 of 2011, Films & Publications Act 65 of 1996, PEPUDA 4 of 2000, and Child Justice Act 75 of 2008.</p>
+
+      <h3>My Online Classroom Promises</h3>
+      <ol>
+        <li><strong>My Account Is Only Mine:</strong> I will not share my password, email login, or dynamic class join code with anyone else — not even friends.</li>
+        <li><strong>My Camera, My Choice:</strong> I can turn my camera on or off whenever I want. My teacher or tutor will keep their face visible while teaching.</li>
+        <li><strong>No Screenshots, Recordings, or Edits:</strong> I will NOT take screenshots, screen-record, edit, deepfake, meme, or post photos/videos of any teacher, tutor, or learner on WhatsApp, TikTok, Instagram, or anywhere else.</li>
+        <li><strong>Safe Contact Boundaries:</strong> I will NOT ask teachers or tutors for their personal phone numbers, and if an instructor asks for mine (or makes me feel uncomfortable), I will stop replying and tell my parent right away so we can report it to 073 279 2426 or admin@peer-2-peer.co.za.</li>
+        <li><strong>Respect & Zero Bullying:</strong> I will speak and type respectfully. I will never bully, threaten, mock, use hate speech, or share inappropriate/explicit pictures or links.</li>
+        <li><strong>Honest Schoolwork & Copyright:</strong> I will do my own tests and practice questions honestly. I will not copy, scrape, or redistribute Peer-2-Peer PRO's free study materials or another person's worksheets without permission.</li>
+        <li><strong>No Hacking or Disruptions:</strong> I will never try to guess class codes, bypass lobby controls, flood chats, or interfere with the platform.</li>
+      </ol>
+
+      <h3>What Happens If Rules Are Broken</h3>
+      <div class="policy-table">
+        <table>
+          <tr><th>Tier</th><th>Trigger Example</th><th>Action Taken</th></tr>
+          <tr><td>Tier 1 — Warning</td><td>First-time minor disruption, muted/chat misuse, accidental policy slip.</td><td>Written warning recorded; parent/Partner notified; corrective reminder.</td></tr>
+          <tr><td>Tier 2 — Temporary Suspension (7–30 days)</td><td>Repeat minor breaches, sharing class codes, persistent disruption, minor harassment.</td><td>Account paused pending formal meeting with parent and Partner leadership.</td></tr>
+          <tr><td>Tier 3 — Permanent Removal & Legal Referral</td><td>Grooming/contact solicitation, screenshots/deepfakes of others, CSAM/explicit content, cyberbullying, hacking, fraud.</td><td>Immediate permanent removal; reported to Partner, SAPS, DSD, or regulators where legally required (minors processed per Child Justice Act 75 of 2008).</td></tr>
+        </table>
+      </div>
+    </section>
+
+    <!-- RECORDING NOTICE -->
+    <section class="policy-section" id="recording-notice">
+      <h2><i class="fas fa-record-vinyl"></i> Class Recording Notice & Applicable Consent</h2>
+      <p>Issued under RICA 70 of 2002 (noting interim relief in <em>President of the Republic of South Africa v Speaker</em> [2025] ZACC 12), POPIA ss. 11, 14, 18, 19, 34–35, and ECTA 25 of 2002 (s. 15).</p>
+
+      <h3>When Classes Are Recorded</h3>
+      <div class="policy-table">
+        <table>
+          <tr><th>Track</th><th>Default Recording Status</th><th>Purpose</th></tr>
+          <tr><td>Track A: Partner Schools</td><td>NOT recorded by default — recorded only if the school opts in and notifies parents.</td><td>Approved revision playback for verified school cohort learners; safeguarding & verification.</td></tr>
+          <tr><td>Track B: Private Tutoring Services</td><td>MANDATORY recording of every live class hosted on Peer-2-Peer PRO.</td><td>Child safeguarding, verification of attendance/instruction, dispute resolution, and admissible legal/investigative evidence.</td></tr>
+        </table>
+      </div>
+
+      <h3>Live Notice & Technical Integrity (ECTA s. 15)</h3>
+      <ul>
+        <li><strong>Always Visible Indicator:</strong> Every recorded session displays a persistent on-screen recording badge and a pre-join consent banner. If you do not want your child's voice/image recorded in an active session, keep the camera off and notify the Partner immediately.</li>
+        <li><strong>Tamper-Evident Evidence Chain:</strong> Recordings are stored in the Partner's isolated Cloudflare R2 bucket (Oceania region) with immutable UTC timestamps, room/cohort IDs, and SHA-256 cryptographic checksums to preserve evidentiary integrity under ECTA s. 15 in case of a legal investigation or court dispute.</li>
+      </ul>
+
+      <h3>Strict Access & Privacy Protection</h3>
+      <ul>
+        <li><strong>Zero Routine Viewing:</strong> Peer-2-Peer PRO staff do NOT casually watch or monitor Partner recordings.</li>
+        <li><strong>Authorised Access Only:</strong> A recording may be unlocked only upon written trigger:
+          <ol>
+            <li>A reported child-safeguarding, harassment, or contact-boundary complaint;</li>
+            <li>A formal legal or contractual dispute requiring verification; or</li>
+            <li>A lawful court order, subpoena, or valid SAPS directive compliant with RICA.</li>
+          </ol>
+        </li>
+        <li><strong>No Personal Copies:</strong> Neither learners, parents, nor instructors may screen-record, download, clip, or redistribute recorded sessions outside authorised platform playback.</li>
+      </ul>
+
+      <h3>Retention & Permanent Deletion</h3>
+      <ul>
+        <li><strong>Default Period:</strong> One (1) school term (approx. 90–105 calendar days) (unless the Partner subscribes to an extended paid R2 archive or an active safeguarding/legal hold applies).</li>
+        <li><strong>Full Purge:</strong> Upon expiry, recordings are permanently deleted from live databases, Cloudflare R2 primary buckets, AND all object versions, soft-deletes, and caches within 30 calendar days.</li>
+      </ul>
+    </section>
+
+    <!-- PAYMENT REFUND -->
+    <section class="policy-section" id="payment-refund">
+      <h2><i class="fas fa-credit-card"></i> Payment & Refund Agreement (B2B Transparency Notice)</h2>
+      <p>This notice clarifies who you pay and who owes refunds in Peer-2-Peer PRO's pure B2B operating model.</p>
+
+      <h3>Direct Payment Relationship (You Pay the Partner, NOT Peer-2-Peer PRO)</h3>
+      <p>Peer-2-Peer PRO (Pty) Ltd does NOT collect tutoring or school fees from parents/guardians, does NOT hold parent funds, and does NOT process parent tutoring refunds. All tuition fees, registration deposits, weekly/monthly lesson packages, late-payment rules, lesson-cancellation cut-offs, and refund terms are governed solely by your separate enrolment contract with the Partner.</p>
+
+      <h3>How Platform Software Fees Work Behind the Scenes (Transparency Only)</h3>
+      <p>For parent awareness, Peer-2-Peer PRO bills the Partner directly as a business-to-business SaaS subscriber (not yet VAT-registered — 0% / no VAT charged until reaching the R1,000,000 VAT Act s. 23 threshold):</p>
+      <ul>
+        <li><strong>Track A (Schools):</strong> R8.00–R10.00 per learner per month (billed to the school).</li>
+        <li><strong>Track B (Private Tutoring Services):</strong> R10.00 per student per week (= R40.00 per student per 4-week month), plus R30.00/month per Partner R2 recording bucket exceeding 8 GB (billed to the tutoring company).</li>
+      </ul>
+
+      <h3>What Happens If a Partner Falls Into Arrears</h3>
+      <ul>
+        <li>Partners have a 4-calendar-day grace period after each billing due date.</li>
+        <li>If undisputed Partner platform fees remain unpaid on Day 5, the Partner's live-classroom join codes and instructor hosting portals are paused until settled.</li>
+        <li><strong>Learner Study Protection:</strong> Your child keeps temporary read-only access to study notes and flashcards while the Partner resolves its account with Peer-2-Peer PRO. Day-5 suspension does not trigger on invoices formally disputed in good faith before Day 4.</li>
+      </ul>
+
+      <h3>Consumer Rights & Refund Requests</h3>
+      <ul>
+        <li>Any request for a tuition refund, cooling-off cancellation (ECTA s. 44 where applicable), or missed-lesson credit must be submitted directly to the Partner. Peer-2-Peer PRO cannot refund money it never received from you.</li>
+        <li>Where statutory consumer rights apply (CPA 68 of 2008 / ECTA 25 of 2002), those claims lie against the Partner with whom you contracted.</li>
+      </ul>
+    </section>
+
+    <!-- EMERGENCY -->
+    <section class="policy-section" id="emergency">
+      <h2><i class="fas fa-phone-alt"></i> Emergency & Safeguarding Contact</h2>
+      <p>Maintained strictly under POPIA ss. 19, 34–35 and Children's Act 38 of 2005 (s. 110) for rapid emergency escalation and child protection. Encrypted at rest; never shared for marketing.</p>
+
+      <h3>Safeguarding & Emergency Reporting Lines</h3>
+      <div class="policy-table">
+        <table>
+          <tr><th>Escalation Contact</th><th>Role & When to Contact</th><th>Official Contact</th></tr>
+          <tr><td>Partner Safeguarding Focal Point</td><td>First contact for Partner-managed class or cross-night emergencies.</td><td>As designated by the Partner.</td></tr>
+          <tr><td>Peer-2-Peer PRO Designated Safeguarding Lead (DSL)</td><td>Buhle Manyike (CEO & Founder) — Immediate report for tutor/teacher requesting learner contact details, grooming, harassment, deepfakes, or serious online safety alerts (2-hr freeze / 24-hr statutory report).</td><td>073 279 2426 (Call/WhatsApp) | admin@peer-2-peer.co.za</td></tr>
+          <tr><td>Peer-2-Peer PRO Deputy DSL</td><td>Use instead of CEO if an allegation implicates the CEO or the CEO is unavailable.</td><td>As designated by Peer-2-Peer PRO.</td></tr>
+          <tr><td>External South African Emergency Services</td><td>Life-threatening emergency, abuse, or crime requiring statutory intervention.</td><td>SAPS: 10111 | Ambulance: 10177 | Childline: 116</td></tr>
+        </table>
+      </div>
+
+      <h3>Optional Emergency Medical / Safety Note</h3>
+      <p>Optional — shared ONLY if relevant to emergency safety during prolonged/cross-night Partner sessions; treated as Special Personal Information under POPIA ss. 26–33 and deleted promptly upon withdrawal. Any urgent medical condition, severe allergy, or emergency instruction the Partner should know is stored solely for emergency safety escalation with explicit consent.</p>
+    </section>
+
+    <!-- INTERNAL OPS -->
+    <section class="policy-section" id="internal-ops">
+      <h2><i class="fas fa-cogs"></i> Internal Operational Policies (Summary)</h2>
+      <p>This manual defines the 15 internal operational policies and Standard Operating Procedures (SOPs) governing how Peer-2-Peer PRO (Pty) Ltd staff, administrators, and delegated officers operate our pure B2B SaaS platform serving Track A (Public & Independent Schools) and Track B (Private Tutoring Services).</p>
+
+      <div class="callout info">
+        <strong>Core Internal Rule:</strong> Staff must never represent Peer-2-Peer PRO as an employer, tutor agency, or payroll administrator for Partner teachers or tutors, and must never collect tutoring fees directly from parents.
+      </div>
+
+      <h3>1. Child Safeguarding Policy</h3>
+      <p>Establishes binding internal procedures for detecting, escalating, preserving evidence of, and reporting child abuse, neglect, grooming, sexual exploitation, or severe cyberbullying across all Partner workspaces, pursuant to Constitution s. 28(2), Children's Act 38 of 2005 (s. 110), Criminal Law (Sexual Offences) Amendment Act 32 of 2007 (s. 54), and Protection from Harassment Act 17 of 2011.</p>
+
+      <h3>2. Partner Instructor Verification Vault Policy</h3>
+      <p>Defines how Peer-2-Peer PRO staff inspect, badge, and monitor Partner-uploaded instructor compliance files inside the Verification Document Vault (Cloudflare R2 — Western North America). Staff verify document presence, date currency, and visible legibility only — Partners retain sole legal responsibility for interviewing, hiring, and supervising staff.</p>
+
+      <h3>3. B2B Partner Onboarding Policy (Schools & Tutoring Services)</h3>
+      <p>Unified Track A (Schools) + Track B (Tutoring Services) verification & activation SOP. Live learner codes are released only after: (a) onboarding verification is marked APPROVED by the CEO/Admin Lead; (b) MFA is active on the Partner Admin account; and (c) at least one verified Instructor is approved in the Verification Vault.</p>
+
+      <h3>4. Learner Registration & Consent-Gate Policy</h3>
+      <p>Automated 5-day lock / 14-day deletion if dual-layer consent is unconfirmed. Data minimisation check: staff may collect only fields needed for classroom delivery, safeguarding, and reporting.</p>
+
+      <h3>5. Partner-Led Classroom Provisioning & Fair-Use Policy</h3>
+      <p>Partners schedule/assign instructors; Peer-2-Peer PRO manages >150 / 72-hr notice capacity. Zero operational control over instruction in strict alignment with Peer-2-Peer PRO's pure B2B model (LRA s. 200A protection).</p>
+
+      <h3>6. Partner Billing & Zero-Instructor-Payroll Policy</h3>
+      <p>Bills Partners only (Track A R8–10; Track B R40/mo; R2 >8 GB R30/mo); R0 instructor payroll. Finance staff administer B2B Partner subscription invoicing ONLY.</p>
+
+      <h3>7. Class Recording Management Policy</h3>
+      <p>Track B mandatory / Track A opt-in; R2 Oceania, SHA-256 checksums, 90–105d + 30d purge. Internal staff viewing restricted to logged technical fault checks, verified safeguarding investigations, POPIA/PAIA legal requests, or active legal holds.</p>
+
+      <h3>8. Educational Resource Management Policy</h3>
+      <p>Platform IP vs 100% Partner IP; ECTA s. 77 takedown SLA; R2 storage hygiene. Zero pirated content; staff flag and remove scanned commercial textbooks, copyrighted study guides, or unlicensed third-party exam packs.</p>
+
+      <h3>9. Learner Attendance & Participation Log Policy</h3>
+      <p>Automated join/exit telemetry stored for Partner download & safeguarding audit. No manual falsification; technical corrections appear as annotated notes alongside original immutable UTC timestamps.</p>
+
+      <h3>10. Instructor Platform Complaint Investigation Policy</h3>
+      <p>Platform/safeguarding triage only; routes HR/pay complaints back to Partner. Procedural fairness & conflict recusal rules apply.</p>
+
+      <h3>11. Partner & Platform Incident Reporting Policy</h3>
+      <p>Unified Track A/B SLA matrix for safeguarding, outages, harassment & cyber incidents. Post-incident review within 14 calendar days.</p>
+
+      <h3>12. Data Access Control Policy</h3>
+      <p>Strict RBAC, Partner tenant isolation, MFA mandatory, least-privilege admin access. Offboarding revocation within 2 hours of departure.</p>
+
+      <h3>13. Platform Security, Backup & Recovery Policy</h3>
+      <p>D1/R2 backup cadence, RPO ≤ 24h / RTO ≤ 12h, log retention 12m live + 24m cold. 100% cloud-native with zero on-premise servers at Soweto HQ.</p>
+
+      <h3>14. Instructor Account Suspension & Deactivation Policy</h3>
+      <p>Software revocation (NOT dismissal); instant triggers for vetting expiry / safeguarding. Deactivating an Instructor immediately revokes active session tokens and invalidates their open join codes without deleting historical attendance logs, recordings, or Partner-owned resources.</p>
+
+      <h3>15. Internal POPIA Governance Policy (Consolidated)</h3>
+      <p>Confirms completed governance, IO/Deputy IO split, April 2025 Regs & s. 6(1)(b) stats. Annual compliance audit covering D1/R2 data mapping & s. 72 transborder safeguards, dual-layer consent verification rates, 90–105 day recording purge logs, Partner Operator clauses, and Form 2 / Form 4 request logs.</p>
+
+      <h3>Corporate Governance Officers</h3>
+      <ul>
+        <li><strong>CEO, Information Officer & DSL:</strong> Buhle Manyike</li>
+        <li><strong>Deputy IO (POPIA s. 56) & Deputy DSL:</strong> As designated</li>
+        <li><strong>HQ:</strong> 1587 Mahlobo Street, Mofolo North, Soweto, Gauteng</li>
+        <li><strong>Escalation Line:</strong> admin@peer-2-peer.co.za / 073 279 2426</li>
+      </ul>
+    </section>
+
+  </div>
+</div>
+
+<footer class="footer">
+  <div class="footer-links">
+    <a href="policies.html">Platform Policies</a>
+    <a href="privacy.html">Privacy Policy</a>
+    <a href="terms.html">Terms of Service</a>
+    <a href="index.html">Home</a>
+    <a href="mailto:admin@peer-2-peer.co.za">Contact</a>
+  </div>
+  <div class="footer-bottom">
+    © 2026 Peer-2-Peer PRO (Pty) Ltd | Reg. No. 2026/007352/07 | All Rights Reserved.
+  </div>
+</footer>
+
+</body>
+</html>

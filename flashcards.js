@@ -233,7 +233,8 @@ async function upload(file) {
   fd.append("grade", $("upGrade").value || "7");
   fd.append("subject", $("upSubject").value || "General");
   fd.append("topic", $("upTopic").value || "General");
-  fd.append("scope", "personal"); // Default to personal for uploads
+  // FIX: Removed $("upScope") since it was removed from the HTML. Defaulting to "personal".
+  fd.append("scope", "personal"); 
   
   try {
     $("uploadMsg").textContent = "Running 7-method extraction pipeline…";

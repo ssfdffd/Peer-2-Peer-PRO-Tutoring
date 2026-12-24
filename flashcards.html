@@ -48,24 +48,20 @@
     <p>Browse curriculum decks, generate maths practice, or turn your own notes into cards.</p>
   </header>
 
-  <section class="stats-row" id="statsRow">
-    <div class="stat"><span id="statPlatform">0</span><label>Platform</label></div>
-    <div class="stat"><span id="statSchool">0</span><label>School</label></div>
-    <div class="stat"><span id="statPersonal">0</span><label>My cards</label></div>
+  <section class="stats-row">
+    <div class="stat"><span id="statTotal">0</span><label>Flashcards</label></div>
     <div class="stat"><span id="statMastered">0</span><label>Mastered</label></div>
   </section>
 
   <section class="section-box">
     <div class="section-header"><h2><i class="fas fa-search"></i> Browse Decks</h2></div>
     <div class="filters-grid">
-      <div class="filter-group"><label><i class="fas fa-graduation-cap"></i> Grade</label><select id="gradeSelect"><option value="">Select...</option></select></div>
-      <div class="filter-group"><label><i class="fas fa-book"></i> Subject</label><select id="subjectSelect" disabled><option value="">Select...</option></select></div>
-      <div class="filter-group"><label><i class="fas fa-sitemap"></i> Topic</label><select id="topicSelect" disabled><option value="">Select...</option></select></div>
-      <div class="filter-group"><label><i class="fas fa-layer-group"></i> Scope</label>
-        <select id="scopeSelect"><option value="all">All</option><option value="platform">Platform</option><option value="school">School</option><option value="personal">Personal</option></select>
-      </div>
+      <div class="filter-group"><label for="gradeSelect"><i class="fas fa-graduation-cap"></i> Grade</label><select id="gradeSelect"></select></div>
+      <div class="filter-group"><label for="subjectSelect"><i class="fas fa-book"></i> Subject</label><select id="subjectSelect"></select></div>
+      <div class="filter-group"><label for="topicSelect"><i class="fas fa-sitemap"></i> Topic</label><select id="topicSelect"></select></div>
     </div>
-    <button class="btn-primary" id="loadBtn" disabled><i class="fas fa-play"></i> Start Studying</button>
+    <button class="btn-primary" id="loadBtn"><i class="fas fa-search"></i> Search flashcards</button>
+    <p class="muted result" id="resultMsg" aria-live="polite"></p>
   </section>
 
   <section class="section-box player-box" id="playerBox" hidden>
@@ -99,19 +95,21 @@
   <section class="section-box upload-box">
     <div class="section-header"><h2><i class="fas fa-magic"></i> Create Cards From Your Notes</h2></div>
     <p class="muted">Upload PDF / DOCX / TXT — the 7-method pipeline extracts definitions, lists, formulas, timelines, and more.</p>
+    <p class="muted">Cards you create are shared with other learners, so leave out personal information.</p>
     <div class="meta-grid">
-      <select id="upGrade"></select>
-      <input id="upSubject" placeholder="Subject (e.g. Life Sciences)">
-      <input id="upTopic" placeholder="Topic (e.g. Photosynthesis)">
-      <select id="upScope"><option value="personal">Personal</option><option value="school">School</option></select>
+      <select id="upGrade" aria-label="Grade"></select>
+      <input id="upSubject" list="subjectList" placeholder="Subject (e.g. Life Sciences)">
+      <input id="upTopic" list="topicList" placeholder="Topic (e.g. Cells)">
+      <datalist id="subjectList"></datalist><datalist id="topicList"></datalist>
     </div>
     <div class="upload-zone" id="dropZone">
       <i class="fas fa-cloud-upload-alt"></i>
       <h3>Drop file or click to browse</h3>
-      <p>PDF, DOCX, TXT · max 12 MB · max 18 pages</p>
+      <p>PDF, DOCX, TXT · max 12 MB · long files are processed in parts</p>
       <input type="file" id="fileInput" accept=".pdf,.docx,.txt" hidden>
     </div>
     <div class="upload-status" id="uploadStatus" hidden><div class="spinner"></div><span id="uploadMsg"></span></div>
+    <button class="btn-primary" id="continueBtn" hidden>Process next part</button>
   </section>
 
 </main>

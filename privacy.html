@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#000033">
+<title>Privacy Policy | Peer-2-Peer PRO</title>
+<link rel="icon" type="image/png" href="favicon-32x32.png">
+<link rel="icon" href="favicon.ico">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --navy:#000033;--navy-light:#0a0a3e;--navy-dark:#050520;
+  --green:#32cd32;--green-dark:#28a428;--sky:#7fdff0;--white:#fff;
+  --glass:rgba(255,255,255,0.05);--glass-border:rgba(255,255,255,0.12);
+  --t:all 0.3s cubic-bezier(0.25,0.8,0.25,1);
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Inter',sans-serif;background:linear-gradient(135deg,var(--navy-light),#1a0a5e,#0f0f4a);color:var(--white);min-height:100vh;overflow-x:hidden}
+
+.glass-nav{position:sticky;top:0;z-index:100;background:rgba(0,0,51,0.9);backdrop-filter:blur(20px);border-bottom:2px solid var(--green);padding:14px 5%;display:flex;justify-content:space-between;align-items:center}
+.logo-container{display:flex;align-items:center;gap:12px;text-decoration:none;color:inherit}
+.logo-container img{display:block}
+.logo-glow{font-family:'Fredoka',sans-serif;font-size:1.4rem;font-weight:700;color:var(--white)}
+.premium{color:var(--green)}
+.policy-nav{display:flex;gap:10px;flex-wrap:wrap}
+.policy-nav a{color:var(--white);text-decoration:none;padding:8px 16px;border-radius:40px;border:1px solid var(--glass-border);font-size:0.85rem;font-weight:600;transition:var(--t)}
+.policy-nav a:hover,.policy-nav a.active{background:var(--green);color:var(--navy);border-color:var(--green)}
+
+.policy-hero{text-align:center;padding:60px 20px 40px;max-width:900px;margin:0 auto}
+.policy-hero h1{font-family:'Fredoka',sans-serif;font-size:clamp(2rem,5vw,3.2rem);background:linear-gradient(135deg,var(--green),var(--sky));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;margin-bottom:15px}
+.policy-hero p{color:rgba(255,255,255,0.75);font-size:1.1rem;line-height:1.6}
+
+.container{max-width:1200px;margin:0 auto;padding:20px 5% 60px;display:grid;grid-template-columns:260px 1fr;gap:30px}
+@media(max-width:900px){.container{grid-template-columns:1fr}}
+
+.toc{position:sticky;top:90px;align-self:start;background:var(--glass);border:1px solid var(--glass-border);border-radius:20px;padding:20px;backdrop-filter:blur(10px);max-height:calc(100vh - 110px);overflow-y:auto}
+.toc h3{font-family:'Fredoka',sans-serif;color:var(--green);font-size:1rem;margin-bottom:15px;text-transform:uppercase;letter-spacing:1px}
+.toc ul{list-style:none}
+.toc li{margin-bottom:6px}
+.toc a{color:rgba(255,255,255,0.8);text-decoration:none;font-size:0.85rem;padding:6px 10px;border-radius:8px;display:block;transition:var(--t);border-left:2px solid transparent}
+.toc a:hover{background:rgba(50,205,50,0.1);color:var(--green);border-left-color:var(--green)}
+@media(max-width:900px){.toc{position:static;max-height:none}}
+
+.content{min-width:0}
+.policy-section{background:var(--glass);border:1px solid var(--glass-border);border-radius:20px;padding:30px;margin-bottom:20px;backdrop-filter:blur(10px)}
+.policy-section h2{font-family:'Fredoka',sans-serif;color:var(--sky);font-size:1.6rem;margin-bottom:15px;display:flex;align-items:center;gap:12px;padding-bottom:12px;border-bottom:1px solid var(--glass-border)}
+.policy-section h2 i{color:var(--green);font-size:1.4rem}
+.policy-section h3{font-family:'Fredoka',sans-serif;color:var(--green);font-size:1.15rem;margin:20px 0 10px}
+.policy-section h4{color:var(--sky);font-size:1rem;margin:15px 0 8px;font-weight:600}
+.policy-section p{color:rgba(255,255,255,0.85);line-height:1.7;margin-bottom:12px;font-size:0.95rem}
+.policy-section ul,.policy-section ol{margin:10px 0 15px 20px;color:rgba(255,255,255,0.85);line-height:1.7}
+.policy-section li{margin-bottom:8px;font-size:0.95rem}
+.policy-section strong{color:var(--white)}
+
+.policy-table{width:100%;border-collapse:collapse;margin:15px 0;font-size:0.9rem;overflow-x:auto;display:block}
+.policy-table table{width:100%;border-collapse:collapse;min-width:500px}
+.policy-table th{background:rgba(50,205,50,0.15);color:var(--green);padding:12px;text-align:left;border-bottom:2px solid var(--green);font-family:'Fredoka',sans-serif}
+.policy-table td{padding:12px;border-bottom:1px solid var(--glass-border);color:rgba(255,255,255,0.85);vertical-align:top}
+.policy-table tr:hover td{background:rgba(255,255,255,0.03)}
+
+.callout{background:rgba(50,205,50,0.08);border-left:4px solid var(--green);padding:15px 20px;border-radius:8px;margin:15px 0}
+.callout.warn{background:rgba(255,165,2,0.08);border-left-color:#ffa502}
+.callout.info{background:rgba(127,223,240,0.08);border-left-color:var(--sky)}
+.callout strong{color:var(--green)}
+.callout.warn strong{color:#ffa502}
+.callout.info strong{color:var(--sky)}
+
+.footer{background:var(--navy);border-top:3px solid var(--green);padding:40px 5% 20px;text-align:center}
+.footer-links{display:flex;justify-content:center;gap:20px;flex-wrap:wrap;margin-bottom:20px}
+.footer-links a{color:rgba(255,255,255,0.8);text-decoration:none;font-size:0.9rem;transition:var(--t)}
+.footer-links a:hover{color:var(--green)}
+.footer-bottom{color:rgba(255,255,255,0.5);font-size:0.85rem}
+
+::-webkit-scrollbar{width:8px}
+::-webkit-scrollbar-track{background:rgba(0,0,0,0.2)}
+::-webkit-scrollbar-thumb{background:var(--green);border-radius:4px}
+
+@media(max-width:600px){
+  .policy-nav{display:none}
+  .policy-section{padding:20px}
+  .policy-section h2{font-size:1.3rem}
+}
+</style>
+</head>
+<body>
+
+<nav class="glass-nav">
+  <a href="index.html" class="logo-container">
+    <img src="favicon.ico" alt="Brand Logo" width="32" height="32">
+    <span class="logo-glow">Privacy <span class="premium">Policy</span></span>
+  </a>
+  <div class="policy-nav">
+    <a href="policies.html">Policies</a>
+    <a href="privacy.html" class="active">Privacy</a>
+    <a href="terms.html">Terms</a>
+  </div>
+</nav>
+
+<section class="policy-hero">
+  <h1><i class="fas fa-shield-alt"></i> Privacy & Data Protection</h1>
+  <p>How Peer-2-Peer PRO (Pty) Ltd protects your personal information in compliance with POPIA, PAIA, and the April 2025 Amended POPIA Regulations.</p>
+</section>
+
+<div class="container">
+
+  <aside class="toc">
+    <h3>Contents</h3>
+    <ul>
+      <li><a href="#privacy-policy">Privacy Policy</a></li>
+      <li><a href="#popia">POPIA Compliance</a></li>
+      <li><a href="#paia">PAIA Manual</a></li>
+      <li><a href="#cookies">Cookie Policy</a></li>
+      <li><a href="#infosec">Information Security</a></li>
+      <li><a href="#retention">Data Retention</a></li>
+      <li><a href="#breach">Data Breach Response</a></li>
+      <li><a href="#children">Children's Privacy Notice</a></li>
+      <li><a href="#internal-popia">Internal POPIA Governance</a></li>
+    </ul>
+  </aside>
+
+  <div class="content">
+
+    <!-- PRIVACY POLICY -->
+    <section class="policy-section" id="privacy-policy">
+      <h2><i class="fas fa-user-secret"></i> Privacy Policy</h2>
+
+      <h3>Commitment to Privacy</h3>
+      <p>Peer-2-Peer PRO respects the constitutional right to privacy (section 14 of the Constitution) and processes personal information lawfully under the Protection of Personal Information Act 4 of 2013 (POPIA) and its Amended Regulations (GN 6126, GG 52523, effective 17 April 2025).</p>
+
+      <h3>Personal Information We Collect</h3>
+      <div class="policy-table">
+        <table>
+          <tr><th>User Category</th><th>Categories of Personal Information Collected</th><th>Primary Purpose</th></tr>
+          <tr><td>Website Visitors</td><td>IP address, browser/device metadata, essential cookie tokens, contact form enquiries.</td><td>Site security, technical delivery, answering enquiries.</td></tr>
+          <tr><td>B2B Partner Admins & Principals</td><td>Full name, surname, SA ID (where sole prop), SACE no., phone, email, school EMIS, district code/address, CIPC/tax clearance docs.</td><td>Onboarding, billing, statutory verification, investor reporting (aggregated only).</td></tr>
+          <tr><td>Partner Instructors / Tutors</td><td>Name, ID/passport, qualification/SACE proof, SAPS/NRSO/NCPR clearances, login/MFA logs, class recordings.</td><td>Vault verification, safeguarding, evidentiary record-keeping.</td></tr>
+          <tr><td>Learners & Parents</td><td>Learner name, grade, curriculum, school/Partner code, assessment/attendance logs, recordings; Parent name, email, phone, consent proof.</td><td>Classroom delivery, dual-layer consent verification, study progress, safeguarding.</td></tr>
+        </table>
+      </div>
+
+      <h3>No Sale of Personal Information</h3>
+      <div class="callout">
+        <strong>Zero Sale of Personal Information:</strong> Peer-2-Peer PRO NEVER sells, rents, or distributes Personally Identifiable Information (PII) of any child or parent for profit or advertising. Only irreversibly de-identified, aggregated statistics with a minimum cell size of ≥ 10 learners (k-anonymity) — excluded from POPIA under s. 6(1)(b) — may be analysed for market benchmarks or investor reporting. Direct marketing requires affirmative opt-in (2025 Reg. 6.4); opt-out links do not constitute consent.
+      </div>
+
+      <h3>Transborder Storage (POPIA s. 72)</h3>
+      <p>Platform data is hosted outside South Africa on:</p>
+      <ul>
+        <li><strong>Cloudflare D1 (Oceania)</strong> — Primary database (profiles, metadata, assessments, flashcards)</li>
+        <li><strong>Cloudflare R2 (Oceania)</strong> — Learning resources & Partner recording vaults</li>
+        <li><strong>Cloudflare R2 (Western North America)</strong> — Verification document vaults (CIPC/EMIS, IDs, clearances)</li>
+      </ul>
+      <p>Protected by encryption in transit (TLS 1.3), encryption at rest (AES-256), and Cloudflare contractual data-processing safeguards.</p>
+
+      <h3>Your Rights</h3>
+      <p>You may request access, correction, objection (free of charge under 2025 Reg. 2), or deletion of your personal information — or lodge a complaint — by contacting our Information Officer at admin@peer-2-peer.co.za / 073 279 2426. We respond to Form 2 requests within 30 calendar days (2025 Reg. 3). Unresolved complaints may be referred to the Information Regulator of South Africa (POPIAComplaints@inforegulator.org.za).</p>
+    </section>
+
+    <!-- POPIA -->
+    <section class="policy-section" id="popia">
+      <h2><i class="fas fa-balance-scale"></i> POPIA Compliance Policy</h2>
+
+      <h3>Eight Conditions for Lawful Processing</h3>
+      <p>Peer-2-Peer PRO embeds all eight POPIA conditions into platform engineering and governance:</p>
+      <ol>
+        <li>Accountability</li>
+        <li>Processing Limitation</li>
+        <li>Purpose Specification</li>
+        <li>Further Processing Limitation</li>
+        <li>Information Quality</li>
+        <li>Openness</li>
+        <li>Security Safeguards</li>
+        <li>Data Subject Participation</li>
+      </ol>
+
+      <h3>Responsible Party vs. Operator Roles (POPIA ss. 20–21)</h3>
+      <ul>
+        <li>For Partner-managed live classes, learner rosters, and recordings, the <strong>Partner (School or Private Tutoring Service) is the Responsible Party</strong>, and Peer-2-Peer PRO acts strictly as the Operator.</li>
+        <li>For direct website enquiries, corporate billing, investor-level aggregated stats, and free/paid standalone web study accounts, <strong>Peer-2-Peer PRO acts as the Responsible Party</strong>.</li>
+      </ul>
+
+      <h3>Children's Personal Information (POPIA ss. 34–35)</h3>
+      <p>Processing personal information of children under 18 is prohibited unless strictly justified and backed by prior consent of a competent person (parent/legal guardian). Peer-2-Peer PRO enforces a dual-layer consent gate (Partner contract signature + independent email/WhatsApp confirmation). Per 2025 POPIA Reg. 6.4, silence or opt-out never constitutes valid consent.</p>
+
+      <h3>Governance & Deputy Information Officer (s. 56)</h3>
+      <p>Founder & CEO Buhle Manyike serves as registered Information Officer. A Deputy Information Officer is designated under POPIA s. 56 to handle data-subject escalations, reviews, or complaints involving the CEO independently.</p>
+
+      <h3>Public-Interest Complaints & Training</h3>
+      <p>In line with 2025 POPIA Reg. 7, any member of the public or Partner may raise compliance concerns in the public interest. Staff and onboarding Partners receive mandatory POPIA awareness guidelines; annual compliance reviews are logged internally.</p>
+    </section>
+
+    <!-- PAIA -->
+    <section class="policy-section" id="paia">
+      <h2><i class="fas fa-file-alt"></i> PAIA Manual</h2>
+      <p>Published pursuant to Section 51 of the Promotion of Access to Information Act 2 of 2000.</p>
+
+      <h3>Company Contact Details (s. 51(1)(a))</h3>
+      <ul>
+        <li><strong>Private Body:</strong> Peer-2-Peer PRO (Pty) Ltd (Reg. No. 2026/007352/07)</li>
+        <li><strong>Information Officer:</strong> Buhle Manyike (CEO) | Deputy IO: As designated</li>
+        <li><strong>Street Address:</strong> 1587 Mahlobo Street, Mofolo North, Soweto, Gauteng, South Africa</li>
+        <li><strong>Email:</strong> admin@peer-2-peer.co.za | <strong>Telephone:</strong> 073 279 2426</li>
+      </ul>
+
+      <h3>Information Regulator Guide (s. 51(1)(b))</h3>
+      <p>Requesters seeking guidance on exercising PAIA rights may consult the official PAIA Guide published by the Information Regulator (<a href="https://inforegulator.org.za" style="color:var(--sky)">https://inforegulator.org.za</a>), available in official South African languages (tel: 010 023 5200 / enquiries@inforegulator.org.za).</p>
+
+      <h3>Categories of Records Held</h3>
+      <div class="policy-table">
+        <table>
+          <tr><th>Record Category</th><th>Examples</th><th>Access Basis</th></tr>
+          <tr><td>Company / Statutory</td><td>CIPC registration (2026/007352/07), MOI, shareholder register, board minutes, B-BBEE affidavit.</td><td>Request under PAIA Form 2 (s. 53)</td></tr>
+          <tr><td>Tax & Financial</td><td>Invoices, bank statements, management accounts, VAT threshold tracking (not yet registered).</td><td>Request (restricted — POPIA/third-party privacy)</td></tr>
+          <tr><td>Policies & Manuals</td><td>B2B Partner Policy Manual v2.1, Parent & Learner Pack v1.0, Instructor Pack v1.0, Website Policies v1.0.</td><td>Freely available on request / website</td></tr>
+          <tr><td>Partner & Verification Vault</td><td>School EMIS/tax clearances, Instructor SAPS/NRSO/NCPR proofs, signed dual-layer consent logs.</td><td>Restricted — statutory privacy & s. 63–65 refusals</td></tr>
+          <tr><td>Technical & Recordings</td><td>System logs, SHA-256 checksummed class recordings (90–105 days), R2 metadata.</td><td>Restricted — legal hold / authorised parties</td></tr>
+        </table>
+      </div>
+
+      <h3>Applicable Legislation</h3>
+      <p>Companies Act 71 of 2008; POPIA 4 of 2013; ECTA 25 of 2002; Tax Administration Act 28 of 2011; VAT Act 89 of 1991; Copyright Act 98 of 1978; South African Schools Act 84 of 1996; Children's Act 38 of 2005; RICA 70 of 2002; Cybercrimes Act 19 of 2020; OHSA 85 of 1993.</p>
+
+      <h3>Request Procedure & Prescribed Fees</h3>
+      <p>Submit Form 2 (available from the Information Regulator website) to admin@peer-2-peer.co.za, specifying the record sought and the right exercised/protected. Decisions are issued within 30 calendar days (extendable once by up to 30 days on statutory grounds). Prescribed request/access fees follow Information Regulator PAIA Regulations (waived where exempted, e.g., personal-information requests).</p>
+
+      <h3>Grounds for Refusal (ss. 63–70)</h3>
+      <p>Access must or may be refused to protect the privacy of third parties (especially minor learners), commercial/trade secrets, legal privilege, safety of individuals, or confidential research/platform security.</p>
+    </section>
+
+    <!-- COOKIES -->
+    <section class="policy-section" id="cookies">
+      <h2><i class="fas fa-cookie-bite"></i> Cookie Policy</h2>
+
+      <h3>What Cookies Are</h3>
+      <p>Cookies are small text files placed on your browser or device to keep you signed in securely, remember interface preferences (such as dark/light mode or grade filter), and protect the website against automated abuse.</p>
+
+      <h3>Categories of Cookies We Use</h3>
+      <div class="policy-table">
+        <table>
+          <tr><th>Cookie Category</th><th>Purpose</th><th>Consent Requirement</th></tr>
+          <tr><td>Strictly Necessary Cookies</td><td>Session authentication, CSRF tokens, MFA verification, load balancing, Cloudflare bot protection.</td><td>Always active (required for website/platform security).</td></tr>
+          <tr><td>Functional / Preference Cookies</td><td>Saved study planner settings, preferred UI layout, accessibility contrast/font options.</td><td>Optional — controllable via Cookie Banner.</td></tr>
+          <tr><td>Aggregate Performance / Analytics</td><td>Privacy-friendly, anonymised page load and error diagnostics (no cross-site profiling).</td><td>Opt-in only (never pre-ticked; per 2025 POPIA Reg. 6.4).</td></tr>
+          <tr><td>Advertising / Third-Party Trackers</td><td>None. Peer-2-Peer PRO does not deploy third-party ad-network or behavioural tracking cookies on learner pages.</td><td>N/A — prohibited on learner environments.</td></tr>
+        </table>
+      </div>
+
+      <h3>Managing Cookies</h3>
+      <p>You may accept, reject, or adjust non-essential cookies anytime via our website Cookie Preferences footer link or your browser settings. Disabling strictly necessary cookies will prevent login to classrooms and portals.</p>
+    </section>
+
+    <!-- INFOSEC -->
+    <section class="policy-section" id="infosec">
+      <h2><i class="fas fa-lock"></i> Information Security Policy</h2>
+
+      <h3>Technical & Organisational Safeguards (POPIA s. 19)</h3>
+      <p>Peer-2-Peer PRO protects confidentiality, integrity, and availability through defence-in-depth controls matched to risks of processing minors' and institutional records.</p>
+
+      <h3>Core Security Controls</h3>
+      <ul>
+        <li><strong>Encryption:</strong> All network traffic uses HTTPS / TLS 1.3; data at rest in Cloudflare D1 and Cloudflare R2 is encrypted using industry-standard AES-256 encryption.</li>
+        <li><strong>Password Security & Hashing:</strong> Passwords are never stored in plaintext — only via salted one-way cryptographic hashing. Minimum lengths: 12+ characters (internal admins, Partner admins, Instructors); 8+ characters (learners, with automatic lockout after 5 failed attempts).</li>
+        <li><strong>Multi-Factor Authentication (MFA):</strong> Mandatory immediately for all Peer-2-Peer PRO internal admins, Partner admin portals, and Instructor portals; learner MFA is on the product roadmap.</li>
+        <li><strong>Access Control & Least Privilege:</strong> Role-based access control (RBAC) isolates every Partner's workspace, R2 bucket, and verification vault from every other Partner.</li>
+        <li><strong>Classroom Entry Security:</strong> Non-guessable dynamic join codes (e.g., GR10-MOLOI-7K9P) plus mandatory host lobby approval block uninvited outsiders ("Zoom-bombing").</li>
+        <li><strong>Evidentiary Integrity:</strong> Class recordings and critical audit events are stamped with immutable UTC timestamps and SHA-256 cryptographic checksums (ECTA s. 15).</li>
+        <li><strong>Cybercrime Readiness:</strong> Unauthorised access, tampering, or denial-of-service attempts are treated as offences under the Cybercrimes Act 19 of 2020 and escalated to SAPS Cybercrime Units where required.</li>
+      </ul>
+
+      <h3>Vulnerability Disclosure</h3>
+      <p>Security researchers or users who discover a potential flaw are encouraged to report it responsibly in good faith to admin@peer-2-peer.co.za before public disclosure.</p>
+    </section>
+
+    <!-- RETENTION -->
+    <section class="policy-section" id="retention">
+      <h2><i class="fas fa-trash-restore"></i> Data Retention & Disposal Policy</h2>
+
+      <h3>Retention Principle (POPIA s. 14)</h3>
+      <p>Personal information is retained no longer than necessary for its lawful educational, billing, safeguarding, or statutory purpose, unless subject to a legal hold or statutory retention mandate.</p>
+
+      <h3>Master Retention Schedule</h3>
+      <div class="policy-table">
+        <table>
+          <tr><th>Data Category</th><th>Live Retention Period</th><th>Post-Expiry Action / Disposal Standard</th></tr>
+          <tr><td>Unverified Minor Accounts (No Dual Consent)</td><td>5 days locked → 14 calendar days max</td><td>Permanent cryptographic erasure from D1 DB & caches.</td></tr>
+          <tr><td>Class Recordings & Classroom Chat (Track A opt-in / Track B mandatory)</td><td>1 school term (90–105 calendar days)</td><td>Permanently purged from live DB, R2 buckets, object versions, soft-deletes & caches within 30 calendar days post-expiry (unless legal hold).</td></tr>
+          <tr><td>System Security, Access & Audit Logs</td><td>12 months live + max 24 months encrypted cold storage (3 yrs total)</td><td>Secure automated purge after 36 months.</td></tr>
+          <tr><td>Partner Contracts, Invoices & Tax Records</td><td>5 years from end of financial year (Tax Administration Act 28 of 2011)</td><td>Secure deletion / shredding after statutory period.</td></tr>
+          <tr><td>Instructor Vetting Vault (SAPS/NRSO/NCPR)</td><td>Duration of active authorisation + 12 months (safeguarding audit)</td><td>Permanent R2 WNAM bucket erasure post-retention.</td></tr>
+          <tr><td>Safeguarding Disclosures / Legal Holds</td><td>Indefinite until matter, SAPS/SACE inquiry, or court order formally closes</td><td>Archived securely; purged only on written legal clearance.</td></tr>
+        </table>
+      </div>
+
+      <h3>Safe Disposal Methods</h3>
+      <p>Digital records are permanently deleted from live databases, R2 object storage, version histories, and caches. Physical printed documents (if ever held at Soweto offices) are cross-cut shredded. Partners receive written confirmation upon bulk erasure following contract termination.</p>
+    </section>
+
+    <!-- BREACH -->
+    <section class="policy-section" id="breach">
+      <h2><i class="fas fa-bug"></i> Data Breach Response Policy</h2>
+
+      <h3>Definition of Security Compromise (POPIA s. 22)</h3>
+      <p>Any incident where there are reasonable grounds to believe that personal information of a data subject has been accessed or acquired by an unauthorised person — including ransomware, leaked API keys, misdirected emails, lost unlocked devices, or compromised Partner admin logins.</p>
+
+      <h3>Five-Stage Incident Response Workflow</h3>
+      <div class="policy-table">
+        <table>
+          <tr><th>Stage</th><th>Timeline</th><th>Key Actions</th></tr>
+          <tr><td>1. Detect & Triage</td><td>0–2 hours</td><td>Log alert; verify scope; isolate affected account, API token, or R2 prefix immediately.</td></tr>
+          <tr><td>2. Contain & Preserve</td><td>2–12 hours</td><td>Revoke active sessions, force password/MFA resets, snapshot forensic logs (SHA-256 checksummed).</td></tr>
+          <tr><td>3. Risk & Severity Assessment</td><td>12–24 hours</td><td>Convene IO (Buhle Manyike), Deputy IO, and technical lead to evaluate affected records (especially children's PI).</td></tr>
+          <tr><td>4. Mandatory Notification</td><td>As soon as reasonably possible (target ≤ 72 hours)</td><td>Notify the Information Regulator (Form SCN1 / portal) and affected Partners / data subjects in writing, providing incident nature, remedial steps, and safety advice (POPIA s. 22).</td></tr>
+          <tr><td>5. Remediate & Review</td><td>Post-incident (14 days)</td><td>Patch root cause, update controls, record lessons learned in incident register, notify SAPS under Cybercrimes Act s. 54 where applicable.</td></tr>
+        </table>
+      </div>
+
+      <h3>Partner & User Reporting Duty</h3>
+      <p>Partners and Instructors must report suspected breaches to admin@peer-2-peer.co.za / 073 279 2426 within 12 hours of discovery.</p>
+    </section>
+
+    <!-- CHILDREN -->
+    <section class="policy-section" id="children">
+      <h2><i class="fas fa-child"></i> Children's Personal Information Privacy Notice & Consent</h2>
+      <p>Issued pursuant to Constitution s. 14 & s. 28, POPIA 4 of 2013 (ss. 18, 20–21, 24, 34–35, 72), 2025 POPIA Regulations (GN 6126, GG 52523, effective 17 April 2025), and PAIA 2 of 2000.</p>
+
+      <h3>1. Who Processes Your Child's Data?</h3>
+      <ul>
+        <li><strong>Responsible Party:</strong> [School / Private Tutoring Service Name] — decides why and how your child attends classes, which instructors teach them, and how fees/consent are managed.</li>
+        <li><strong>Operator (Platform Provider):</strong> Peer-2-Peer PRO (Pty) Ltd (Reg. No. 2026/007352/07), 1587 Mahlobo Street, Mofolo North, Soweto, Gauteng, South Africa. Information Officer: Buhle Manyike (admin@peer-2-peer.co.za / 073 279 2426).</li>
+      </ul>
+
+      <h3>2. What Data We Collect & Why</h3>
+      <ul>
+        <li><strong>Learner Data:</strong> Name, surname, age/DOB, grade, Partner/school name, unique email/login, optional phone number (hidden from tutors), login dates/times, flashcard use, test/practice scores, and automated attendance timestamps. (Used strictly for account access, education delivery, safety auditing, and Partner reporting.)</li>
+        <li><strong>Parent/Guardian Data:</strong> Name, surname, DOB, physical address, mobile/email, and signed consent records. (ID/passport requested only if strictly needed for formal identity verification or legal disputes, encrypted at rest.)</li>
+      </ul>
+
+      <h3>3. Where Data Is Stored (Offshore Disclosure — POPIA s. 72)</h3>
+      <div class="policy-table">
+        <table>
+          <tr><th>Data Type</th><th>Cloud Provider & Region</th><th>Security Safeguards</th></tr>
+          <tr><td>User profiles, tests, flashcards, metadata</td><td>Cloudflare D1 — Oceania</td><td>TLS 1.3 / AES-256, Cloudflare Global DPA, onward-transfer restrictions, 24–48 hr breach SLA.</td></tr>
+          <tr><td>Learning resources & class recording vaults</td><td>Cloudflare R2 — Oceania</td><td>Encrypted, tenant-isolated buckets, zero routine viewing by Peer-2-Peer PRO.</td></tr>
+          <tr><td>Partner/instructor verification documents</td><td>Cloudflare R2 — Western North America (WNAM)</td><td>Strictly segregated vault; admin MFA enforced.</td></tr>
+        </table>
+      </div>
+
+      <h3>4. How Long We Keep Data</h3>
+      <ul>
+        <li><strong>Unverified minor signups:</strong> Locked at 5 days; permanently deleted at 14 calendar days.</li>
+        <li><strong>Class recordings:</strong> 1 school term (90–105 days) default (purged from live DB, R2 buckets, versions, and caches within 30 days thereafter, unless Partner pays for extended archive or a legal/safeguarding hold applies).</li>
+        <li><strong>Session logs & previous codes:</strong> 12 months live, then encrypted cold archive for max 24 months (3 years total) before destruction.</li>
+        <li><strong>Financial/tax records (B2B invoices):</strong> 5 years (Tax Administration Act 28 of 2011, s. 29).</li>
+      </ul>
+
+      <h3>5. Your Child's Legal Rights (2025 POPIA Regulations)</h3>
+      <p>You may access, correct, object (free of charge, Reg. 2), or request deletion (s. 24 / Form 2) via email (admin@peer-2-peer.co.za), WhatsApp/phone (073 279 2426), post, or hand. Peer-2-Peer PRO responds in writing within 30 calendar days. Unresolved privacy complaints may be lodged with the Information Regulator of South Africa: complaints.IR@inforegulator.org.za.</p>
+    </section>
+
+    <!-- INTERNAL POPIA -->
+    <section class="policy-section" id="internal-popia">
+      <h2><i class="fas fa-building"></i> Internal POPIA Governance Policy</h2>
+
+      <h3>Governance Status</h3>
+      <p>Marked complete in the internal checklist and consolidated here to match Peer-2-Peer PRO's pure B2B model and the Amended POPIA Regulations (GN 6126, GG 52523, effective 17 April 2025).</p>
+
+      <h3>Statutory Governance Structure</h3>
+      <ul>
+        <li><strong>Registered Information Officer (IO):</strong> Buhle Manyike (CEO & Founder) — accountable for annual compliance audits, s. 22 breach notifications, staff awareness, and PAIA s. 51 updates.</li>
+        <li><strong>Deputy Information Officer (POPIA s. 56):</strong> As designated — independent escalation handler for conflicts of interest, data-subject objections involving the CEO, and continuity coverage.</li>
+        <li><strong>Annual Compliance Audit:</strong> Conducted every 12 months covering: (a) D1/R2 data mapping & s. 72 transborder safeguards; (b) dual-layer consent verification rates; (c) 90–105 day recording purge logs; (d) Partner Operator clauses; and (e) Form 2 / Form 4 request logs.</li>
+      </ul>
+
+      <h3>April 2025 POPIA Regulations — Internal Compliance Rules</h3>
+      <ol>
+        <li><strong>Free Objections (Reg. 2):</strong> Objections to processing must be accepted free of charge via email, WhatsApp, or portal without imposing artificial friction.</li>
+        <li><strong>30-Day Form 2 Response SLA (Reg. 3):</strong> Correction/deletion requests must be acknowledged within 2 business days and completed within 30 calendar days.</li>
+        <li><strong>Explicit Opt-In Consent (Reg. 6.4):</strong> Pre-ticked boxes, silence, or "opt-out" notices are strictly invalid for minor consent or direct marketing.</li>
+        <li><strong>Public-Interest Complaints (Reg. 7):</strong> Staff must log and escalate public-interest privacy complaints even if submitted by a non-customer.</li>
+      </ol>
+
+      <h3>Lawful Investor & Market Statistics Rule (POPIA s. 6(1)(b))</h3>
+      <p>Before exporting any platform usage report for investors, funders, or market analysis, the IO/Admin must verify irreversible de-identification (k-anonymity ≥ 10 learners per reporting cell; zero names, IDs, emails, phone numbers, or school-level identifiers that single out individuals).</p>
+    </section>
+
+  </div>
+</div>
+
+<footer class="footer">
+  <div class="footer-links">
+    <a href="policies.html">Platform Policies</a>
+    <a href="privacy.html">Privacy Policy</a>
+    <a href="terms.html">Terms of Service</a>
+    <a href="index.html">Home</a>
+    <a href="mailto:admin@peer-2-peer.co.za">Contact</a>
+  </div>
+  <div class="footer-bottom">
+    © 2026 Peer-2-Peer PRO (Pty) Ltd | Reg. No. 2026/007352/07 | All Rights Reserved.
+  </div>
+</footer>
+
+</body>
+</html>

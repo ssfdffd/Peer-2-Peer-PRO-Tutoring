@@ -21,20 +21,21 @@ const CAPS = {
 
 const $ = id => document.getElementById(id);
 const authHeaders = () => ({
-  "X-Session-Email": sessionStorage.getItem("p2p_email") || "",
-  "X-Session-Id": sessionStorage.getItem("p2p_sessionId") || ""
+  "X-Session-Email": sessionStorage.getItem("p2p_email") || localStorage.getItem("p2p_email") || "",
+  "X-Session-Id": sessionStorage.getItem("p2p_sessionId") || localStorage.getItem("p2p_sessionId") || ""
 });
 
-let deck = [], idx = 0;
+let deck = [], idx = 0, filters = [], pendingDoc = null;
 
 document.addEventListener("DOMContentLoaded", async () => {
   initBackground();
-  populateGrades(["gradeSelect", "genGrade", "upGrade"]);
+  populateGrades(["genGrade", "upGrade"]);
   wireBrowse();
   wirePlayer();
   wireGenerate();
   wireUpload();
-  await loadStats();
+  await Promise.all([loadFilters(), loadStats()]);
+  await loadDeck(false); // show the latest saved cards straight away
 });
 
 function populateGrades(ids) {
@@ -50,80 +51,78 @@ function populateGrades(ids) {
   });
 }
 
+async function api(path, options = {}) {
+  const r = await fetch(API_BASE + path, { ...options, headers: { ...authHeaders(), ...options.headers } });
+  const d = await r.json().catch(() => ({}));
+  if (r.status === 401) throw new Error("Please log in again to see your flashcards.");
+  if (!r.ok) throw new Error(d.error || `Request failed (${r.status})`);
+  return d;
+}
+const postJson = (path, body) => api(path, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+
 async function loadStats() {
   try {
-    const r = await fetch(`${API_BASE}/api/flashcards/stats`, { headers: authHeaders() });
-    if (!r.ok) return;
-    const d = await r.json();
-    $("statPlatform").textContent = d.stats?.platform || 0;
-    $("statSchool").textContent = d.stats?.school || 0;
-    $("statPersonal").textContent = d.stats?.personal || 0;
+    const d = await api("/api/flashcards/stats");
     $("statMastered").textContent = d.stats?.mastered || 0;
   } catch (e) {}
 }
 
-function wireBrowse() {
-  $("gradeSelect").addEventListener("change", e => {
-    const g = e.target.value;
-    const sub = $("subjectSelect"), top = $("topicSelect");
-    sub.innerHTML = '<option value="">Select...</option>';
-    top.innerHTML = '<option value="">Select...</option>';
-    sub.disabled = !g; top.disabled = true;
-    $("loadBtn").disabled = true;
-    if (g && CAPS[g]) {
-      Object.keys(CAPS[g]).forEach(s => {
-        const o = document.createElement("option");
-        o.value = s; o.textContent = s;
-        sub.appendChild(o);
-      });
-    }
-  });
-  $("subjectSelect").addEventListener("change", e => {
-    const g = $("gradeSelect").value, s = e.target.value, top = $("topicSelect");
-    top.innerHTML = '<option value="">Select...</option>';
-    top.disabled = !s;
-    $("loadBtn").disabled = true;
-    if (g && s && CAPS[g][s]) {
-      CAPS[g][s].forEach(t => {
-        const o = document.createElement("option");
-        o.value = t; o.textContent = t;
-        top.appendChild(o);
-      });
-    }
-  });
-  $("topicSelect").addEventListener("change", () => {
-    $("loadBtn").disabled = !($("gradeSelect").value && $("subjectSelect").value && $("topicSelect").value);
-  });
-  $("loadBtn").addEventListener("click", loadDeck);
+async function loadFilters() {
+  try {
+    filters = (await api("/api/flashcards/filters")).filters;
+  } catch (e) { $("resultMsg").textContent = "Couldn't load the search lists: " + e.message; }
+  $("statTotal").textContent = filters.reduce((n, f) => n + f.total, 0);
+  fillSelects();
 }
 
-async function loadDeck() {
-  $("loadBtn").disabled = true;
-  $("loadBtn").innerHTML = '<i class="fas fa-spinner fa-spin"></i> Loading…';
-  try {
-    const p = new URLSearchParams({
-      grade: $("gradeSelect").value,
-      subject: $("subjectSelect").value,
-      topic: $("topicSelect").value
+// Lists only offer values that have saved cards, so a search can't come up empty.
+function fillSelects() {
+  const same = (a, b) => String(a).toLowerCase() === String(b).toLowerCase();
+  const fill = (id, values, all, label = v => v) => {
+    const sel = $(id), old = sel.value;
+    sel.replaceChildren(new Option(all, ""));
+    const seen = new Set();
+    values.forEach(v => {
+      const key = String(v).toLowerCase();
+      if (v === null || v === "" || seen.has(key)) return;
+      seen.add(key);
+      sel.add(new Option(label(v), v));
     });
-    const r = await fetch(`${API_BASE}/api/flashcards?${p}`, { headers: authHeaders() });
-    const d = await r.json();
-    if (!d.success) throw new Error(d.error || "Failed");
-    if (!d.cards.length) {
-      toast("No cards yet — try Generate or Upload.");
-      $("loadBtn").innerHTML = '<i class="fas fa-play"></i> Start Studying';
-      $("loadBtn").disabled = false;
-      return;
+    if ([...sel.options].some(o => o.value === old)) sel.value = old;
+  };
+  fill("gradeSelect", filters.map(f => f.grade).sort((a, b) => a - b), "All grades", g => `Grade ${g}`);
+  const g = $("gradeSelect").value;
+  const byGrade = filters.filter(f => !g || String(f.grade) === g);
+  fill("subjectSelect", byGrade.map(f => f.subject), "All subjects");
+  const s = $("subjectSelect").value;
+  fill("topicSelect", byGrade.filter(f => !s || same(f.subject, s)).map(f => f.topic), "All topics");
+}
+
+function wireBrowse() {
+  ["gradeSelect", "subjectSelect"].forEach(id => $(id).addEventListener("change", fillSelects));
+  $("loadBtn").addEventListener("click", () => loadDeck(true));
+}
+
+function showDeck(cards, scroll) {
+  deck = cards; idx = 0;
+  $("playerBox").hidden = !deck.length;
+  renderCard();
+  if (scroll && deck.length) $("playerBox").scrollIntoView({ behavior: "smooth", block: "center" });
+}
+
+async function loadDeck(fromSearch) {
+  $("loadBtn").disabled = true;
+  try {
+    const p = new URLSearchParams();
+    for (const key of ["grade", "subject", "topic"]) {
+      if ($(key + "Select").value) p.set(key, $(key + "Select").value);
     }
-    deck = d.cards; idx = 0;
-    $("playerBox").hidden = false;
-    renderCard();
-    $("playerBox").scrollIntoView({ behavior: "smooth", block: "center" });
-  } catch (e) { toast("Error: " + e.message); }
-  finally {
-    $("loadBtn").innerHTML = '<i class="fas fa-play"></i> Start Studying';
-    $("loadBtn").disabled = false;
-  }
+    const { cards } = await api(`/api/flashcards?${p}`);
+    showDeck(cards, fromSearch);
+    $("resultMsg").textContent = !cards.length ? "No flashcards saved for this yet. Upload notes below to create some."
+      : p.size ? `${cards.length} cards found.` : `Showing the ${cards.length} newest cards.`;
+  } catch (e) { $("resultMsg").textContent = e.message; }
+  finally { $("loadBtn").disabled = false; }
 }
 
 function renderCard() {
@@ -137,6 +136,9 @@ function renderCard() {
 }
 
 function wirePlayer() {
+  const card = $("flashcard");
+  card.tabIndex = 0;
+  card.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); card.click(); } });
   $("flashcard").addEventListener("click", () => $("flashcard").classList.toggle("flipped"));
   $("prevBtn").onclick = () => { if (idx > 0) { idx--; renderCard(); } };
   $("nextBtn").onclick = () => { if (idx < deck.length - 1) { idx++; renderCard(); } else toast("🎉 Deck complete!"); };
@@ -147,15 +149,13 @@ function wirePlayer() {
 
 async function mark(status) {
   const c = deck[idx];
-  if (!c || !c.id) return;
-  try {
-    await fetch(`${API_BASE}/api/flashcards/progress`, {
-      method: "POST",
-      headers: { ...authHeaders(), "Content-Type": "application/json" },
-      body: JSON.stringify({ cardId: c.id, status })
-    });
-  } catch (e) {}
-  if (status === "known") $("statMastered").textContent = (parseInt($("statMastered").textContent) || 0) + 1;
+  if (!c) return;
+  if (c.method !== "algorithmic") {
+    try {
+      await postJson("/api/flashcards/progress", { cardId: c.id, status });
+      await loadStats();
+    } catch (e) { toast("Progress not saved: " + e.message); }
+  }
   if (idx < deck.length - 1) { idx++; renderCard(); } else toast("🎉 Deck complete!");
 }
 
@@ -166,18 +166,8 @@ function wireGenerate() {
     $("genBtn").disabled = true;
     $("genBtn").innerHTML = '<i class="fas fa-spinner fa-spin"></i> Generating…';
     try {
-      const r = await fetch(`${API_BASE}/api/flashcards/generate`, {
-        method: "POST",
-        headers: { ...authHeaders(), "Content-Type": "application/json" },
-        body: JSON.stringify({ grade: g, count: $("genCount").value })
-      });
-      const d = await r.json();
-      if (!d.success) throw new Error(d.error);
-      deck = d.cards.map(c => ({ id: "gen-" + Math.random().toString(36).slice(2), front: c.front, back: c.back, method: "algorithmic" }));
-      idx = 0;
-      $("playerBox").hidden = false;
-      renderCard();
-      $("playerBox").scrollIntoView({ behavior: "smooth" });
+      const d = await postJson("/api/practice/math", { grade: g, count: $("genCount").value });
+      showDeck(d.questions.map(q => ({ id: q.id, front: q.front, back: q.answer, method: "algorithmic" })), true);
     } catch (e) { toast("Error: " + e.message); }
     finally {
       $("genBtn").disabled = false;
@@ -188,43 +178,48 @@ function wireGenerate() {
 
 function wireUpload() {
   const zone = $("dropZone"), input = $("fileInput");
+  input.addEventListener("click", e => e.stopPropagation());
   zone.addEventListener("click", () => input.click());
   ["dragover", "dragenter"].forEach(ev => zone.addEventListener(ev, e => { e.preventDefault(); zone.classList.add("drag"); }));
   ["dragleave", "drop"].forEach(ev => zone.addEventListener(ev, e => { e.preventDefault(); zone.classList.remove("drag"); }));
-  zone.addEventListener("drop", e => { if (e.dataTransfer.files[0]) upload(e.dataTransfer.files[0]); });
-  input.addEventListener("change", e => { if (e.target.files[0]) upload(e.target.files[0]); });
+  zone.addEventListener("drop", e => upload(e.dataTransfer.files[0]));
+  input.addEventListener("change", () => { upload(input.files[0]); input.value = ""; });
+  $("continueBtn").addEventListener("click", () => process(() => postJson("/api/flashcards/continue", { document_id: pendingDoc })));
+  const suggest = () => {
+    const subjects = CAPS[$("upGrade").value] || {};
+    $("subjectList").replaceChildren(...Object.keys(subjects).map(s => new Option(s)));
+    $("topicList").replaceChildren(...(subjects[$("upSubject").value] || []).map(t => new Option(t)));
+  };
+  $("upGrade").addEventListener("change", suggest);
+  $("upSubject").addEventListener("input", suggest);
 }
 
-async function upload(file) {
+function upload(file) {
   if (!file) return;
-  const status = $("uploadStatus");
-  status.hidden = false;
-  $("uploadMsg").textContent = "Uploading & parsing…";
+  const meta = { grade: $("upGrade").value, subject: $("upSubject").value.trim(), topic: $("upTopic").value.trim() };
+  if (!meta.grade || !meta.subject || !meta.topic) { toast("Choose a grade, subject and topic first."); return; }
   const fd = new FormData();
   fd.append("file", file);
-  fd.append("grade", $("upGrade").value || "7");
-  fd.append("subject", $("upSubject").value || "General");
-  fd.append("topic", $("upTopic").value || "General");
-  fd.append("scope", $("upScope").value || "personal");
+  Object.entries(meta).forEach(([k, v]) => fd.append(k, v));
+  process(() => api("/api/flashcards/upload", { method: "POST", body: fd }));
+}
+
+async function process(request) {
+  $("uploadStatus").hidden = false;
+  document.querySelector("#uploadStatus .spinner").hidden = false;
+  $("uploadMsg").textContent = "Reading your notes…";
+  $("continueBtn").disabled = true;
   try {
-    $("uploadMsg").textContent = "Running 7-method extraction pipeline…";
-    const r = await fetch(`${API_BASE}/api/flashcards/upload`, { method: "POST", headers: authHeaders(), body: fd });
-    const d = await r.json();
-    if (!d.success) throw new Error(d.error || "Upload failed");
-    $("uploadMsg").textContent = `✅ ${d.saved} flashcards + ${d.questionsSaved || 0} practice questions generated from ${file.name}`;
-    if (d.cards && d.cards.length) {
-      deck = d.cards.map(c => ({ id: c.id, front: c.front, back: c.back, method: c.method }));
-      idx = 0;
-      $("playerBox").hidden = false;
-      renderCard();
-    }
-    loadStats();
-    toast(d.message || `Created ${d.saved} flashcards!`);
-  } catch (e) {
-    $("uploadMsg").textContent = "❌ " + e.message;
-    toast("Upload failed: " + e.message);
-  } finally {
-    setTimeout(() => status.hidden = true, 5000);
+    const d = await request();
+    pendingDoc = d.documentId;
+    $("continueBtn").hidden = d.finished;
+    $("uploadMsg").textContent = d.message;
+    if (d.cards.length) showDeck(d.cards, true);
+    await Promise.all([loadFilters(), loadStats()]);
+  } catch (e) { $("uploadMsg").textContent = "❌ " + e.message; }
+  finally {
+    $("continueBtn").disabled = false;
+    document.querySelector("#uploadStatus .spinner").hidden = true;
   }
 }
 

@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#000033">
+<title>Terms of Service | Peer-2-Peer PRO</title>
+<link rel="icon" type="image/png" href="favicon-32x32.png">
+<link rel="icon" href="favicon.ico">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --navy:#000033;--navy-light:#0a0a3e;--navy-dark:#050520;
+  --green:#32cd32;--green-dark:#28a428;--sky:#7fdff0;--white:#fff;
+  --glass:rgba(255,255,255,0.05);--glass-border:rgba(255,255,255,0.12);
+  --t:all 0.3s cubic-bezier(0.25,0.8,0.25,1);
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Inter',sans-serif;background:linear-gradient(135deg,var(--navy-light),#1a0a5e,#0f0f4a);color:var(--white);min-height:100vh;overflow-x:hidden}
+
+.glass-nav{position:sticky;top:0;z-index:100;background:rgba(0,0,51,0.9);backdrop-filter:blur(20px);border-bottom:2px solid var(--green);padding:14px 5%;display:flex;justify-content:space-between;align-items:center}
+.logo-container{display:flex;align-items:center;gap:12px;text-decoration:none;color:inherit}
+.logo-container img{display:block}
+.logo-glow{font-family:'Fredoka',sans-serif;font-size:1.4rem;font-weight:700;color:var(--white)}
+.premium{color:var(--green)}
+.policy-nav{display:flex;gap:10px;flex-wrap:wrap}
+.policy-nav a{color:var(--white);text-decoration:none;padding:8px 16px;border-radius:40px;border:1px solid var(--glass-border);font-size:0.85rem;font-weight:600;transition:var(--t)}
+.policy-nav a:hover,.policy-nav a.active{background:var(--green);color:var(--navy);border-color:var(--green)}
+
+.policy-hero{text-align:center;padding:60px 20px 40px;max-width:900px;margin:0 auto}
+.policy-hero h1{font-family:'Fredoka',sans-serif;font-size:clamp(2rem,5vw,3.2rem);background:linear-gradient(135deg,var(--green),var(--sky));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;margin-bottom:15px}
+.policy-hero p{color:rgba(255,255,255,0.75);font-size:1.1rem;line-height:1.6}
+
+.container{max-width:1200px;margin:0 auto;padding:20px 5% 60px;display:grid;grid-template-columns:260px 1fr;gap:30px}
+@media(max-width:900px){.container{grid-template-columns:1fr}}
+
+.toc{position:sticky;top:90px;align-self:start;background:var(--glass);border:1px solid var(--glass-border);border-radius:20px;padding:20px;backdrop-filter:blur(10px);max-height:calc(100vh - 110px);overflow-y:auto}
+.toc h3{font-family:'Fredoka',sans-serif;color:var(--green);font-size:1rem;margin-bottom:15px;text-transform:uppercase;letter-spacing:1px}
+.toc ul{list-style:none}
+.toc li{margin-bottom:6px}
+.toc a{color:rgba(255,255,255,0.8);text-decoration:none;font-size:0.85rem;padding:6px 10px;border-radius:8px;display:block;transition:var(--t);border-left:2px solid transparent}
+.toc a:hover{background:rgba(50,205,50,0.1);color:var(--green);border-left-color:var(--green)}
+@media(max-width:900px){.toc{position:static;max-height:none}}
+
+.content{min-width:0}
+.policy-section{background:var(--glass);border:1px solid var(--glass-border);border-radius:20px;padding:30px;margin-bottom:20px;backdrop-filter:blur(10px)}
+.policy-section h2{font-family:'Fredoka',sans-serif;color:var(--sky);font-size:1.6rem;margin-bottom:15px;display:flex;align-items:center;gap:12px;padding-bottom:12px;border-bottom:1px solid var(--glass-border)}
+.policy-section h2 i{color:var(--green);font-size:1.4rem}
+.policy-section h3{font-family:'Fredoka',sans-serif;color:var(--green);font-size:1.15rem;margin:20px 0 10px}
+.policy-section h4{color:var(--sky);font-size:1rem;margin:15px 0 8px;font-weight:600}
+.policy-section p{color:rgba(255,255,255,0.85);line-height:1.7;margin-bottom:12px;font-size:0.95rem}
+.policy-section ul,.policy-section ol{margin:10px 0 15px 20px;color:rgba(255,255,255,0.85);line-height:1.7}
+.policy-section li{margin-bottom:8px;font-size:0.95rem}
+.policy-section strong{color:var(--white)}
+
+.policy-table{width:100%;border-collapse:collapse;margin:15px 0;font-size:0.9rem;overflow-x:auto;display:block}
+.policy-table table{width:100%;border-collapse:collapse;min-width:500px}
+.policy-table th{background:rgba(50,205,50,0.15);color:var(--green);padding:12px;text-align:left;border-bottom:2px solid var(--green);font-family:'Fredoka',sans-serif}
+.policy-table td{padding:12px;border-bottom:1px solid var(--glass-border);color:rgba(255,255,255,0.85);vertical-align:top}
+.policy-table tr:hover td{background:rgba(255,255,255,0.03)}
+
+.callout{background:rgba(50,205,50,0.08);border-left:4px solid var(--green);padding:15px 20px;border-radius:8px;margin:15px 0}
+.callout.warn{background:rgba(255,165,2,0.08);border-left-color:#ffa502}
+.callout.info{background:rgba(127,223,240,0.08);border-left-color:var(--sky)}
+.callout strong{color:var(--green)}
+.callout.warn strong{color:#ffa502}
+.callout.info strong{color:var(--sky)}
+
+.footer{background:var(--navy);border-top:3px solid var(--green);padding:40px 5% 20px;text-align:center}
+.footer-links{display:flex;justify-content:center;gap:20px;flex-wrap:wrap;margin-bottom:20px}
+.footer-links a{color:rgba(255,255,255,0.8);text-decoration:none;font-size:0.9rem;transition:var(--t)}
+.footer-links a:hover{color:var(--green)}
+.footer-bottom{color:rgba(255,255,255,0.5);font-size:0.85rem}
+
+::-webkit-scrollbar{width:8px}
+::-webkit-scrollbar-track{background:rgba(0,0,0,0.2)}
+::-webkit-scrollbar-thumb{background:var(--green);border-radius:4px}
+
+@media(max-width:600px){
+  .policy-nav{display:none}
+  .policy-section{padding:20px}
+  .policy-section h2{font-size:1.3rem}
+}
+</style>
+</head>
+<body>
+
+<nav class="glass-nav">
+  <a href="index.html" class="logo-container">
+    <img src="favicon.ico" alt="Brand Logo" width="32" height="32">
+    <span class="logo-glow">Terms of <span class="premium">Service</span></span>
+  </a>
+  <div class="policy-nav">
+    <a href="policies.html">Policies</a>
+    <a href="privacy.html">Privacy</a>
+    <a href="terms.html" class="active">Terms</a>
+  </div>
+</nav>
+
+<section class="policy-hero">
+  <h1><i class="fas fa-file-contract"></i> Terms of Service</h1>
+  <p>The legal terms, commercial conditions, and acceptable use rules governing your relationship with Peer-2-Peer PRO (Pty) Ltd.</p>
+</section>
+
+<div class="container">
+
+  <aside class="toc">
+    <h3>Contents</h3>
+    <ul>
+      <li><a href="#website-terms">Website Terms</a></li>
+      <li><a href="#website-aup">Website Acceptable Use</a></li>
+      <li><a href="#payment">Payment Policy</a></li>
+      <li><a href="#refund">Refund & Cancellation</a></li>
+      <li><a href="#complaints">Complaints & Disputes</a></li>
+      <li><a href="#suspension">Account Suspension</a></li>
+      <li><a href="#advertising">Advertising & Marketing</a></li>
+      <li><a href="#accessibility">Accessibility</a></li>
+      <li><a href="#third-party">Third-Party Providers</a></li>
+      <li><a href="#continuity">Business Continuity</a></li>
+      <li><a href="#copyright">Copyright & IP</a></li>
+      <li><a href="#general">General Provisions</a></li>
+    </ul>
+  </aside>
+
+  <div class="content">
+
+    <!-- WEBSITE TERMS -->
+    <section class="policy-section" id="website-terms">
+      <h2><i class="fas fa-globe"></i> Website Terms and Conditions</h2>
+
+      <h3>1.1 Scope & Acceptance</h3>
+      <p>These Terms govern your access to Peer-2-Peer PRO (Pty) Ltd's website, public web study tools (academic notes, flashcards, practice questions, study planner/scheduler), and authenticated B2B portals. By browsing the website or registering an account, you agree to be bound by these Terms. If you act on behalf of a school or private tutoring company, you warrant that you are duly authorised to bind that entity.</p>
+
+      <h3>1.2 Pure B2B Service Description</h3>
+      <p>Peer-2-Peer PRO provides digital learning infrastructure, live WebRTC/Jitsi virtual classrooms, cloud recording vaults, compliance document vaults, and supplementary web study materials. Peer-2-Peer PRO does not employ, dispatch, or supervise teachers or tutors. All live instruction, timetables (including cross-nights), parent tutoring contracts, and lesson refunds are managed solely by the onboarded Partner (Track A School or Track B Private Tutoring Service).</p>
+
+      <h3>1.3 Accounts & Eligibility</h3>
+      <p>Minor learners (under 18) may participate in live Partner classrooms only after completing dual-layer parental consent (Partner-signed contract plus Peer-2-Peer PRO's independent confirmation via email or WhatsApp). Accounts lacking confirmed consent are locked after 5 calendar days and permanently deleted after 14 calendar days.</p>
+
+      <h3>1.4 Availability & "As Is" Disclaimer</h3>
+      <p>We target high platform availability but do not warrant uninterrupted, error-free service during Eskom load-shedding, third-party ISP outages, Cloudflare incidents, or scheduled maintenance. Content on the site is supplementary to compulsory schooling under the South African Schools Act 84 of 1996 (as amended by BELA Act 32 of 2024).</p>
+
+      <h3>1.5 Limitation of Liability & Indemnity</h3>
+      <p>To the fullest extent permitted by the Consumer Protection Act 68 of 2008 (where applicable) and South African common law, Peer-2-Peer PRO is not liable for indirect, consequential, or punitive damages, Partner instructional errors, or future conduct of Partner-hired instructors. Total aggregate liability to a B2B Partner is capped at the subscription fees paid by that Partner in the preceding 3 months.</p>
+
+      <h3>1.6 Governing Law & Jurisdiction</h3>
+      <p>These Terms are governed by the laws of the Republic of South Africa. Disputes not resolved internally are subject to the jurisdiction of South African courts (with Soweto / Johannesburg Magistrate's or High Court as appropriate venue).</p>
+    </section>
+
+    <!-- WEBSITE AUP -->
+    <section class="policy-section" id="website-aup">
+      <h2><i class="fas fa-ban"></i> Website Acceptable Use Policy</h2>
+
+      <h3>10.1 Lawful Educational Use</h3>
+      <p>The website and platform may be used solely for lawful educational, administrative, onboarding, and study-planning purposes.</p>
+
+      <h3>10.2 Prohibited Conduct</h3>
+      <p>Users must never:</p>
+      <ul>
+        <li>Upload, transmit, or link unlawful, defamatory, sexually explicit, hateful, harassing, or violent material (PEPUDA 4 of 2000; Protection from Harassment Act 17 of 2011);</li>
+        <li>Impersonate another learner, parent, educator, Partner official, or Peer-2-Peer PRO staff member;</li>
+        <li>Scrape, crawl, DDoS, probe, bypass authentication/MFA, or attempt to access another Partner's R2 bucket or D1 records (Cybercrimes Act 19 of 2020);</li>
+        <li>Share dynamic classroom join codes publicly on social media or open groups;</li>
+        <li>Circumvent dual-layer parental consent gates, recording banners, or Day-5 billing pauses; or</li>
+        <li>Use the site to distribute spam, phishing scams, pyramid schemes, or malware.</li>
+      </ul>
+
+      <h3>10.3 Enforcement</h3>
+      <p>Peer-2-Peer PRO reserves the right to remove violating content, throttle abusive traffic, preserve SHA-256 checksummed audit logs, suspend offending accounts immediately, and report unlawful activity to Partners or law enforcement.</p>
+    </section>
+
+    <!-- PAYMENT -->
+    <section class="policy-section" id="payment">
+      <h2><i class="fas fa-credit-card"></i> Payment Policy</h2>
+
+      <h3>11.1 Pure B2B Pricing & Currency</h3>
+      <p>All subscription fees are quoted and payable in South African Rand (ZAR). Peer-2-Peer PRO (Pty) Ltd is not yet registered for VAT (below the R1,000,000 compulsory threshold under the VAT Act 89 of 1991 / SARS Interpretation Note 70 (Issue 2)) — invoices currently reflect R0.00 VAT.</p>
+
+      <div class="policy-table">
+        <table>
+          <tr><th>Service Tier</th><th>Fee Structure</th><th>Billing Cycle</th></tr>
+          <tr><td>Track A: Public & Independent Schools</td><td>R8.00 – R10.00 per learner / month (per signed Order Schedule)</td><td>Monthly (30-day cycle)</td></tr>
+          <tr><td>Track B: Private Tutoring Services</td><td>R10.00 per student / week (= R40.00 / 4-week month)</td><td>Monthly (4-week cycle)</td></tr>
+          <tr><td>R2 Recording Storage Add-On</td><td>First 8 GB included per Partner bucket; >8 GB billed at R30.00 / month</td><td>Monthly (measured per cycle)</td></tr>
+          <tr><td>Public Web Study Tools</td><td>Free tier (R0) & optional paid study modules (as displayed at checkout)</td><td>As selected</td></tr>
+        </table>
+      </div>
+
+      <h3>11.2 Accepted Payment Methods & Zero Parent Tutoring Billing</h3>
+      <p>B2B invoices are settled via EFT to Peer-2-Peer PRO's designated South African business bank account (quoting invoice/Partner reference) or approved payment gateway. Parents do NOT pay Peer-2-Peer PRO for tutoring lessons — all parent tuition fees are collected directly by the Partner.</p>
+
+      <h3>11.3 Grace Period & Day-5 Pause</h3>
+      <p>Invoices are payable on the due date stated. Partners receive a 4-calendar-day grace period. On Day 5, undisputed overdue accounts trigger an automatic pause of live-classroom join codes and Instructor hosting portals (billing portal stays active; learners retain read-only access to study notes/flashcards). No Day-5 pause is applied to any line item formally disputed in writing in good faith before Day 4.</p>
+
+      <h3>11.4 Record Retention</h3>
+      <p>All invoices, proof-of-payment notices, and reconciliation logs are retained for 5 years (Tax Administration Act 28 of 2011).</p>
+    </section>
+
+    <!-- REFUND -->
+    <section class="policy-section" id="refund">
+      <h2><i class="fas fa-undo"></i> Refund & Cancellation Policy</h2>
+
+      <h3>12.1 B2B Subscriptions (Partners)</h3>
+      <p>Partners may cancel a monthly subscription by submitting 30 calendar days' written notice to admin@peer-2-peer.co.za prior to the next billing cycle. Subscriptions remain active through the paid period; no partial-month pro-rata refunds are issued once a billing cycle starts, except where Peer-2-Peer PRO experiences an unexcused total platform outage exceeding 72 consecutive hours (credited pro-rata to the next invoice).</p>
+
+      <h3>12.2 Duplicate or Billing-Error Refunds</h3>
+      <p>Verified duplicate EFTs or calculation errors are refunded within 10 business days via EFT to the originating bank account (or credited against the next invoice at the Partner's election).</p>
+
+      <h3>12.3 Cooling-Off Right (ECTA s. 44 — Direct Paid Web Purchases Only)</h3>
+      <p>Where a consumer purchases eligible standalone paid digital study access directly on the website (not yet fully delivered/consumed), statutory 7-day cooling-off protections under ECTA s. 44 apply where legally required. Instant-access digital content already downloaded or consumed is non-refundable once performance begins with user consent.</p>
+
+      <h3>12.4 Parent Tutoring Fee Refunds (Strict B2B Boundary)</h3>
+      <div class="callout warn">
+        <strong>Important:</strong> Peer-2-Peer PRO cannot refund tutoring fees paid by parents/guardians to a School or Private Tutoring Service. Parents must request lesson refunds directly from their Partner under that Partner's own enrolment contract.
+      </div>
+    </section>
+
+    <!-- COMPLAINTS -->
+    <section class="policy-section" id="complaints">
+      <h2><i class="fas fa-gavel"></i> Complaints & Dispute Resolution Policy</h2>
+
+      <h3>13.1 How to Lodge a Complaint</h3>
+      <p>Any Partner, parent, learner, Instructor, or website visitor may submit a complaint by emailing admin@peer-2-peer.co.za or messaging/calling 073 279 2426 with:</p>
+      <ol>
+        <li>Your name and contact details;</li>
+        <li>Partner/account reference;</li>
+        <li>Clear summary of the issue, dates, and session ID; and</li>
+        <li>Desired outcome.</li>
+      </ol>
+
+      <h3>13.2 Tiered Resolution Timelines</h3>
+      <div class="policy-table">
+        <table>
+          <tr><th>Stage</th><th>Handler</th><th>Target Response / Resolution</th></tr>
+          <tr><td>1. Acknowledgement</td><td>Support Desk</td><td>Within 2 business days (same day / ≤ 2 hrs for urgent safeguarding risks).</td></tr>
+          <tr><td>2. Internal Review</td><td>Operations / IO / DSL (or Deputy IO/DSL if CEO conflict)</td><td>10 business days (complex technical/billing investigations up to 20 business days).</td></tr>
+          <tr><td>3. Executive Escalation</td><td>CEO (Buhle Manyike) or Independent Reviewer</td><td>Final written outcome within 10 business days of escalation request.</td></tr>
+          <tr><td>4. External Remedies</td><td>Information Regulator (POPIA/PAIA) | SACE / DSD / SAPS (safeguarding) | NCC / Courts (CPA/commercial)</td><td>Statutory timeframes of relevant external body.</td></tr>
+        </table>
+      </div>
+
+      <h3>13.3 Good-Faith Billing Disputes</h3>
+      <p>Formal billing disputes lodged before Day 4 pause enforcement on the disputed amount pending investigation. Academic complaints (marks, teaching quality, scheduling) are redirected to the Partner. Good-faith whistleblowing disclosures are protected under the Protected Disclosures Act 26 of 2000.</p>
+    </section>
+
+    <!-- SUSPENSION -->
+    <section class="policy-section" id="suspension">
+      <h2><i class="fas fa-user-slash"></i> Account Suspension & Termination Policy</h2>
+
+      <h3>14.1 Grounds for Temporary Suspension</h3>
+      <p>Accounts or Partner workspaces may be suspended immediately where:</p>
+      <ul>
+        <li>An undisputed B2B invoice remains unpaid on Day 5 after due date (live-classroom pause only; billing portal stays open);</li>
+        <li>A minor learner lacks confirmed dual-layer parental consent at Day 5;</li>
+        <li>An Instructor's vetting certificate expires or a 90-day s. 46 affidavit lapses without full clearance upload;</li>
+        <li>A safeguarding, harassment, cybercrime, or data-breach threat requires immediate containment; or</li>
+        <li>A court order, SAPS directive, SACE suspension, or Information Regulator notice requires restriction.</li>
+      </ul>
+
+      <h3>14.2 Grounds for Permanent Termination</h3>
+      <p>Material, uncured breach of B2B agreements or Website Policies (following 14 calendar days' written cure notice for non-urgent commercial breaches), repeated copyright infringement, fraud, misrepresentation of credentials, or confirmed child-safeguarding misconduct.</p>
+
+      <h3>14.3 Post-Termination Data Export & Deletion</h3>
+      <p>Upon termination of a Partner subscription, the Partner has 14 calendar days to request export of its own learner rosters, assessment records, and uploaded original materials (in standard CSV/PDF/MP4 formats). After export (or expiry of the 14-day window), live data is purged in accordance with the Data Retention and Disposal Policy, except records under statutory tax retention or active legal hold.</p>
+    </section>
+
+    <!-- ADVERTISING -->
+    <section class="policy-section" id="advertising">
+      <h2><i class="fas fa-bullhorn"></i> Advertising & Marketing Policy</h2>
+
+      <h3>15.1 Direct Marketing Consent (POPIA s. 69 & 2025 Reg. 6.4)</h3>
+      <p>Peer-2-Peer PRO sends promotional emails, SMS, or WhatsApp messages to prospective B2B Partners or adult users only with prior explicit opt-in consent (Form 4 / checked unticked box) or to existing customers for similar services with a clear, free one-click opt-out in every message. Silence or opt-out is never treated as consent.</p>
+
+      <h3>15.2 Zero Marketing to Minors</h3>
+      <div class="callout">
+        <strong>Strict Rule:</strong> Peer-2-Peer PRO never sends commercial advertising, promotional newsletters, or third-party product offers directly to learners under 18.
+      </div>
+
+      <h3>15.3 Truthful Claims & Competitor Benchmarks</h3>
+      <p>All marketing statements — including comparisons to third-party video-conferencing tools or tutoring platforms — must be accurate, verifiable, and non-misleading (Consumer Protection Act 68 of 2008, ss. 29 & 41; Advertising Regulatory Board (ARB) Code). Published pricing must state currency (ZAR), billing basis, storage caps (8 GB included; R30/mo overage), and current non-VAT-registered status transparently.</p>
+
+      <h3>15.4 Use of Partner Names & Logos</h3>
+      <p>Peer-2-Peer PRO will not display a Partner School's or Tutoring Service's logo, name, or testimonials on its website, social media, or investor decks without prior written permission. Aggregated platform metrics (k-anonymity ≥ 10 learners) may be cited without identifying individuals.</p>
+    </section>
+
+    <!-- ACCESSIBILITY -->
+    <section class="policy-section" id="accessibility">
+      <h2><i class="fas fa-universal-access"></i> Accessibility Policy</h2>
+
+      <h3>16.1 Commitment to Inclusive Education</h3>
+      <p>Guided by section 9 of the Constitution, PEPUDA 4 of 2000, and South Africa's inclusive education mandate, Peer-2-Peer PRO strives to make its website and learning tools accessible to learners, parents, and educators with diverse visual, auditory, motor, and cognitive needs.</p>
+
+      <h3>16.2 Standards & Accessibility Features</h3>
+      <p>We actively align website updates toward WCAG 2.1 Level AA guidelines where technically feasible:</p>
+      <ul>
+        <li>Keyboard-navigable menus and forms with visible focus indicators;</li>
+        <li>High-contrast text ratios and responsive mobile layouts for low-bandwidth / smartphone-only South African households;</li>
+        <li>Clear semantic headings and descriptive alt-text on core instructional visuals;</li>
+        <li>Support for screen readers and browser zoom (up to 200% without layout breakage).</li>
+      </ul>
+
+      <h3>16.3 Community & Accessibility Collaboration</h3>
+      <p>Peer-2-Peer PRO engages SOWUG for community digital-access insight and feedback on usability barriers affecting Soweto and underserved learners.</p>
+
+      <h3>16.4 Feedback & Alternative Formats</h3>
+      <p>If you experience any accessibility barrier or need a policy document in an alternative accessible format (e.g., large-print PDF or plain text), contact admin@peer-2-peer.co.za / 073 279 2426. We acknowledge requests within 3 business days.</p>
+    </section>
+
+    <!-- THIRD PARTY -->
+    <section class="policy-section" id="third-party">
+      <h2><i class="fas fa-handshake"></i> Third-Party Service Provider Policy</h2>
+
+      <h3>17.1 Vendor Governance (POPIA ss. 20–21 & s. 72)</h3>
+      <p>Before engaging any third-party processor, sub-processor, or infrastructure vendor that touches personal information, Peer-2-Peer PRO verifies security posture, contractual POPIA Operator clauses, encryption standards, and breach-notification commitments.</p>
+
+      <h3>17.2 Approved Core Sub-Processors & Hosting Regions</h3>
+      <div class="policy-table">
+        <table>
+          <tr><th>Service Provider</th><th>Role / Service Provided</th><th>Data Hosting Region</th><th>Safeguards</th></tr>
+          <tr><td>Cloudflare, Inc. (D1)</td><td>Primary relational database (profiles, metadata, assessments, flashcards).</td><td>Oceania</td><td>TLS 1.3, AES-256 at rest, RBAC, POPIA s. 72 DPA.</td></tr>
+          <tr><td>Cloudflare, Inc. (R2 — Resources & Recordings)</td><td>Learning materials, worksheets & Partner-isolated class recording buckets.</td><td>Oceania</td><td>Private signed URLs, SHA-256 checksums, free egress, no public indexing.</td></tr>
+          <tr><td>Cloudflare, Inc. (R2 — Verification Vault)</td><td>Partner CIPC/EMIS/tax clearances & Instructor SAPS/NRSO/NCPR documents.</td><td>Western North America (WNAM)</td><td>Segregated bucket, strict admin-only MFA access.</td></tr>
+          <tr><td>Jitsi Meet / WebRTC Infrastructure</td><td>Real-time audio, video, screen-share & live classroom transport.</td><td>Cloud / Dedicated WebRTC migration</td><td>Encrypted transport, dynamic join codes, host lobby approval.</td></tr>
+          <tr><td>Email / WhatsApp / Payment Providers</td><td>Transactional notifications, dual-layer consent verification & B2B invoicing.</td><td>South Africa / Global compliant</td><td>Strictly transactional; zero ad-profiling.</td></tr>
+        </table>
+      </div>
+
+      <h3>17.3 Notice of Material Vendor Changes</h3>
+      <p>Partners will receive at least 30 calendar days' advance notice before Peer-2-Peer PRO adds or replaces a core sub-processor storing learner personal information.</p>
+    </section>
+
+    <!-- CONTINUITY -->
+    <section class="policy-section" id="continuity">
+      <h2><i class="fas fa-server"></i> Business Continuity Policy</h2>
+
+      <h3>18.1 Resilience Objective</h3>
+      <p>Peer-2-Peer PRO maintains lightweight, cloud-native Business Continuity and Disaster Recovery (BC/DR) controls so schools and tutoring companies retain predictable access to lessons, notes, and evidentiary recordings even during local disruptions (including load-shedding, regional fibre cuts, or severe weather).</p>
+
+      <h3>18.2 Continuity Controls & Recovery Targets</h3>
+      <div class="policy-table">
+        <table>
+          <tr><th>Disruption Scenario</th><th>Continuity Mechanism / Mitigation</th><th>Target Recovery</th></tr>
+          <tr><td>Local Power / ISP Outage (Soweto HQ)</td><td>100% cloud-hosted platform (Cloudflare D1/R2); zero single-point-of-failure office servers. Admin staff operate remotely on backup power/LTE.</td><td>Platform remains online 24/7 unaffected.</td></tr>
+          <tr><td>Database Error / Accidental Deletion</td><td>Automated periodic Cloudflare D1 point-in-time backups / exports; strict least-privilege write access.</td><td>RPO ≤ 24 hrs | RTO ≤ 12 hrs</td></tr>
+          <tr><td>Live Video Degradation (Jitsi/WebRTC)</td><td>Automatic low-bandwidth audio-first fallback; migration roadmap to dedicated WebRTC servers; 72-hr advance capacity planning for >150-learner / cross-night events.</td><td>Rapid reconnection / session reschedule notice.</td></tr>
+          <tr><td>Cyberattack / DDoS Event</td><td>Cloudflare WAF, rate limiting, DDoS mitigation, MFA lockouts & automated incident playbook.</td><td>Immediate mitigation; status notice via email/WhatsApp.</td></tr>
+          <tr><td>Key-Person Unavailability (CEO)</td><td>Deputy IO / Deputy DSL and documented admin credentials vault ensure continuous safeguarding & PAIA/POPIA handling.</td><td>≤ 24 hrs escalation handover.</td></tr>
+        </table>
+      </div>
+
+      <h3>18.3 Testing, Review & Document Approval</h3>
+      <p>This policy pack is reviewed annually (or following any major statutory amendment, platform architecture migration, or material incident). Version control and historical archives are maintained by the Information Officer.</p>
+    </section>
+
+    <!-- COPYRIGHT -->
+    <section class="policy-section" id="copyright">
+      <h2><i class="fas fa-copyright"></i> Copyright & Intellectual Property Policy</h2>
+
+      <h3>9.1 Peer-2-Peer PRO Intellectual Property</h3>
+      <p>All website layouts, source code, databases, Jitsi/WebRTC integrations, branding, logos, academic notes, flashcards, practice banks, study planners, and educational games created by Peer-2-Peer PRO are protected under the Copyright Act 98 of 1978, Trade Marks Act 194 of 1993, and Patents Act 57 of 1978. No user may reproduce, scrape, redistribute, or commercially exploit them without prior written permission.</p>
+
+      <h3>9.2 Partner & Educator Content</h3>
+      <p>Partners retain 100% ownership of original lesson materials, worksheets, tests, and questions uploaded by them (subject to Copyright Act s. 21(1)(d) where created in the course of employment), granting Peer-2-Peer PRO a limited royalty-free licence solely to host and display them inside that Partner's workspace.</p>
+
+      <h3>9.3 ECTA s. 77 Notice-and-Takedown Procedure</h3>
+      <p>If you believe copyrighted material is hosted on Peer-2-Peer PRO without authorisation, send a written take-down notification to admin@peer-2-peer.co.za containing:</p>
+      <ol>
+        <li>Your full name, address, and contact details;</li>
+        <li>Identification of the copyrighted work and exact infringing URL/resource;</li>
+        <li>A good-faith statement that use is unauthorised; and</li>
+        <li>Your signature (electronic or wet ink).</li>
+      </ol>
+      <p>Verified infringing items are disabled promptly, and the uploading Partner is notified.</p>
+
+      <h3>9.4 Repeat Infringers</h3>
+      <p>Accounts that repeatedly upload pirated textbooks, unauthorised exam scripts, or infringing third-party media face immediate suspension or permanent termination.</p>
+    </section>
+
+    <!-- GENERAL -->
+    <section class="policy-section" id="general">
+      <h2><i class="fas fa-balance-scale"></i> General Provisions (Maximum Enforceable Legal Protections)</h2>
+
+      <h3>Force Majeure</h3>
+      <p>Neither party is liable for delays caused by events beyond reasonable control (national grid/load-shedding, ISP/cloud failures, natural disasters), provided written notice and reasonable mitigation occur. Events exceeding 30 consecutive days entitle either party to terminate with pro-rata refund of prepaid unused periods.</p>
+
+      <h3>Limitation of Liability (CPA-Compliant)</h3>
+      <p>To the maximum extent permitted by South African law, Peer-2-Peer PRO excludes liability for indirect, incidental, or consequential losses, lost profits, or Partner reputational harm. Total aggregate liability for ordinary commercial claims is capped at the total platform fees paid by the Partner during the 12 months immediately preceding the claim. Nothing herein excludes liability for fraud, wilful misconduct, gross negligence, safeguarding duties, or non-excludable statutory rights.</p>
+
+      <h3>Comprehensive Partner Indemnity & Hold-Harmless</h3>
+      <p>The Partner unconditionally indemnifies and holds harmless Peer-2-Peer PRO, its directors, officers, and employees against all claims, fines, damages, and legal costs arising from:</p>
+      <ol>
+        <li>Partner-hired/assigned tutors or teachers;</li>
+        <li>Unapproved or unsupervised cross-nights;</li>
+        <li>Failure to obtain valid parent consents (Policy 6);</li>
+        <li>Plagiarised/infringing content uploads (Policy 12);</li>
+        <li>Unauthorised off-platform contact with minors; or</li>
+        <li>Breaches of labour/tax laws by the Partner.</li>
+      </ol>
+
+      <h3>Non-Circumvention & Anti-Scraping</h3>
+      <p>Partners and users may not scrape, clone, reverse-engineer, or resell Peer-2-Peer PRO's code, free study materials, or platform architecture.</p>
+
+      <h3>Severability, No Waiver & Entire Agreement</h3>
+      <p>Invalid clauses are read down or severed without impairing remaining terms. Failure to enforce a right is not a waiver. Together with the signed B2B Order Schedule and Data Processing Schedule, this Manual constitutes the entire agreement.</p>
+
+      <h3>Order of Precedence & Variation</h3>
+      <p>Constitution & Statutes > Signed B2B Order Schedule & DPA > This Policy Manual. Material updates require 30 calendar days' written notice (with a penalty-free exit right if materially adverse).</p>
+
+      <h3>Cession, Governing Law & Domicilium</h3>
+      <p>No assignment without prior written consent (except bona fide corporate restructuring with POPIA notice). Governed exclusively by the laws of the Republic of South Africa. Domicilium Citandi et Executandi: 1587 Mahlobo Street, Mofolo North, Soweto, Gauteng, South Africa (admin@peer-2-peer.co.za).</p>
+
+      <div class="callout info">
+        <strong>Corporate Particulars:</strong><br>
+        Peer-2-Peer PRO (Pty) Ltd | Reg. No. 2026/007352/07<br>
+        1587 Mahlobo Street, Mofolo North, Soweto, Gauteng, South Africa<br>
+        CEO & Information Officer: Buhle Manyike<br>
+        Email: admin@peer-2-peer.co.za | Phone/WhatsApp: 073 279 2426<br>
+        VAT Status: Not yet registered (0% / no VAT charged)
+      </div>
+    </section>
+
+  </div>
+</div>
+
+<footer class="footer">
+  <div class="footer-links">
+    <a href="policies.html">Platform Policies</a>
+    <a href="privacy.html">Privacy Policy</a>
+    <a href="terms.html">Terms of Service</a>
+    <a href="index.html">Home</a>
+    <a href="mailto:admin@peer-2-peer.co.za">Contact</a>
+  </div>
+  <div class="footer-bottom">
+    © 2026 Peer-2-Peer PRO (Pty) Ltd | Reg. No. 2026/007352/07 | All Rights Reserved.
+  </div>
+</footer>
+
+</body>
+</html>

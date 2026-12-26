@@ -5,13 +5,27 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Flashcard Hub | Peer-2-Peer PRO</title>
 
-<!-- Favicon Links -->
+<!-- FIX 1: Added Favicon Links -->
 <link rel="icon" type="image/png" href="favicon-32x32.png">
 <link rel="icon" href="favicon.ico">
 
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="flashcards.css">
+<link rel="stylesheet" href="flashcards.css?v=3">
+
+<!-- FIX 2: Added styles to ensure the logo image and text align perfectly -->
+<style>
+  .logo-container {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    text-decoration: none;
+    color: inherit;
+  }
+  .logo-container img {
+    display: block;
+  }
+</style>
 </head>
 <body>
 
@@ -19,6 +33,7 @@
 <div class="bg-gradient"></div>
 
 <nav class="glass-nav">
+  <!-- FIX 3: Replaced placeholder div with actual favicon image -->
   <a href="student-portal.html" class="logo-container">
     <img src="favicon.ico" alt="Brand Logo" width="32" height="32">
     <span class="logo-glow">Peer-2-Peer <span class="premium">PRO</span></span>
@@ -33,31 +48,20 @@
     <p>Browse curriculum decks, generate maths practice, or turn your own notes into cards.</p>
   </header>
 
-  <section class="stats-row" id="statsRow">
-    <div class="stat"><span id="statPlatform">0</span><label>Platform</label></div>
-    <div class="stat"><span id="statSchool">0</span><label>School</label></div>
-    <div class="stat"><span id="statPersonal">0</span><label>My cards</label></div>
+  <section class="stats-row">
+    <div class="stat"><span id="statTotal">0</span><label>Flashcards</label></div>
     <div class="stat"><span id="statMastered">0</span><label>Mastered</label></div>
   </section>
 
   <section class="section-box">
     <div class="section-header"><h2><i class="fas fa-search"></i> Browse Decks</h2></div>
-    <!-- FIX: Removed Scope filter. Search is now strictly Grade > Subject > Topic -->
     <div class="filters-grid">
-      <div class="filter-group">
-        <label><i class="fas fa-graduation-cap"></i> Grade</label>
-        <select id="gradeSelect"><option value="">Select...</option></select>
-      </div>
-      <div class="filter-group">
-        <label><i class="fas fa-book"></i> Subject</label>
-        <select id="subjectSelect" disabled><option value="">Select...</option></select>
-      </div>
-      <div class="filter-group">
-        <label><i class="fas fa-sitemap"></i> Topic</label>
-        <select id="topicSelect" disabled><option value="">Select...</option></select>
-      </div>
+      <div class="filter-group"><label for="gradeSelect"><i class="fas fa-graduation-cap"></i> Grade</label><select id="gradeSelect"></select></div>
+      <div class="filter-group"><label for="subjectSelect"><i class="fas fa-book"></i> Subject</label><select id="subjectSelect"></select></div>
+      <div class="filter-group"><label for="topicSelect"><i class="fas fa-sitemap"></i> Topic</label><select id="topicSelect"></select></div>
     </div>
-    <button class="btn-primary" id="loadBtn" disabled><i class="fas fa-play"></i> Start Studying</button>
+    <button class="btn-primary" id="loadBtn"><i class="fas fa-search"></i> Search flashcards</button>
+    <p class="muted result" id="resultMsg" aria-live="polite"></p>
   </section>
 
   <section class="section-box player-box" id="playerBox" hidden>
@@ -65,16 +69,8 @@
     <div class="card-counter" id="cardCounter">Card 0 of 0</div>
     <div class="flashcard-container">
       <div class="flashcard" id="flashcard">
-        <div class="face front">
-          <h3>Question</h3>
-          <p id="cardQ">Tap Start Studying to load a deck.</p>
-          <div class="hint"><i class="fas fa-hand-pointer"></i> tap to flip</div>
-        </div>
-        <div class="face back">
-          <h3>Answer</h3>
-          <p id="cardA">...</p>
-          <div class="hint"><i class="fas fa-hand-pointer"></i> tap to flip</div>
-        </div>
+        <div class="face front"><h3>Question</h3><p id="cardQ">Tap Start Studying to load a deck.</p><div class="hint"><i class="fas fa-hand-pointer"></i> tap to flip</div></div>
+        <div class="face back"><h3>Answer</h3><p id="cardA">...</p><div class="hint"><i class="fas fa-hand-pointer"></i> tap to flip</div></div>
       </div>
     </div>
     <div class="player-controls">
@@ -99,26 +95,26 @@
   <section class="section-box upload-box">
     <div class="section-header"><h2><i class="fas fa-magic"></i> Create Cards From Your Notes</h2></div>
     <p class="muted">Upload PDF / DOCX / TXT — the 7-method pipeline extracts definitions, lists, formulas, timelines, and more.</p>
-    <div class="filters-grid">
-      <div class="filter-group"><label>Grade</label><select id="upGrade"></select></div>
-      <div class="filter-group"><label>Subject</label><input id="upSubject" placeholder="e.g. Mathematics"></div>
-      <div class="filter-group"><label>Topic</label><input id="upTopic" placeholder="e.g. Algebra"></div>
+    <p class="muted">Cards you create are shared with other learners, so leave out personal information.</p>
+    <div class="meta-grid">
+      <select id="upGrade" aria-label="Grade"></select>
+      <input id="upSubject" list="subjectList" placeholder="Subject (e.g. Life Sciences)">
+      <input id="upTopic" list="topicList" placeholder="Topic (e.g. Cells)">
+      <datalist id="subjectList"></datalist><datalist id="topicList"></datalist>
     </div>
     <div class="upload-zone" id="dropZone">
       <i class="fas fa-cloud-upload-alt"></i>
       <h3>Drop file or click to browse</h3>
-      <p>PDF, DOCX, TXT, PPTX · max 12 MB · max 18 pages</p>
-      <input type="file" id="fileInput" accept=".pdf,.docx,.txt,.pptx" hidden>
+      <p>PDF, DOCX, TXT · max 12 MB · long files are processed in parts</p>
+      <input type="file" id="fileInput" accept=".pdf,.docx,.txt" hidden>
     </div>
-    <div class="upload-status" id="uploadStatus" hidden>
-      <div class="spinner"></div>
-      <span id="uploadMsg"></span>
-    </div>
+    <div class="upload-status" id="uploadStatus" hidden><div class="spinner"></div><span id="uploadMsg"></span></div>
+    <button class="btn-primary" id="continueBtn" hidden>Process next part</button>
   </section>
 
 </main>
 
 <div id="toast" class="toast"></div>
-<script src="flashcards.js"></script>
+<script src="flashcards.js?v=3"></script>
 </body>
 </html>

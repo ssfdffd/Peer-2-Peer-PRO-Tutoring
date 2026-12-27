@@ -1,21 +1,13 @@
 // ============================================================
-// PEER-2-Peer PRO | Flashcard Hub Frontend
+// PEER-2-Peer PRO | Flashcard Hub Frontend — FINAL
+// Session-based auth. Upload + Browse + Generate.
 // ============================================================
-
-const API_BASE = "https://p2p-flashcard-worker.buhle-1ce.workers.dev"; // UPDATE THIS
-
+const API_BASE = "https://p2p-flashcard-worker.buhle-1ce.workers.dev";
 const $ = id => document.getElementById(id);
-// Admins arrive via flashcards.html?admin=1. Their sign-in is read from localStorage, never stored in the code.
-const ADMIN_MODE = new URLSearchParams(location.search).has("admin");
-
-const authHeaders = () => ADMIN_MODE ? {
-  "X-Admin-Email": localStorage.getItem("p2p_adminEmail") || "",
-  "X-Admin-Password": localStorage.getItem("p2p_adminPass") || ""
-} : ({
+const authHeaders = () => ({
   "X-Session-Email": sessionStorage.getItem("p2p_email") || localStorage.getItem("p2p_email") || "",
   "X-Session-Id": sessionStorage.getItem("p2p_sessionId") || localStorage.getItem("p2p_sessionId") || ""
 });
-
 let deck = [], idx = 0, filters = [], pendingDoc = null;
 
 document.addEventListener("DOMContentLoaded", async () => {
@@ -26,7 +18,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   wireGenerate();
   wireUpload();
   await Promise.all([loadFilters(), loadStats()]);
-  await loadDeck(false); // show the latest saved cards straight away
+  await loadDeck(false);
 });
 
 function populateGrades(ids) {
@@ -45,13 +37,11 @@ function populateGrades(ids) {
 async function api(path, options = {}) {
   const r = await fetch(API_BASE + path, { ...options, headers: { ...authHeaders(), ...options.headers } });
   const d = await r.json().catch(() => ({}));
-  if (r.status === 401 && ADMIN_MODE) {
-    throw new Error("Admin sign-in missing or wrong. Sign in again on the admin portal.");
-  }
   if (r.status === 401) throw new Error("Please log in again to see your flashcards.");
   if (!r.ok) throw new Error(d.error || `Request failed (${r.status})`);
   return d;
 }
+
 const postJson = (path, body) => api(path, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
 
 async function loadStats() {
@@ -69,7 +59,6 @@ async function loadFilters() {
   fillSelects();
 }
 
-// Lists only offer values that have saved cards, so a search can't come up empty.
 function fillSelects() {
   const same = (a, b) => String(a).toLowerCase() === String(b).toLowerCase();
   const fill = (id, values, all, label = v => v) => {

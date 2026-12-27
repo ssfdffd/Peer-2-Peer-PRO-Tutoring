@@ -1,13 +1,15 @@
 // ============================================================
-// PEER-2-Peer PRO | Flashcard Hub Frontend — FINAL
-// Session-based auth. Upload + Browse + Generate.
+// PEER-2-Peer PRO | Flashcard Hub Frontend
 // ============================================================
-const API_BASE = "https://p2p-flashcard-worker.buhle-1ce.workers.dev";
+
+const API_BASE = "https://p2p-flashcard-worker.buhle-1ce.workers.dev"; // UPDATE THIS
+
 const $ = id => document.getElementById(id);
 const authHeaders = () => ({
   "X-Session-Email": sessionStorage.getItem("p2p_email") || localStorage.getItem("p2p_email") || "",
   "X-Session-Id": sessionStorage.getItem("p2p_sessionId") || localStorage.getItem("p2p_sessionId") || ""
 });
+
 let deck = [], idx = 0, filters = [], pendingDoc = null;
 
 document.addEventListener("DOMContentLoaded", async () => {
@@ -18,7 +20,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   wireGenerate();
   wireUpload();
   await Promise.all([loadFilters(), loadStats()]);
-  await loadDeck(false);
+  await loadDeck(false); // show the latest saved cards straight away
 });
 
 function populateGrades(ids) {
@@ -41,7 +43,6 @@ async function api(path, options = {}) {
   if (!r.ok) throw new Error(d.error || `Request failed (${r.status})`);
   return d;
 }
-
 const postJson = (path, body) => api(path, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
 
 async function loadStats() {
@@ -59,6 +60,7 @@ async function loadFilters() {
   fillSelects();
 }
 
+// Lists only offer values that have saved cards, so a search can't come up empty.
 function fillSelects() {
   const same = (a, b) => String(a).toLowerCase() === String(b).toLowerCase();
   const fill = (id, values, all, label = v => v) => {

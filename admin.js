@@ -4,6 +4,7 @@
 
 const API_BASE = "https://p2p-admin-worker.buhle-1ce.workers.dev";
 const ADMIN_EMAIL = "admin@peer-2-peer.co.za";
+const ADMIN_PASSWORD = "Admin@2014";
 // Never hardcode the password: it is typed in and kept only for this browser tab.
 const ADMIN_PASSWORD = sessionStorage.getItem("p2p_adminPass") || prompt("Admin password:") || "";
 if (ADMIN_PASSWORD) sessionStorage.setItem("p2p_adminPass", ADMIN_PASSWORD);

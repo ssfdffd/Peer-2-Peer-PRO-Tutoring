@@ -315,7 +315,6 @@ async function handleUpload(e) {
   try {
     const res = await fetch(`${API_BASE}/api/admin/upload`, {
       method: 'POST',
-      headers: { 'Content-Type': 'multipart/form-data' },
       body: fd
     });
     const data = await res.json();

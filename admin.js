@@ -5,10 +5,6 @@
 const API_BASE = "https://p2p-admin-worker.buhle-1ce.workers.dev";
 const ADMIN_EMAIL = "admin@peer-2-peer.co.za";
 const ADMIN_PASSWORD = "Admin@2014";
-// Never hardcode the password: it is typed in and kept only for this browser tab.
-const ADMIN_PASSWORD = sessionStorage.getItem("p2p_adminPass") || prompt("Admin password:") || "";
-if (ADMIN_PASSWORD) sessionStorage.setItem("p2p_adminPass", ADMIN_PASSWORD);
-else window.location.href = "login.html";
 
 const authHeaders = () => ({ "Content-Type": "application/json" });
 const adminAuth = { adminEmail: ADMIN_EMAIL, adminPassword: ADMIN_PASSWORD };
@@ -78,12 +74,6 @@ async function loadStats() {
       headers: authHeaders(),
       body: JSON.stringify(adminAuth)
     });
-    if (res.status === 401 || res.status === 403) { // wrong password: ask again
-      sessionStorage.removeItem("p2p_adminPass");
-      alert("Wrong admin password.");
-      location.reload();
-      return;
-    }
     const data = await res.json();
     if(data.success) {
       const set = (id, v) => { const el = document.getElementById(id); if(el) el.textContent = v; };

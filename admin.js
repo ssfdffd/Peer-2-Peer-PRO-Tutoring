@@ -4,7 +4,6 @@
 // ============================================================
 const API_BASE = "https://p2p-admin-worker.buhle-1ce.workers.dev";
 
-// Session-based auth (credentials never stored in frontend)
 function getAdminSession() {
   return {
     email: sessionStorage.getItem("p2p_admin_email") || "",
@@ -21,11 +20,6 @@ function authHeaders() {
   };
 }
 
-function apiUrl(path) {
-  return `${API_BASE}${path}`;
-}
-
-// Auth guard — redirect to login if not authenticated
 function requireAuth() {
   const s = getAdminSession();
   if (!s.email || !s.sessionId) {
@@ -35,7 +29,6 @@ function requireAuth() {
   return true;
 }
 
-// ---------- INIT ----------
 (async function init(){
   if (!requireAuth()) return;
   initBackground();
@@ -44,7 +37,6 @@ function requireAuth() {
   await loadPendingCount();
 })();
 
-// ---------- TABS ----------
 function switchTab(tabName, evt) {
   document.querySelectorAll('.nav-btn').forEach(btn => btn.classList.remove('active'));
   document.querySelectorAll('.tab-content').forEach(tab => tab.classList.remove('active'));
@@ -62,14 +54,11 @@ function switchTab(tabName, evt) {
   if(tabName === 'database') loadTableData();
 }
 
-// ---------- GRADES ----------
 function populateGradeDropdowns() {
   ['upGrade','fcGrade','qGrade','fcFilterGrade','qFilterGrade'].forEach(id => {
     const sel = document.getElementById(id);
     if(!sel) return;
-    [...sel.querySelectorAll('option')].forEach(o => {
-      if(o.value !== '') o.remove();
-    });
+    [...sel.querySelectorAll('option')].forEach(o => { if(o.value !== '') o.remove(); });
     if(!sel.querySelector('option[value=""]')){
       const ph = document.createElement('option');
       ph.value = '';
@@ -85,13 +74,9 @@ function populateGradeDropdowns() {
   });
 }
 
-// ---------- STATS ----------
 async function loadStats() {
   try {
-    const res = await fetch(`${API_BASE}/api/admin/stats`, {
-      method: 'POST',
-      headers: authHeaders()
-    });
+    const res = await fetch(`${API_BASE}/api/admin/stats`, { method: 'POST', headers: authHeaders() });
     const data = await res.json();
     if(data.success) {
       const set = (id, v) => { const el = document.getElementById(id); if(el) el.textContent = v; };
@@ -107,10 +92,7 @@ async function loadStats() {
 
 async function loadPendingCount() {
   try {
-    const res = await fetch(`${API_BASE}/api/admin/tutors/pending`, {
-      method: 'GET',
-      headers: authHeaders()
-    });
+    const res = await fetch(`${API_BASE}/api/admin/tutors/pending`, { method: 'GET', headers: authHeaders() });
     const data = await res.json();
     if(data.success) {
       const el = document.getElementById('pendingCount');
@@ -119,27 +101,19 @@ async function loadPendingCount() {
   } catch(e) {}
 }
 
-// ---------- LOGOUT ----------
 async function logout() {
   try {
-    await fetch(`${API_BASE}/api/admin/logout`, {
-      method: 'POST',
-      headers: authHeaders()
-    });
+    await fetch(`${API_BASE}/api/admin/logout`, { method: 'POST', headers: authHeaders() });
   } catch(e) {}
   sessionStorage.removeItem("p2p_admin_email");
   sessionStorage.removeItem("p2p_admin_sessionId");
   window.location.href = "admin-login.html";
 }
 
-// ---------- DATABASE VIEWER ----------
 async function loadTableData() {
   const table = document.getElementById('dbTableSelect').value;
   try {
-    const res = await fetch(`${API_BASE}/api/admin/db/${table}`, {
-      method: 'GET',
-      headers: authHeaders()
-    });
+    const res = await fetch(`${API_BASE}/api/admin/db/${table}`, { method: 'GET', headers: authHeaders() });
     const data = await res.json();
     const thead = document.getElementById('dbTableHead');
     const tbody = document.getElementById('dbTableBody');
@@ -170,13 +144,9 @@ async function loadTableData() {
   } catch(e) { toast('Failed to load table: ' + e.message, true); }
 }
 
-// ---------- USERS ----------
 async function loadUsers() {
   try {
-    const res = await fetch(`${API_BASE}/api/admin/users`, {
-      method: 'GET',
-      headers: authHeaders()
-    });
+    const res = await fetch(`${API_BASE}/api/admin/users`, { method: 'GET', headers: authHeaders() });
     const data = await res.json();
     const tbody = document.getElementById('usersTableBody');
     tbody.innerHTML = '';
@@ -195,8 +165,7 @@ async function addUser(e) {
   e.preventDefault();
   try {
     const res = await fetch(`${API_BASE}/api/admin/users`, {
-      method: 'POST',
-      headers: authHeaders(),
+      method: 'POST', headers: authHeaders(),
       body: JSON.stringify({
         email: document.getElementById('newUserEmail').value,
         user_type: document.getElementById('newUserType').value,
@@ -217,23 +186,16 @@ async function addUser(e) {
 async function deleteUser(userId) {
   if(!confirm('Delete this user?')) return;
   try {
-    await fetch(`${API_BASE}/api/admin/users/${userId}`, {
-      method: 'DELETE',
-      headers: authHeaders()
-    });
+    await fetch(`${API_BASE}/api/admin/users/${userId}`, { method: 'DELETE', headers: authHeaders() });
     toast('User deleted');
     loadUsers();
     loadStats();
   } catch(e) { toast('Failed', true); }
 }
 
-// ---------- TUTORS ----------
 async function loadPendingTutors() {
   try {
-    const res = await fetch(`${API_BASE}/api/admin/tutors/pending`, {
-      method: 'GET',
-      headers: authHeaders()
-    });
+    const res = await fetch(`${API_BASE}/api/admin/tutors/pending`, { method: 'GET', headers: authHeaders() });
     const data = await res.json();
     const list = document.getElementById('pendingTutorsList');
     list.innerHTML = '';
@@ -244,7 +206,7 @@ async function loadPendingTutors() {
     data.tutors.forEach(t => {
       const card = document.createElement('div');
       card.className = 'tutor-card';
-      card.innerHTML = `<div class="tutor-info"> <h4>${t.first_name || ''} ${t.last_name || ''}</h4> <p><i class="fas fa-envelope"></i> ${t.email}</p> <p><i class="fas fa-id-card"></i> ${t.unique_id || '—'}</p> </div> <div class="tutor-actions"> <button class="btn-success" onclick="approveTutor('${t.user_id}')"><i class="fas fa-check"></i> Approve</button> <button class="btn-danger" onclick="rejectTutor('${t.user_id}')"><i class="fas fa-times"></i> Reject</button> </div>`;
+      card.innerHTML = `<div class="tutor-info"> <h4>${t.first_name || ''} ${t.last_name || ''}</h4> <p><i class="fas fa-envelope"></i> ${t.email}</p> <p><i class="fas fa-id-card"></i> ${t.unique_id || '—'}</p> </div> <div class="tutor-actions"> <button class="btn btn-success" onclick="approveTutor('${t.user_id}')"><i class="fas fa-check"></i> Approve</button> <button class="btn btn-danger" onclick="rejectTutor('${t.user_id}')"><i class="fas fa-times"></i> Reject</button> </div>`;
       list.appendChild(card);
     });
   } catch(e) { toast('Failed to load pending tutors', true); }
@@ -252,10 +214,7 @@ async function loadPendingTutors() {
 
 async function loadApprovedTutors() {
   try {
-    const res = await fetch(`${API_BASE}/api/admin/tutors/approved`, {
-      method: 'GET',
-      headers: authHeaders()
-    });
+    const res = await fetch(`${API_BASE}/api/admin/tutors/approved`, { method: 'GET', headers: authHeaders() });
     const data = await res.json();
     const list = document.getElementById('approvedTutorsList');
     list.innerHTML = '';
@@ -266,7 +225,7 @@ async function loadApprovedTutors() {
     data.tutors.forEach(t => {
       const card = document.createElement('div');
       card.className = 'tutor-card approved';
-      card.innerHTML = `<div class="tutor-info"> <h4>${t.first_name || ''} ${t.last_name || ''}</h4> <p><i class="fas fa-envelope"></i> ${t.email}</p> <p><i class="fas fa-id-card"></i> ${t.unique_id || '—'}</p> </div> <div class="tutor-actions"> <button class="btn-danger" onclick="revokeTutor('${t.user_id}')"><i class="fas fa-ban"></i> Revoke</button> </div>`;
+      card.innerHTML = `<div class="tutor-info"> <h4>${t.first_name || ''} ${t.last_name || ''}</h4> <p><i class="fas fa-envelope"></i> ${t.email}</p> <p><i class="fas fa-id-card"></i> ${t.unique_id || '—'}</p> </div> <div class="tutor-actions"> <button class="btn btn-danger" onclick="revokeTutor('${t.user_id}')"><i class="fas fa-ban"></i> Revoke</button> </div>`;
       list.appendChild(card);
     });
   } catch(e) { toast('Failed to load tutors', true); }
@@ -275,10 +234,7 @@ async function loadApprovedTutors() {
 async function approveTutor(userId) {
   if(!confirm('Approve this tutor?')) return;
   try {
-    await fetch(`${API_BASE}/api/admin/tutors/${userId}/approve`, {
-      method: 'PUT',
-      headers: authHeaders()
-    });
+    await fetch(`${API_BASE}/api/admin/tutors/${userId}/approve`, { method: 'PUT', headers: authHeaders() });
     toast('Tutor approved');
     loadPendingTutors();
     loadPendingCount();
@@ -289,10 +245,7 @@ async function approveTutor(userId) {
 async function rejectTutor(userId) {
   if(!confirm('Reject this tutor?')) return;
   try {
-    await fetch(`${API_BASE}/api/admin/tutors/${userId}/reject`, {
-      method: 'PUT',
-      headers: authHeaders()
-    });
+    await fetch(`${API_BASE}/api/admin/tutors/${userId}/reject`, { method: 'PUT', headers: authHeaders() });
     toast('Tutor rejected');
     loadPendingTutors();
     loadPendingCount();
@@ -303,17 +256,13 @@ async function rejectTutor(userId) {
 async function revokeTutor(userId) {
   if(!confirm("Revoke this tutor's access?")) return;
   try {
-    await fetch(`${API_BASE}/api/admin/users/${userId}`, {
-      method: 'DELETE',
-      headers: authHeaders()
-    });
+    await fetch(`${API_BASE}/api/admin/users/${userId}`, { method: 'DELETE', headers: authHeaders() });
     toast('Access revoked');
     loadApprovedTutors();
     loadStats();
   } catch(e) { toast('Failed', true); }
 }
 
-// ---------- UPLOAD ----------
 async function handleUpload(e) {
   e.preventDefault();
   const file = document.getElementById('upFile').files[0];
@@ -354,13 +303,11 @@ async function handleUpload(e) {
   }
 }
 
-// ---------- FLASHCARDS ----------
 async function createFlashcard(e) {
   e.preventDefault();
   try {
     const res = await fetch(`${API_BASE}/api/admin/flashcards`, {
-      method: 'POST',
-      headers: authHeaders(),
+      method: 'POST', headers: authHeaders(),
       body: JSON.stringify({
         subject: document.getElementById('fcSubject').value,
         grade: parseInt(document.getElementById('fcGrade').value),
@@ -385,10 +332,7 @@ async function loadFlashcards() {
   const grade = document.getElementById('fcFilterGrade').value;
   const subject = document.getElementById('fcFilterSubject').value;
   try {
-    const res = await fetch(`${API_BASE}/api/admin/flashcards?grade=${grade}&subject=${subject}`, {
-      method: 'GET',
-      headers: authHeaders()
-    });
+    const res = await fetch(`${API_BASE}/api/admin/flashcards?grade=${grade}&subject=${subject}`, { method: 'GET', headers: authHeaders() });
     const data = await res.json();
     const list = document.getElementById('flashcardList');
     list.innerHTML = '';
@@ -408,17 +352,13 @@ async function loadFlashcards() {
 async function deleteFlashcard(id) {
   if(!confirm('Delete this flashcard?')) return;
   try {
-    await fetch(`${API_BASE}/api/admin/flashcards/${id}`, {
-      method: 'DELETE',
-      headers: authHeaders()
-    });
+    await fetch(`${API_BASE}/api/admin/flashcards/${id}`, { method: 'DELETE', headers: authHeaders() });
     toast('Deleted');
     loadFlashcards();
     loadStats();
   } catch(e) { toast('Failed', true); }
 }
 
-// ---------- QUESTIONS ----------
 function toggleQuestionType() {
   const type = document.getElementById('qType').value;
   document.getElementById('mcqOptions').style.display = (type === 'mcq' || type === 'true_false') ? 'block' : 'none';
@@ -456,8 +396,7 @@ async function createQuestion(e) {
   }
   try {
     const res = await fetch(`${API_BASE}/api/admin/questions`, {
-      method: 'POST',
-      headers: authHeaders(),
+      method: 'POST', headers: authHeaders(),
       body: JSON.stringify(payload)
     });
     const data = await res.json();
@@ -474,10 +413,7 @@ async function loadQuestions() {
   const grade = document.getElementById('qFilterGrade').value;
   const subject = document.getElementById('qFilterSubject').value;
   try {
-    const res = await fetch(`${API_BASE}/api/admin/questions?grade=${grade}&subject=${subject}`, {
-      method: 'GET',
-      headers: authHeaders()
-    });
+    const res = await fetch(`${API_BASE}/api/admin/questions?grade=${grade}&subject=${subject}`, { method: 'GET', headers: authHeaders() });
     const data = await res.json();
     const list = document.getElementById('questionList');
     list.innerHTML = '';
@@ -497,23 +433,16 @@ async function loadQuestions() {
 async function deleteQuestion(id) {
   if(!confirm('Delete this question?')) return;
   try {
-    await fetch(`${API_BASE}/api/admin/questions/${id}`, {
-      method: 'DELETE',
-      headers: authHeaders()
-    });
+    await fetch(`${API_BASE}/api/admin/questions/${id}`, { method: 'DELETE', headers: authHeaders() });
     toast('Deleted');
     loadQuestions();
     loadStats();
   } catch(e) { toast('Failed', true); }
 }
 
-// ---------- AUDIT ----------
 async function loadAuditLog() {
   try {
-    const res = await fetch(`${API_BASE}/api/admin/audit`, {
-      method: 'GET',
-      headers: authHeaders()
-    });
+    const res = await fetch(`${API_BASE}/api/admin/audit`, { method: 'GET', headers: authHeaders() });
     const data = await res.json();
     const tbody = document.getElementById('auditTableBody');
     tbody.innerHTML = '';
@@ -525,7 +454,6 @@ async function loadAuditLog() {
   } catch(e) { toast('Failed to load audit log', true); }
 }
 
-// ---------- UTILS ----------
 function toast(msg, isError=false) {
   const t = document.getElementById('toast');
   if(!t) return;

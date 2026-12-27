@@ -5,7 +5,11 @@
 const API_BASE = "https://p2p-flashcard-worker.buhle-1ce.workers.dev"; // UPDATE THIS
 
 const $ = id => document.getElementById(id);
-const authHeaders = () => ({
+const adminPass = sessionStorage.getItem("p2p_adminPass") || "";
+const authHeaders = () => adminPass ? {
+  "X-Admin-Email": "admin@peer-2-peer.co.za",
+  "X-Admin-Password": adminPass
+} : ({
   "X-Session-Email": sessionStorage.getItem("p2p_email") || localStorage.getItem("p2p_email") || "",
   "X-Session-Id": sessionStorage.getItem("p2p_sessionId") || localStorage.getItem("p2p_sessionId") || ""
 });
@@ -14,6 +18,7 @@ let deck = [], idx = 0, filters = [], pendingDoc = null;
 
 document.addEventListener("DOMContentLoaded", async () => {
   initBackground();
+  if (!adminPass) document.querySelectorAll('a[href="admin-portal.html"]').forEach(a => a.href = "student-portal.html");
   populateGrades(["genGrade", "upGrade"]);
   wireBrowse();
   wirePlayer();

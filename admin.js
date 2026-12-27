@@ -3,8 +3,8 @@
 // ============================================================
 
 const API_BASE = "https://p2p-admin-worker.buhle-1ce.workers.dev";
-const ADMIN_EMAIL = "admin@peer-2-peer.co.za";
-const ADMIN_PASSWORD = "Admin@2014";
+const ADMIN_EMAIL = localStorage.getItem("p2p_adminEmail") || "";
+const ADMIN_PASSWORD = localStorage.getItem("p2p_adminPass") || "";
 
 const authHeaders = () => ({ "Content-Type": "application/json" });
 const adminAuth = { adminEmail: ADMIN_EMAIL, adminPassword: ADMIN_PASSWORD };
@@ -14,10 +14,43 @@ function apiUrl(path){
   return `${API_BASE}${path}${sep}adminEmail=${encodeURIComponent(ADMIN_EMAIL)}&adminPassword=${encodeURIComponent(ADMIN_PASSWORD)}`;
 }
 
+// ---------- SIGN IN (nothing secret is stored in this file) ----------
+function showSignIn(){
+  const box = document.createElement('div');
+  box.style.cssText = 'position:fixed;inset:0;z-index:9999;display:grid;place-items:center;background:rgba(10,10,25,.95);padding:16px';
+  box.innerHTML = `
+    <form style="display:flex;flex-direction:column;gap:12px;width:100%;max-width:320px;padding:24px;border-radius:12px;background:#fff;color:#111">
+      <h2 style="margin:0">Admin sign in</h2>
+      <input type="email" name="email" placeholder="Email" autocomplete="username" required style="padding:10px;border:1px solid #bbb;border-radius:8px">
+      <input type="password" name="password" placeholder="Password" autocomplete="current-password" required style="padding:10px;border:1px solid #bbb;border-radius:8px">
+      <p role="alert" style="margin:0;color:#b00020"></p>
+      <button type="submit" style="padding:10px;border:0;border-radius:8px;background:#4f46e5;color:#fff;cursor:pointer">Sign in</button>
+    </form>`;
+  document.body.appendChild(box);
+  box.querySelector('form').addEventListener('submit', async e => {
+    e.preventDefault();
+    const email = e.target.email.value.trim().toLowerCase(), password = e.target.password.value;
+    const msg = box.querySelector('[role="alert"]');
+    msg.textContent = '';
+    try {
+      const res = await fetch(`${API_BASE}/api/admin/stats`, {
+        method: 'POST', headers: authHeaders(),
+        body: JSON.stringify({ adminEmail: email, adminPassword: password })
+      });
+      const data = await res.json();
+      if(!res.ok || !data.success) throw new Error('Wrong email or password');
+      localStorage.setItem('p2p_adminEmail', email);
+      localStorage.setItem('p2p_adminPass', password);
+      location.reload();
+    } catch(err) { msg.textContent = err.message; }
+  });
+}
+
 // ---------- INIT (script is at end of body → DOM ready) ----------
 (async function init(){
   initBackground();
   populateGradeDropdowns();
+  if(!ADMIN_EMAIL || !ADMIN_PASSWORD) return showSignIn();
   await loadStats();
   await loadPendingCount();
 })();
@@ -530,7 +563,7 @@ function toast(msg, isError=false) {
   setTimeout(() => t.classList.remove('show'), 3000);
 }
 
-function logout() { sessionStorage.clear(); window.location.href = 'login.html'; }
+function logout() { localStorage.removeItem('p2p_adminEmail'); localStorage.removeItem('p2p_adminPass'); sessionStorage.clear(); window.location.href = 'login.html'; }
 
 function initBackground(){
   const c = document.getElementById('bgCanvas');

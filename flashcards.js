@@ -5,12 +5,11 @@
 const API_BASE = "https://p2p-flashcard-worker.buhle-1ce.workers.dev"; // UPDATE THIS
 
 const $ = id => document.getElementById(id);
-// Admins arrive via flashcards.html?admin=1. The password is read from localStorage, never stored in the code.
+// Admins arrive via flashcards.html?admin=1. Their sign-in is read from localStorage, never stored in the code.
 const ADMIN_MODE = new URLSearchParams(location.search).has("admin");
-const ADMIN_EMAIL = "admin@peer-2-peer.co.za";
 
 const authHeaders = () => ADMIN_MODE ? {
-  "X-Admin-Email": ADMIN_EMAIL,
+  "X-Admin-Email": localStorage.getItem("p2p_adminEmail") || "",
   "X-Admin-Password": localStorage.getItem("p2p_adminPass") || ""
 } : ({
   "X-Session-Email": sessionStorage.getItem("p2p_email") || localStorage.getItem("p2p_email") || "",
@@ -47,7 +46,7 @@ async function api(path, options = {}) {
   const r = await fetch(API_BASE + path, { ...options, headers: { ...authHeaders(), ...options.headers } });
   const d = await r.json().catch(() => ({}));
   if (r.status === 401 && ADMIN_MODE) {
-    throw new Error("Admin password is missing or wrong on this browser. Check p2p_adminPass in local storage.");
+    throw new Error("Admin sign-in missing or wrong. Sign in again on the admin portal.");
   }
   if (r.status === 401) throw new Error("Please log in again to see your flashcards.");
   if (!r.ok) throw new Error(d.error || `Request failed (${r.status})`);

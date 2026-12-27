@@ -5,19 +5,13 @@
 const API_BASE = "https://p2p-flashcard-worker.buhle-1ce.workers.dev"; // UPDATE THIS
 
 const $ = id => document.getElementById(id);
-// Admins arrive via flashcards.html?admin=1 and sign in with the admin password.
+// Admins arrive via flashcards.html?admin=1. The password is read from localStorage, never stored in the code.
 const ADMIN_MODE = new URLSearchParams(location.search).has("admin");
 const ADMIN_EMAIL = "admin@peer-2-peer.co.za";
 
-function askAdminPassword() {
-  if (sessionStorage.getItem("p2p_adminPass")) return;
-  const pass = window.prompt("Enter the admin password to manage flashcards:");
-  if (pass) sessionStorage.setItem("p2p_adminPass", pass);
-}
-
 const authHeaders = () => ADMIN_MODE ? {
   "X-Admin-Email": ADMIN_EMAIL,
-  "X-Admin-Password": sessionStorage.getItem("p2p_adminPass") || ""
+  "X-Admin-Password": localStorage.getItem("p2p_adminPass") || ""
 } : ({
   "X-Session-Email": sessionStorage.getItem("p2p_email") || localStorage.getItem("p2p_email") || "",
   "X-Session-Id": sessionStorage.getItem("p2p_sessionId") || localStorage.getItem("p2p_sessionId") || ""
@@ -27,7 +21,6 @@ let deck = [], idx = 0, filters = [], pendingDoc = null;
 
 document.addEventListener("DOMContentLoaded", async () => {
   initBackground();
-  if (ADMIN_MODE) askAdminPassword();
   populateGrades(["genGrade", "upGrade"]);
   wireBrowse();
   wirePlayer();
@@ -54,8 +47,7 @@ async function api(path, options = {}) {
   const r = await fetch(API_BASE + path, { ...options, headers: { ...authHeaders(), ...options.headers } });
   const d = await r.json().catch(() => ({}));
   if (r.status === 401 && ADMIN_MODE) {
-    sessionStorage.removeItem("p2p_adminPass");
-    throw new Error("Admin password not accepted. Reload the page to try again.");
+    throw new Error("Admin password is missing or wrong on this browser. Check p2p_adminPass in local storage.");
   }
   if (r.status === 401) throw new Error("Please log in again to see your flashcards.");
   if (!r.ok) throw new Error(d.error || `Request failed (${r.status})`);

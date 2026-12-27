@@ -34,11 +34,11 @@
 
 <nav class="glass-nav">
   <!-- FIX 3: Replaced placeholder div with actual favicon image -->
-  <a href="admin-portal.html" class="logo-container">
+  <a href="#" class="logo-container" data-back>
     <img src="favicon.ico" alt="Brand Logo" width="32" height="32">
     <span class="logo-glow">Peer-2-Peer <span class="premium">PRO</span></span>
   </a>
-  <a href="admin-portal.html" class="back-button"><i class="fas fa-arrow-left"></i><span>Back</span></a>
+  <a href="#" class="back-button" data-back><i class="fas fa-arrow-left"></i><span>Back</span></a>
 </nav>
 
 <main class="container">
@@ -115,6 +115,13 @@
 </main>
 
 <div id="toast" class="toast"></div>
-<script src="flashcards.js?v=4"></script>
+<script src="flashcards.js?v=5"></script>
+<script>
+  // Admins go back to the admin portal; students go back to where they came from.
+  document.querySelectorAll("[data-back]").forEach(a => a.addEventListener("click", e => {
+    e.preventDefault();
+    if (ADMIN_MODE) location.href = "admin-portal.html"; else history.back();
+  }));
+</script>
 </body>
 </html>

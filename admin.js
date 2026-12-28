@@ -69,6 +69,7 @@ async function handleAdminLogin(event) {
     sessionStorage.setItem("p2p_name", data.name);
     adminSessionToken = data.sessionToken;
 
+    document.querySelector('.sidebar').style.display = '';
     hideAdminLoginGate();
     initAdminPortal();
   } catch (e) {
@@ -154,11 +155,31 @@ async function deleteDocument(id) {
   } catch (e) { toast('Failed: ' + e.message, true); }
 }
 
+// ─── UPLOAD WITHOUT LOGIN ───
+function startUploadOnly() {
+  hideAdminLoginGate();
+  document.querySelector('.sidebar').style.display = 'none';
+  document.querySelectorAll('.tab-content').forEach(t => t.classList.toggle('active', t.id === 'upload-tab'));
+}
+
+function addUploadOnlyButton() {
+  const form = document.getElementById('adminLoginForm');
+  if (!form) return;
+  const btn = document.createElement('button');
+  btn.type = 'button';
+  btn.className = 'gate-submit';
+  btn.style.marginTop = '10px';
+  btn.textContent = 'Upload a document without logging in';
+  btn.addEventListener('click', startUploadOnly);
+  form.appendChild(btn);
+}
+
 // ─── INIT ───
 (async function init() {
   initBackground();
   populateGradeDropdowns();
   initUploadZone();
+  addUploadOnlyButton();
 
   // Bind admin login form
   document.getElementById("adminLoginForm")?.addEventListener("submit", handleAdminLogin);
@@ -487,12 +508,13 @@ async function handleUpload(e) {
   btn.disabled = true;
   try {
     const res = await fetch(`${ADMIN_API}/api/admin/upload`, {
-      method: 'POST', headers: { 'Authorization': `Bearer ${adminSessionToken}` }, body: fd
+      method: 'POST', headers: adminSessionToken ? { 'Authorization': `Bearer ${adminSessionToken}` } : {}, body: fd
     });
     if (res.status === 401 || res.status === 403) { sessionStorage.clear(); showAdminLoginGate(); return; }
     const data = await readJson(res);
     toast(data.message || 'Document uploaded successfully');
-    e.target.reset(); populateGradeDropdowns(); showFileName(); loadDocuments(); loadStats();
+    e.target.reset(); populateGradeDropdowns(); showFileName();
+    if (adminSessionToken) { loadDocuments(); loadStats(); }
   } catch (e) { toast(e.message, true); }
   finally { btn.innerHTML = oldHtml; btn.disabled = false; }
 }

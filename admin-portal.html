@@ -8,7 +8,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="admin.css">
 <style>
-  /* Password toggle (admin login gate) */
+  /* ─── Password show/hide toggle ─── */
   .password-wrapper { position: relative; display: flex; align-items: center; }
   .password-wrapper input { width: 100%; padding-right: 48px; }
   .toggle-password {
@@ -18,7 +18,7 @@
   }
   .toggle-password:hover, .toggle-password.active { color: #32cd32; }
 
-  /* Admin login gate */
+  /* ─── Admin login gate ─── */
   #adminLoginGate {
     display: none; position: fixed; inset: 0; z-index: 9999;
     background: #0a0a1a; align-items: center; justify-content: center;
@@ -40,6 +40,7 @@
     width: 100%; padding: 14px; background: #32cd32; color: #000033; border: none;
     border-radius: 8px; font-size: 16px; font-weight: 700; cursor: pointer;
   }
+  .gate-submit:disabled { opacity: 0.6; cursor: not-allowed; }
   .gate-note { color: #666; font-size: 12px; text-align: center; margin-top: 16px; line-height: 1.5; }
 </style>
 </head>
@@ -105,6 +106,7 @@
     <div class="sidebar-section">
       <div class="sidebar-label">Content</div>
       <button class="nav-btn" onclick="switchTab('upload', event)"><i class="fas fa-cloud-upload-alt"></i> Upload Document</button>
+      <button class="nav-btn" onclick="switchTab('documents', event)"><i class="fas fa-file-alt"></i> Documents</button>
       <button class="nav-btn" onclick="window.location.href='flashcards.html'"><i class="fas fa-clone"></i> Flashcards</button>
       <button class="nav-btn" onclick="switchTab('questions', event)"><i class="fas fa-question-circle"></i> Practice Questions</button>
     </div>
@@ -116,7 +118,9 @@
   </aside>
 
   <section class="content-area">
-    <!-- OVERVIEW -->
+    <!-- ═══════════════════════════════════════════
+         OVERVIEW
+    ═══════════════════════════════════════════ -->
     <div id="overview-tab" class="tab-content active">
       <h1><i class="fas fa-tachometer-alt"></i> Admin Overview</h1>
       <div class="stats-grid">
@@ -144,12 +148,17 @@
           <div class="stat-icon" style="background:rgba(127,223,240,0.2);color:var(--sky)"><i class="fas fa-file-alt"></i></div>
           <div class="stat-info"><h3>Documents</h3><div class="stat-value" id="statDocs">0</div></div>
         </div>
+        <div class="stat-card">
+          <div class="stat-icon" style="background:rgba(50,205,50,0.2);color:var(--green)"><i class="fas fa-folder-open"></i></div>
+          <div class="stat-info"><h3>Resources</h3><div class="stat-value" id="statResources">0</div></div>
+        </div>
       </div>
       <div class="glass-card">
         <h2><i class="fas fa-bolt"></i> Quick Actions</h2>
         <div class="quick-actions">
           <button class="action-btn" onclick="switchTab('tutors-pending', event)"><i class="fas fa-user-check"></i> Review Pending Tutors</button>
           <button class="action-btn" onclick="switchTab('upload', event)"><i class="fas fa-cloud-upload-alt"></i> Upload Document</button>
+          <button class="action-btn" onclick="switchTab('documents', event)"><i class="fas fa-file-alt"></i> View Documents</button>
           <button class="action-btn" onclick="switchTab('questions', event)"><i class="fas fa-plus"></i> Add Question</button>
           <button class="action-btn" onclick="window.location.href='flashcards.html'"><i class="fas fa-clone"></i> Manage Flashcards</button>
           <button class="action-btn" onclick="switchTab('security', event)"><i class="fas fa-lock"></i> Unlock Locked IPs</button>
@@ -157,7 +166,9 @@
       </div>
     </div>
 
-    <!-- DATABASE VIEWER -->
+    <!-- ═══════════════════════════════════════════
+         DATABASE VIEWER
+    ═══════════════════════════════════════════ -->
     <div id="database-tab" class="tab-content">
       <h1><i class="fas fa-database"></i> Database Explorer</h1>
       <div class="glass-card">
@@ -175,6 +186,11 @@
             <option value="admin_audit_log">admin_audit_log</option>
             <option value="user_sessions">user_sessions</option>
             <option value="login_attempts">login_attempts</option>
+            <option value="school_teachers">school_teachers</option>
+            <option value="school_schedules">school_schedules</option>
+            <option value="school_policies">school_policies</option>
+            <option value="school_student_counts">school_student_counts</option>
+            <option value="school_payments">school_payments</option>
           </select>
           <button class="btn-primary" onclick="loadTableData()"><i class="fas fa-sync"></i> Load</button>
         </div>
@@ -188,7 +204,9 @@
       </div>
     </div>
 
-    <!-- USERS -->
+    <!-- ═══════════════════════════════════════════
+         USERS
+    ═══════════════════════════════════════════ -->
     <div id="users-tab" class="tab-content">
       <h1><i class="fas fa-users"></i> User Management</h1>
       <div class="glass-card">
@@ -211,7 +229,9 @@
       </div>
     </div>
 
-    <!-- PENDING TUTORS -->
+    <!-- ═══════════════════════════════════════════
+         PENDING TUTORS
+    ═══════════════════════════════════════════ -->
     <div id="tutors-pending-tab" class="tab-content">
       <h1><i class="fas fa-user-clock"></i> Pending Tutor Applications</h1>
       <div class="glass-card">
@@ -220,7 +240,9 @@
       </div>
     </div>
 
-    <!-- APPROVED TUTORS -->
+    <!-- ═══════════════════════════════════════════
+         APPROVED TUTORS
+    ═══════════════════════════════════════════ -->
     <div id="tutors-approved-tab" class="tab-content">
       <h1><i class="fas fa-user-check"></i> Approved Tutors</h1>
       <div class="glass-card">
@@ -228,7 +250,9 @@
       </div>
     </div>
 
-    <!-- UPLOAD DOCUMENT -->
+    <!-- ═══════════════════════════════════════════
+         UPLOAD DOCUMENT
+    ═══════════════════════════════════════════ -->
     <div id="upload-tab" class="tab-content">
       <h1><i class="fas fa-cloud-upload-alt"></i> Upload Document & Generate Content</h1>
       <div class="glass-card">
@@ -255,8 +279,8 @@
           <div class="upload-zone" id="uploadZone">
             <i class="fas fa-cloud-upload-alt"></i>
             <h3>Drop file here or click to browse</h3>
-            <p>PDF, DOCX, TXT — Max 12MB</p>
-            <input type="file" id="upFile" accept=".pdf,.docx,.txt" required>
+            <p>PDF, DOCX, TXT — Max 20MB</p>
+            <input type="file" id="upFile" accept=".pdf,.doc,.docx,.txt,.jpg,.jpeg,.png" required>
           </div>
           <div class="form-group">
             <label><input type="checkbox" id="genFlashcards" checked> Generate Flashcards from Document</label>
@@ -270,7 +294,22 @@
       </div>
     </div>
 
-    <!-- FLASHCARDS -->
+    <!-- ═══════════════════════════════════════════
+         DOCUMENTS LIST
+    ═══════════════════════════════════════════ -->
+    <div id="documents-tab" class="tab-content">
+      <h1><i class="fas fa-file-alt"></i> Uploaded Documents</h1>
+      <div class="glass-card">
+        <div class="toolbar">
+          <button class="btn-secondary" onclick="loadDocuments()"><i class="fas fa-sync"></i> Refresh</button>
+        </div>
+        <div id="documentsList" class="card-list"></div>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════════
+         FLASHCARDS
+    ═══════════════════════════════════════════ -->
     <div id="flashcards-tab" class="tab-content">
       <h1><i class="fas fa-clone"></i> Flashcard Management</h1>
       <div class="glass-card">
@@ -317,7 +356,9 @@
       </div>
     </div>
 
-    <!-- QUESTIONS -->
+    <!-- ═══════════════════════════════════════════
+         QUESTIONS
+    ═══════════════════════════════════════════ -->
     <div id="questions-tab" class="tab-content">
       <h1><i class="fas fa-question-circle"></i> Practice Questions</h1>
       <div class="glass-card">
@@ -384,10 +425,15 @@
       </div>
     </div>
 
-    <!-- AUDIT LOG -->
+    <!-- ═══════════════════════════════════════════
+         AUDIT LOG
+    ═══════════════════════════════════════════ -->
     <div id="audit-tab" class="tab-content">
       <h1><i class="fas fa-history"></i> Admin Audit Log</h1>
       <div class="glass-card">
+        <div class="toolbar">
+          <button class="btn-secondary" onclick="loadAuditLog()"><i class="fas fa-sync"></i> Refresh</button>
+        </div>
         <div class="table-wrapper">
           <table id="auditTable">
             <thead><tr><th>Time</th><th>Admin</th><th>Action</th><th>Target</th><th>Details</th></tr></thead>
@@ -397,7 +443,9 @@
       </div>
     </div>
 
-    <!-- SECURITY / LOGIN ATTEMPTS -->
+    <!-- ═══════════════════════════════════════════
+         SECURITY / LOGIN ATTEMPTS
+    ═══════════════════════════════════════════ -->
     <div id="security-tab" class="tab-content">
       <h1><i class="fas fa-lock"></i> Login Attempt Monitor</h1>
       <div class="glass-card">
@@ -420,7 +468,9 @@
   </section>
 </main>
 
-<!-- ADD USER MODAL -->
+<!-- ═══════════════════════════════════════════
+     ADD USER MODAL
+═══════════════════════════════════════════ -->
 <div id="addUserModal" class="modal-overlay">
   <div class="modal">
     <div class="modal-header">

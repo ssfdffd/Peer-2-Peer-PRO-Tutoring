@@ -1,14 +1,11 @@
 // ============================================================
-// PEER-2-Peer PRO | Flashcard Hub Frontend
+// PEER-2-Peer PRO | Flashcard Hub Frontend — PUBLIC MODE
+// No login, no user-type checks. Works from any portal.
 // ============================================================
 
 const API_BASE = "https://p2p-flashcard-worker.buhle-1ce.workers.dev"; // UPDATE THIS
 
 const $ = id => document.getElementById(id);
-const authHeaders = () => ({
-  "X-Session-Email": sessionStorage.getItem("p2p_email") || localStorage.getItem("p2p_email") || "",
-  "X-Session-Id": sessionStorage.getItem("p2p_sessionId") || localStorage.getItem("p2p_sessionId") || ""
-});
 
 let deck = [], idx = 0, filters = [], pendingDoc = null;
 
@@ -20,7 +17,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   wireGenerate();
   wireUpload();
   await Promise.all([loadFilters(), loadStats()]);
-  await loadDeck(false); // show the latest saved cards straight away
+  await loadDeck(false);
 });
 
 function populateGrades(ids) {
@@ -36,10 +33,10 @@ function populateGrades(ids) {
   });
 }
 
+// No auth headers at all — every request is anonymous.
 async function api(path, options = {}) {
-  const r = await fetch(API_BASE + path, { ...options, headers: { ...authHeaders(), ...options.headers } });
+  const r = await fetch(API_BASE + path, options);
   const d = await r.json().catch(() => ({}));
-  if (r.status === 401) throw new Error("Please log in again to see your flashcards.");
   if (!r.ok) throw new Error(d.error || `Request failed (${r.status})`);
   return d;
 }
@@ -49,6 +46,7 @@ async function loadStats() {
   try {
     const d = await api("/api/flashcards/stats");
     $("statMastered").textContent = d.stats?.mastered || 0;
+    $("statTotal").textContent = d.stats?.total || 0;
   } catch (e) {}
 }
 
@@ -56,11 +54,12 @@ async function loadFilters() {
   try {
     filters = (await api("/api/flashcards/filters")).filters;
   } catch (e) { $("resultMsg").textContent = "Couldn't load the search lists: " + e.message; }
-  $("statTotal").textContent = filters.reduce((n, f) => n + f.total, 0);
+  if (!$("statTotal").textContent || $("statTotal").textContent === "0") {
+    $("statTotal").textContent = filters.reduce((n, f) => n + f.total, 0);
+  }
   fillSelects();
 }
 
-// Lists only offer values that have saved cards, so a search can't come up empty.
 function fillSelects() {
   const same = (a, b) => String(a).toLowerCase() === String(b).toLowerCase();
   const fill = (id, values, all, label = v => v) => {

@@ -7,8 +7,73 @@
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="admin.css">
+<style>
+  /* Password toggle (admin login gate) */
+  .password-wrapper { position: relative; display: flex; align-items: center; }
+  .password-wrapper input { width: 100%; padding-right: 48px; }
+  .toggle-password {
+    position: absolute; right: 12px; top: 50%; transform: translateY(-50%);
+    background: none; border: none; cursor: pointer; color: #94a3b8; padding: 4px;
+    display: flex; align-items: center;
+  }
+  .toggle-password:hover, .toggle-password.active { color: #32cd32; }
+
+  /* Admin login gate */
+  #adminLoginGate {
+    display: none; position: fixed; inset: 0; z-index: 9999;
+    background: #0a0a1a; align-items: center; justify-content: center;
+  }
+  .gate-card {
+    background: #1a1a2e; border: 1px solid #333; border-radius: 16px;
+    padding: 40px; width: 100%; max-width: 420px; margin: 20px;
+  }
+  .gate-card h2 { color: #fff; text-align: center; margin-bottom: 8px; }
+  .gate-card .gate-sub { color: #888; text-align: center; margin-bottom: 24px; font-size: 14px; }
+  .gate-card label { color: #ccc; display: block; margin-bottom: 6px; font-size: 14px; }
+  .gate-card input {
+    width: 100%; padding: 12px; border-radius: 8px; border: 1px solid #444;
+    background: #0f0f23; color: #fff; font-size: 15px;
+  }
+  .gate-card .gate-field { margin-bottom: 16px; }
+  #adminLoginError { color: #f87171; font-size: 13px; min-height: 20px; margin-bottom: 12px; }
+  .gate-submit {
+    width: 100%; padding: 14px; background: #32cd32; color: #000033; border: none;
+    border-radius: 8px; font-size: 16px; font-weight: 700; cursor: pointer;
+  }
+  .gate-note { color: #666; font-size: 12px; text-align: center; margin-top: 16px; line-height: 1.5; }
+</style>
 </head>
 <body>
+
+<!-- ══════════════════════════════════════════════════════
+     ADMIN LOGIN GATE — validated server-side via auth worker.
+     NO credentials exist in this file or in admin.js.
+══════════════════════════════════════════════════════ -->
+<div id="adminLoginGate">
+  <div class="gate-card">
+    <h2><i class="fas fa-shield-alt"></i> Admin Portal Access</h2>
+    <p class="gate-sub">Authenticate to continue</p>
+    <form id="adminLoginForm">
+      <div class="gate-field">
+        <label for="adminLoginEmail">Admin Email</label>
+        <input type="email" id="adminLoginEmail" required placeholder="admin@peer-2-peer.co.za" autocomplete="username">
+      </div>
+      <div class="gate-field">
+        <label for="adminLoginPassword">Password</label>
+        <div class="password-wrapper">
+          <input type="password" id="adminLoginPassword" required placeholder="••••••••" autocomplete="current-password">
+          <button type="button" class="toggle-password" aria-label="Show or hide password">
+            <svg class="icon-eye" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+            <svg class="icon-eye-off" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" style="display:none"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>
+          </button>
+        </div>
+      </div>
+      <p id="adminLoginError"></p>
+      <button type="submit" class="gate-submit">Login</button>
+    </form>
+    <p class="gate-note">Credentials are validated server-side only.<br>Nothing is stored in this page.</p>
+  </div>
+</div>
 
 <canvas id="bgCanvas"></canvas>
 <div class="bg-gradient"></div>
@@ -40,13 +105,13 @@
     <div class="sidebar-section">
       <div class="sidebar-label">Content</div>
       <button class="nav-btn" onclick="switchTab('upload', event)"><i class="fas fa-cloud-upload-alt"></i> Upload Document</button>
-      <!-- FIX: Changed onclick to redirect to flashcards.html -->
       <button class="nav-btn" onclick="window.location.href='flashcards.html'"><i class="fas fa-clone"></i> Flashcards</button>
       <button class="nav-btn" onclick="switchTab('questions', event)"><i class="fas fa-question-circle"></i> Practice Questions</button>
     </div>
     <div class="sidebar-section">
       <div class="sidebar-label">System</div>
       <button class="nav-btn" onclick="switchTab('audit', event)"><i class="fas fa-history"></i> Audit Log</button>
+      <button class="nav-btn" onclick="switchTab('security', event)"><i class="fas fa-lock"></i> Login Attempts</button>
     </div>
   </aside>
 
@@ -86,8 +151,8 @@
           <button class="action-btn" onclick="switchTab('tutors-pending', event)"><i class="fas fa-user-check"></i> Review Pending Tutors</button>
           <button class="action-btn" onclick="switchTab('upload', event)"><i class="fas fa-cloud-upload-alt"></i> Upload Document</button>
           <button class="action-btn" onclick="switchTab('questions', event)"><i class="fas fa-plus"></i> Add Question</button>
-          <!-- FIX: Changed onclick to redirect to flashcards.html -->
           <button class="action-btn" onclick="window.location.href='flashcards.html'"><i class="fas fa-clone"></i> Manage Flashcards</button>
+          <button class="action-btn" onclick="switchTab('security', event)"><i class="fas fa-lock"></i> Unlock Locked IPs</button>
         </div>
       </div>
     </div>
@@ -108,6 +173,8 @@
             <option value="flashcards">flashcards</option>
             <option value="practice_questions">practice_questions</option>
             <option value="admin_audit_log">admin_audit_log</option>
+            <option value="user_sessions">user_sessions</option>
+            <option value="login_attempts">login_attempts</option>
           </select>
           <button class="btn-primary" onclick="loadTableData()"><i class="fas fa-sync"></i> Load</button>
         </div>
@@ -148,7 +215,7 @@
     <div id="tutors-pending-tab" class="tab-content">
       <h1><i class="fas fa-user-clock"></i> Pending Tutor Applications</h1>
       <div class="glass-card">
-        <p class="section-desc">Review and approve tutor applications.</p>
+        <p class="section-desc">Review and approve tutor applications. Approval grants login access.</p>
         <div id="pendingTutorsList" class="tutor-list"></div>
       </div>
     </div>
@@ -203,7 +270,7 @@
       </div>
     </div>
 
-    <!-- FLASHCARDS (Tab kept for legacy/admin direct creation, but navigation now points to dedicated page) -->
+    <!-- FLASHCARDS -->
     <div id="flashcards-tab" class="tab-content">
       <h1><i class="fas fa-clone"></i> Flashcard Management</h1>
       <div class="glass-card">
@@ -278,15 +345,12 @@
             </div>
             <div class="form-group"><label>Difficulty</label>
               <select id="qDifficulty">
-                <option value="easy">Easy</option>
-                <option value="medium" selected>Medium</option>
-                <option value="hard">Hard</option>
+                <option value="easy">Easy</option><option value="medium" selected>Medium</option><option value="hard">Hard</option>
               </select>
             </div>
             <div class="form-group"><label>Points</label><input type="number" id="qPoints" value="1" min="1"></div>
           </div>
           <div class="form-group"><label>Question *</label><textarea id="qText" rows="3" required></textarea></div>
-          
           <div id="mcqOptions">
             <div class="form-grid">
               <div class="form-group"><label>Option A *</label><input type="text" id="qOptA"></div>
@@ -298,12 +362,9 @@
               <select id="qCorrect"><option value="A">A</option><option value="B">B</option><option value="C">C</option><option value="D">D</option></select>
             </div>
           </div>
-          
           <div class="form-group" id="shortAnswerGroup" style="display:none">
-            <label>Correct Answer *</label>
-            <textarea id="qShortAnswer" rows="2"></textarea>
+            <label>Correct Answer *</label><textarea id="qShortAnswer" rows="2"></textarea>
           </div>
-          
           <div class="form-group"><label>Explanation (Optional)</label><textarea id="qExplanation" rows="2"></textarea></div>
           <button type="submit" class="btn-primary"><i class="fas fa-plus"></i> Create Question</button>
         </form>
@@ -335,6 +396,27 @@
         </div>
       </div>
     </div>
+
+    <!-- SECURITY / LOGIN ATTEMPTS -->
+    <div id="security-tab" class="tab-content">
+      <h1><i class="fas fa-lock"></i> Login Attempt Monitor</h1>
+      <div class="glass-card">
+        <div class="toolbar">
+          <button class="btn-danger" onclick="resetAllAttempts()"><i class="fas fa-unlock"></i> Reset ALL Locked IPs</button>
+          <button class="btn-secondary" onclick="loadLockedIPs()"><i class="fas fa-sync"></i> Refresh</button>
+        </div>
+        <div class="table-wrapper">
+          <table id="lockedIpsTable">
+            <thead><tr><th>IP Address</th><th>Failed Attempts</th><th>Status</th><th>Locked Until</th><th>Action</th></tr></thead>
+            <tbody id="lockedIpsBody"></tbody>
+          </table>
+        </div>
+        <p class="section-desc" style="margin-top:12px">
+          IPs are locked for 24 hours after 5 failed login attempts (with progressive delays of 2s → 4s → 8s → 16s → 30s).
+          Use <strong>Reset</strong> to unlock an IP immediately.
+        </p>
+      </div>
+    </div>
   </section>
 </main>
 
@@ -356,7 +438,16 @@
             <option value="admin">Admin</option>
           </select>
         </div>
-        <div class="form-group"><label>Password *</label><input type="password" id="newUserPassword" required minlength="10"></div>
+        <div class="form-group">
+          <label>Password *</label>
+          <div class="password-wrapper">
+            <input type="password" id="newUserPassword" required minlength="10">
+            <button type="button" class="toggle-password" aria-label="Show or hide password">
+              <svg class="icon-eye" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+              <svg class="icon-eye-off" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" style="display:none"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>
+            </button>
+          </div>
+        </div>
         <div class="form-group"><label>Access</label>
           <select id="newUserAccess">
             <option value="granted">Granted</option>

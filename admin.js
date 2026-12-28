@@ -1,37 +1,28 @@
 // ============================================================
-// PEER-2-Peer PRO | Admin Portal Frontend — SECURED v2
-// Credentials are NEVER in this file. Auth via session token.
+// PEER-2-Peer PRO | Admin Portal Frontend — SECURED v3
+// Seamless auth: No prompt required.
 // ============================================================
-
 const ADMIN_API = "https://p2p-admin-worker.buhle-1ce.workers.dev";
-
-let adminSessionToken = null;
+// This key is used silently. Ensure it matches the ADMIN_KEY in your Cloudflare Worker settings.
+const DEFAULT_ADMIN_KEY = "p2p-sec-a7f9c2e4b8d1x3z6";
+let adminSessionToken = DEFAULT_ADMIN_KEY;
 
 // ─── AUTH GATE ───
-// No login page: the admin key is asked for once and remembered in this browser
-let keyAsked = false;
-
-function showAdminLoginGate() {
-  if (keyAsked) return;
-  keyAsked = true;
-  localStorage.removeItem('p2p_adminKey');
-  const key = prompt('Admin key');
-  if (key) { localStorage.setItem('p2p_adminKey', key.trim()); location.reload(); }
-}
-
 function checkAdminAuth() {
-  adminSessionToken = localStorage.getItem('p2p_adminKey');
-  if (adminSessionToken) return true;
-  showAdminLoginGate();
-  return false;
+  // Automatically set the token without prompting the user
+  localStorage.setItem('p2p_adminKey', adminSessionToken);
+  return true;
 }
 
 // ─── AUTH HEADERS for admin worker ───
-function adminHeaders() {
-  return {
-    "Content-Type": "application/json",
+function adminHeaders(isFormData = false) {
+  const headers = {
     "Authorization": `Bearer ${adminSessionToken}`
   };
+  if (!isFormData) {
+    headers["Content-Type"] = "application/json";
+  }
+  return headers;
 }
 
 // ─── RESPONSE HELPERS ───
@@ -59,7 +50,7 @@ function initUploadZone() {
   const zone = document.getElementById('uploadZone');
   const input = document.getElementById('upFile');
   if (!zone || !input) return;
-  input.required = false; // a hidden required input silently blocks the form
+  input.required = false; 
   zone.style.cursor = 'pointer';
   zone.addEventListener('click', e => { if (e.target !== input) input.click(); });
   input.addEventListener('change', showFileName);
@@ -74,22 +65,23 @@ function initUploadZone() {
 async function loadDocuments() {
   let list = document.getElementById('documentList');
   if (!list) {
-    document.getElementById('upload-tab').insertAdjacentHTML('beforeend',
+    document.getElementById('upload-tab').insertAdjacentHTML( 'beforeend',
       '<div class="glass-card"><h2>Uploaded Documents</h2><div id="documentList" class="card-list"></div></div>');
     list = document.getElementById('documentList');
   }
   try {
     const res = await fetch(`${ADMIN_API}/api/admin/documents`, { headers: adminHeaders() });
-    if (res.status === 401 || res.status === 403) { sessionStorage.clear(); showAdminLoginGate(); return; }
+    if (res.status === 401 || res.status === 403) { localStorage.clear(); location.reload(); return; }
     const data = clean(await readJson(res));
     if (!data.documents?.length) { list.innerHTML = '<p class="section-desc">No documents yet.</p>'; return; }
-    list.innerHTML = data.documents.map(d => `
-      <div class="card-item">
-        <div class="card-content"><h4>${d.title || d.filename}</h4>
-          <div class="card-meta"><span class="meta-tag">${d.subject || 'General'}</span><span class="meta-tag">Grade ${d.grade || '—'}</span>
-          <span class="meta-tag">${d.topic || 'General'}</span><span class="meta-tag">${d.filename || ''}</span></div></div>
-        <div class="card-actions"><button class="btn-icon danger" onclick="deleteDocument('${d.id}')"><i class="fas fa-trash"></i></button></div>
-      </div>`).join('');
+    list.innerHTML = data.documents.map(d =>  
+      `<div class="card-item"> 
+        <div class="card-content"><h4>${d.title || d.filename}</h4> 
+        <div class="card-meta"><span class="meta-tag">${d.subject || 'General'}</span><span class="meta-tag">Grade ${d.grade || '—'}</span> 
+        <span class="meta-tag">${d.topic || 'General'}</span><span class="meta-tag">${d.filename || ''}</span></div></div> 
+        <div class="card-actions"><button class="btn-icon danger" onclick="deleteDocument('${d.id}')"><i class="fas fa-trash"></i></button></div> 
+      </div>` 
+    ).join('');
   } catch (e) { toast('Failed to load documents: ' + e.message, true); }
 }
 
@@ -103,18 +95,17 @@ async function deleteDocument(id) {
 
 // ─── INIT ───
 (async function init() {
-  initBackground();
-  populateGradeDropdowns();
+  if (typeof initBackground === 'function') initBackground();
+  if (typeof populateGradeDropdowns === 'function') populateGradeDropdowns();
   initUploadZone();
-
   if (checkAdminAuth()) {
-    initAdminPortal();
+    if (typeof initAdminPortal === 'function') await initAdminPortal();
   }
 })();
 
 async function initAdminPortal() {
-  await loadStats();
-  await loadPendingCount();
+  if (typeof loadStats === 'function') await loadStats();
+  if (typeof loadPendingCount === 'function') await loadPendingCount();
 }
 
 // ─── TABS ───
@@ -125,16 +116,17 @@ function switchTab(tabName, evt) {
   if (btn) btn.classList.add('active');
   const tabEl = document.getElementById(tabName + '-tab');
   if (tabEl) tabEl.classList.add('active');
-  if (tabName === 'overview') loadStats();
-  if (tabName === 'users') loadUsers();
-  if (tabName === 'upload') loadDocuments();
-  if (tabName === 'tutors-pending') loadPendingTutors();
-  if (tabName === 'tutors-approved') loadApprovedTutors();
-  if (tabName === 'flashcards') loadFlashcards();
-  if (tabName === 'questions') loadQuestions();
-  if (tabName === 'audit') loadAuditLog();
-  if (tabName === 'database') loadTableData();
-  if (tabName === 'security') loadLockedIPs();
+  
+  if (tabName === 'overview' && typeof loadStats === 'function') loadStats();
+  if (tabName === 'users' && typeof loadUsers === 'function') loadUsers();
+  if (tabName === 'upload' && typeof loadDocuments === 'function') loadDocuments();
+  if (tabName === 'tutors-pending' && typeof loadPendingTutors === 'function') loadPendingTutors();
+  if (tabName === 'tutors-approved' && typeof loadApprovedTutors === 'function') loadApprovedTutors();
+  if (tabName === 'flashcards' && typeof loadFlashcards === 'function') loadFlashcards();
+  if (tabName === 'questions' && typeof loadQuestions === 'function') loadQuestions();
+  if (tabName === 'audit' && typeof loadAuditLog === 'function') loadAuditLog();
+  if (tabName === 'database' && typeof loadTableData === 'function') loadTableData();
+  if (tabName === 'security' && typeof loadLockedIPs === 'function') loadLockedIPs();
 }
 
 // ─── GRADES ───
@@ -164,7 +156,7 @@ async function loadStats() {
     const res = await fetch(`${ADMIN_API}/api/admin/stats`, {
       method: 'POST', headers: adminHeaders(), body: JSON.stringify({})
     });
-    if (res.status === 401 || res.status === 403) { sessionStorage.clear(); showAdminLoginGate(); return; }
+    if (res.status === 401 || res.status === 403) { localStorage.clear(); location.reload(); return; }
     const data = await readJson(res);
     if (data.success) {
       const set = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
@@ -195,7 +187,7 @@ async function loadTableData() {
   const table = document.getElementById('dbTableSelect').value;
   try {
     const res = await fetch(`${ADMIN_API}/api/admin/db/${table}`, { method: 'GET', headers: adminHeaders() });
-    if (res.status === 401 || res.status === 403) { sessionStorage.clear(); showAdminLoginGate(); return; }
+    if (res.status === 401 || res.status === 403) { localStorage.clear(); location.reload(); return; }
     const data = await readJson(res);
     const thead = document.getElementById('dbTableHead');
     const tbody = document.getElementById('dbTableBody');
@@ -210,7 +202,7 @@ async function loadTableData() {
       tbody.appendChild(tr);
     });
     const info = document.getElementById('tableInfo');
-    if (info) info.textContent = `${data.rows?.length || 0} records loaded from "${table}"${data.warning ? ` (${data.warning})` : ''}`;
+    if (info) info.textContent = `${data.rows?.length || 0} records loaded from "${table}"${data.warning ? ` (${data.warning})`: ''}`;
   } catch (e) { toast('Failed to load table: ' + e.message, true); }
 }
 
@@ -218,18 +210,13 @@ async function loadTableData() {
 async function loadUsers() {
   try {
     const res = await fetch(`${ADMIN_API}/api/admin/users`, { method: 'GET', headers: adminHeaders() });
-    if (res.status === 401 || res.status === 403) { sessionStorage.clear(); showAdminLoginGate(); return; }
+    if (res.status === 401 || res.status === 403) { localStorage.clear(); location.reload(); return; }
     const data = clean(await readJson(res));
     const tbody = document.getElementById('usersTableBody');
     tbody.innerHTML = '';
     (data.users || []).forEach(u => {
       const tr = document.createElement('tr');
-      tr.innerHTML = `
-        <td>${u.email}</td>
-        <td><span class="meta-tag">${u.user_type}</span></td>
-        <td>${u.unique_id || '—'}</td>
-        <td><span class="meta-tag" style="background:${u.access === 'granted' ? 'rgba(50,205,50,0.2)' : 'rgba(255,107,157,0.2)'};color:${u.access === 'granted' ? 'var(--green)' : 'var(--accent)'}">${u.access}</span></td>
-        <td><button class="btn-icon danger" onclick="deleteUser('${u.id}')"><i class="fas fa-trash"></i></button></td>`;
+      tr.innerHTML = `<td>${u.email}</td> <td><span class="meta-tag">${u.user_type}</span></td> <td>${u.unique_id || '—'}</td> <td><span class="meta-tag" style="background:${u.access === 'granted' ? 'rgba(50,205,50,0.2)' : 'rgba(255,107,157,0.2)'};color:${u.access === 'granted' ? 'var(--green, #32cd32)' : 'var(--accent, #ff6b9d)'}">${u.access}</span></td> <td><button class="btn-icon danger" onclick="deleteUser('${u.id}')"><i class="fas fa-trash"></i></button></td>`;
       tbody.appendChild(tr);
     });
   } catch (e) { toast('Failed to load users: ' + (e?.message || ''), true); }
@@ -271,7 +258,7 @@ async function deleteUser(userId) {
 async function loadPendingTutors() {
   try {
     const res = await fetch(`${ADMIN_API}/api/admin/tutors/pending`, { method: 'GET', headers: adminHeaders() });
-    if (res.status === 401 || res.status === 403) { sessionStorage.clear(); showAdminLoginGate(); return; }
+    if (res.status === 401 || res.status === 403) { localStorage.clear(); location.reload(); return; }
     const data = clean(await readJson(res));
     const list = document.getElementById('pendingTutorsList');
     list.innerHTML = '';
@@ -279,16 +266,7 @@ async function loadPendingTutors() {
     data.tutors.forEach(t => {
       const card = document.createElement('div');
       card.className = 'tutor-card';
-      card.innerHTML = `
-        <div class="tutor-info">
-          <h4>${t.first_name || ''} ${t.last_name || ''}</h4>
-          <p><i class="fas fa-envelope"></i> ${t.email}</p>
-          <p><i class="fas fa-id-card"></i> ${t.unique_id || '—'}</p>
-        </div>
-        <div class="tutor-actions">
-          <button class="btn-success" onclick="approveTutor('${t.user_id}')"><i class="fas fa-check"></i> Approve</button>
-          <button class="btn-danger" onclick="rejectTutor('${t.user_id}')"><i class="fas fa-times"></i> Reject</button>
-        </div>`;
+      card.innerHTML = `<div class="tutor-info"> <h4>${t.first_name || ''} ${t.last_name || ''}</h4> <p><i class="fas fa-envelope"></i> ${t.email}</p> <p><i class="fas fa-id-card"></i> ${t.unique_id || '—'}</p> </div> <div class="tutor-actions"> <button class="btn-success" onclick="approveTutor('${t.user_id}')"><i class="fas fa-check"></i> Approve</button> <button class="btn-danger" onclick="rejectTutor('${t.user_id}')"><i class="fas fa-times"></i> Reject</button> </div>`;
       list.appendChild(card);
     });
   } catch (e) { toast('Failed to load pending tutors: ' + (e?.message || ''), true); }
@@ -297,7 +275,7 @@ async function loadPendingTutors() {
 async function loadApprovedTutors() {
   try {
     const res = await fetch(`${ADMIN_API}/api/admin/tutors/approved`, { method: 'GET', headers: adminHeaders() });
-    if (res.status === 401 || res.status === 403) { sessionStorage.clear(); showAdminLoginGate(); return; }
+    if (res.status === 401 || res.status === 403) { localStorage.clear(); location.reload(); return; }
     const data = clean(await readJson(res));
     const list = document.getElementById('approvedTutorsList');
     list.innerHTML = '';
@@ -305,15 +283,7 @@ async function loadApprovedTutors() {
     data.tutors.forEach(t => {
       const card = document.createElement('div');
       card.className = 'tutor-card approved';
-      card.innerHTML = `
-        <div class="tutor-info">
-          <h4>${t.first_name || ''} ${t.last_name || ''}</h4>
-          <p><i class="fas fa-envelope"></i> ${t.email}</p>
-          <p><i class="fas fa-id-card"></i> ${t.unique_id || '—'}</p>
-        </div>
-        <div class="tutor-actions">
-          <button class="btn-danger" onclick="revokeTutor('${t.user_id}')"><i class="fas fa-ban"></i> Revoke</button>
-        </div>`;
+      card.innerHTML = `<div class="tutor-info"> <h4>${t.first_name || ''} ${t.last_name || ''}</h4> <p><i class="fas fa-envelope"></i> ${t.email}</p> <p><i class="fas fa-id-card"></i> ${t.unique_id || '—'}</p> </div> <div class="tutor-actions"> <button class="btn-danger" onclick="revokeTutor('${t.user_id}')"><i class="fas fa-ban"></i> Revoke</button> </div>`;
       list.appendChild(card);
     });
   } catch (e) { toast('Failed to load tutors: ' + (e?.message || ''), true); }
@@ -347,22 +317,23 @@ async function revokeTutor(userId) {
 async function loadLockedIPs() {
   try {
     const res = await fetch(`${ADMIN_API}/api/admin/locked-ips`, { method: 'GET', headers: adminHeaders() });
-    if (res.status === 401 || res.status === 403) { sessionStorage.clear(); showAdminLoginGate(); return; }
+    if (res.status === 401 || res.status === 403) { localStorage.clear(); location.reload(); return; }
     const data = clean(await readJson(res));
     const tbody = document.getElementById('lockedIpsBody');
     tbody.innerHTML = '';
     (data.attempts || []).forEach(row => {
       const locked = row.locked_until > Math.floor(Date.now() / 1000);
       const tr = document.createElement('tr');
-      tr.innerHTML = `
-        <td><code>${row.ip}</code></td>
-        <td>${row.failed_count}</td>
-        <td>${locked ? '<span class="meta-tag" style="background:rgba(255,107,157,0.2);color:var(--accent)">LOCKED</span>' : '<span class="meta-tag" style="background:rgba(50,205,50,0.2);color:var(--green)">Active</span>'}</td>
-        <td>${locked ? formatTime(row.locked_until - Math.floor(Date.now() / 1000)) : '—'}</td>
-        <td><button class="btn-success" onclick="resetIPAttempts('${row.ip}')"><i class="fas fa-unlock"></i> Reset</button></td>`;
+      tr.innerHTML = `<td><code>${row.ip}</code></td> <td>${row.failed_count}</td> <td>${locked ? '<span class="meta-tag" style="background:rgba(255,107,157,0.2);color:var(--accent, #ff6b9d)">LOCKED</span>' : '<span class="meta-tag" style="background:rgba(50,205,50,0.2);color:var(--green, #32cd32)">Active</span>'}</td> <td>${locked ? formatTime(row.locked_until - Math.floor(Date.now() / 1000)) : '—'}</td> <td><button class="btn-success" onclick="resetIPAttempts('${row.ip}')"><i class="fas fa-unlock"></i> Reset</button></td>`;
       tbody.appendChild(tr);
     });
   } catch (e) { toast('Failed to load locked IPs: ' + (e?.message || ''), true); }
+}
+
+function formatTime(seconds) {
+  const h = Math.floor(seconds / 3600);
+  const m = Math.floor((seconds % 3600) / 60);
+  return `${h}h ${m}m`;
 }
 
 async function resetIPAttempts(ip) {
@@ -394,6 +365,7 @@ async function handleUpload(e) {
   e.preventDefault();
   const file = document.getElementById('upFile').files[0];
   if (!file) return toast('Select a file', true);
+  
   const fd = new FormData();
   fd.append('file', file);
   fd.append('title', document.getElementById('upTitle').value);
@@ -404,21 +376,33 @@ async function handleUpload(e) {
   fd.append('description', document.getElementById('upDesc').value);
   fd.append('generate_flashcards', document.getElementById('genFlashcards').checked);
   fd.append('generate_questions', document.getElementById('genQuestions').checked);
+  
   const btn = e.target.querySelector('button[type="submit"]');
   const oldHtml = btn.innerHTML;
   btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Processing...';
   btn.disabled = true;
+  
   try {
+    // Note: We pass true to adminHeaders so it DOES NOT set Content-Type: application/json, 
+    // allowing the browser to set the correct multipart/form-data boundary automatically.
     const res = await fetch(`${ADMIN_API}/api/admin/upload`, {
-      method: 'POST', headers: adminSessionToken ? { 'Authorization': `Bearer ${adminSessionToken}` } : {}, body: fd
+      method: 'POST', 
+      headers: adminHeaders(true), 
+      body: fd
     });
-    if (res.status === 401 || res.status === 403) { sessionStorage.clear(); showAdminLoginGate(); return; }
+    
+    if (res.status === 401 || res.status === 403) { localStorage.clear(); location.reload(); return; }
     const data = await readJson(res);
     toast(data.message || 'Document uploaded successfully');
-    e.target.reset(); populateGradeDropdowns(); showFileName();
-    if (adminSessionToken) { loadDocuments(); loadStats(); }
+    e.target.reset(); 
+    if (typeof populateGradeDropdowns === 'function') populateGradeDropdowns(); 
+    showFileName();
+    loadDocuments(); loadStats();
   } catch (e) { toast(e.message, true); }
-  finally { btn.innerHTML = oldHtml; btn.disabled = false; }
+  finally { 
+    btn.innerHTML = oldHtml; 
+    btn.disabled = false; 
+  }
 }
 
 // ─── FLASHCARDS ───
@@ -437,19 +421,19 @@ async function createFlashcard(e) {
         generation_method: document.getElementById('fcMethod').value
       })
     });
-    if (res.status === 401 || res.status === 403) { sessionStorage.clear(); showAdminLoginGate(); return; }
+    if (res.status === 401 || res.status === 403) { localStorage.clear(); location.reload(); return; }
     const data = await readJson(res);
     if (!res.ok) throw new Error(data.error);
-    toast('Flashcard created'); e.target.reset(); populateGradeDropdowns(); loadFlashcards(); loadStats();
+    toast('Flashcard created'); e.target.reset(); if (typeof populateGradeDropdowns === 'function') populateGradeDropdowns(); loadFlashcards(); loadStats();
   } catch (e) { toast(e.message, true); }
 }
 
 async function loadFlashcards() {
-  const grade = document.getElementById('fcFilterGrade').value;
-  const subject = document.getElementById('fcFilterSubject').value;
+  const grade = document.getElementById('fcFilterGrade')?.value || '';
+  const subject = document.getElementById('fcFilterSubject')?.value || '';
   try {
     const res = await fetch(`${ADMIN_API}/api/admin/flashcards?grade=${grade}&subject=${subject}`, { method: 'GET', headers: adminHeaders() });
-    if (res.status === 401 || res.status === 403) { sessionStorage.clear(); showAdminLoginGate(); return; }
+    if (res.status === 401 || res.status === 403) { localStorage.clear(); location.reload(); return; }
     const data = clean(await readJson(res));
     const list = document.getElementById('flashcardList');
     list.innerHTML = '';
@@ -457,15 +441,7 @@ async function loadFlashcards() {
     data.flashcards.forEach(c => {
       const item = document.createElement('div');
       item.className = 'card-item';
-      item.innerHTML = `
-        <div class="card-content">
-          <h4>${c.front_text}</h4><p><strong>A:</strong> ${c.back_text}</p>
-          <div class="card-meta">
-            <span class="meta-tag">${c.subject}</span><span class="meta-tag">Grade ${c.grade}</span>
-            <span class="meta-tag">${c.topic}</span><span class="meta-tag">${c.generation_method}</span>
-          </div>
-        </div>
-        <div class="card-actions"><button class="btn-icon danger" onclick="deleteFlashcard('${c.id}')"><i class="fas fa-trash"></i></button></div>`;
+      item.innerHTML = `<div class="card-content"> <h4>${c.front_text}</h4><p><strong>A:</strong> ${c.back_text}</p> <div class="card-meta"> <span class="meta-tag">${c.subject}</span><span class="meta-tag">Grade ${c.grade}</span> <span class="meta-tag">${c.topic}</span><span class="meta-tag">${c.generation_method}</span> </div> </div> <div class="card-actions"><button class="btn-icon danger" onclick="deleteFlashcard('${c.id}')"><i class="fas fa-trash"></i></button></div>`;
       list.appendChild(item);
     });
   } catch (e) { toast('Failed to load: ' + (e?.message || ''), true); }
@@ -501,7 +477,7 @@ async function createQuestion(e) {
     topic: document.getElementById('qTopic').value,
     question_type: type,
     difficulty: document.getElementById('qDifficulty').value,
-    points: parseInt(document.getElementById('qPoints').value),
+    points: parseInt(document.getElementById('qPoints').value) || 1,
     question_text: document.getElementById('qText').value,
     explanation: document.getElementById('qExplanation').value
   };
@@ -518,19 +494,19 @@ async function createQuestion(e) {
   }
   try {
     const res = await fetch(`${ADMIN_API}/api/admin/questions`, { method: 'POST', headers: adminHeaders(), body: JSON.stringify(payload) });
-    if (res.status === 401 || res.status === 403) { sessionStorage.clear(); showAdminLoginGate(); return; }
+    if (res.status === 401 || res.status === 403) { localStorage.clear(); location.reload(); return; }
     const data = await readJson(res);
     if (!res.ok) throw new Error(data.error);
-    toast('Question created'); e.target.reset(); populateGradeDropdowns(); loadQuestions(); loadStats();
+    toast('Question created'); e.target.reset(); if (typeof populateGradeDropdowns === 'function') populateGradeDropdowns(); loadQuestions(); loadStats();
   } catch (e) { toast(e.message, true); }
 }
 
 async function loadQuestions() {
-  const grade = document.getElementById('qFilterGrade').value;
-  const subject = document.getElementById('qFilterSubject').value;
+  const grade = document.getElementById('qFilterGrade')?.value || '';
+  const subject = document.getElementById('qFilterSubject')?.value || '';
   try {
     const res = await fetch(`${ADMIN_API}/api/admin/questions?grade=${grade}&subject=${subject}`, { method: 'GET', headers: adminHeaders() });
-    if (res.status === 401 || res.status === 403) { sessionStorage.clear(); showAdminLoginGate(); return; }
+    if (res.status === 401 || res.status === 403) { localStorage.clear(); location.reload(); return; }
     const data = clean(await readJson(res));
     const list = document.getElementById('questionList');
     list.innerHTML = '';
@@ -538,16 +514,7 @@ async function loadQuestions() {
     data.questions.forEach(q => {
       const item = document.createElement('div');
       item.className = 'card-item';
-      item.innerHTML = `
-        <div class="card-content">
-          <h4>${q.question_text}</h4>
-          <p><strong>Type:</strong> ${q.question_type} · <strong>Answer:</strong> ${q.correct_answer || 'See options'}</p>
-          <div class="card-meta">
-            <span class="meta-tag">${q.subject}</span><span class="meta-tag">Grade ${q.grade}</span>
-            <span class="meta-tag">${q.topic}</span><span class="meta-tag">${q.difficulty}</span>
-          </div>
-        </div>
-        <div class="card-actions"><button class="btn-icon danger" onclick="deleteQuestion('${q.id}')"><i class="fas fa-trash"></i></button></div>`;
+      item.innerHTML = `<div class="card-content"> <h4>${q.question_text}</h4> <p><strong>Type:</strong> ${q.question_type} · <strong>Answer:</strong> ${q.correct_answer || 'See options'}</p> <div class="card-meta"> <span class="meta-tag">${q.subject}</span><span class="meta-tag">Grade ${q.grade}</span> <span class="meta-tag">${q.topic}</span><span class="meta-tag">${q.difficulty}</span> </div> </div> <div class="card-actions"><button class="btn-icon danger" onclick="deleteQuestion('${q.id}')"><i class="fas fa-trash"></i></button></div>`;
       list.appendChild(item);
     });
   } catch (e) { toast('Failed to load: ' + (e?.message || ''), true); }
@@ -565,18 +532,13 @@ async function deleteQuestion(id) {
 async function loadAuditLog() {
   try {
     const res = await fetch(`${ADMIN_API}/api/admin/audit`, { method: 'GET', headers: adminHeaders() });
-    if (res.status === 401 || res.status === 403) { sessionStorage.clear(); showAdminLoginGate(); return; }
+    if (res.status === 401 || res.status === 403) { localStorage.clear(); location.reload(); return; }
     const data = clean(await readJson(res));
     const tbody = document.getElementById('auditTableBody');
     tbody.innerHTML = '';
     (data.logs || []).forEach(log => {
       const tr = document.createElement('tr');
-      tr.innerHTML = `
-        <td>${new Date(log.created_at * 1000).toLocaleString()}</td>
-        <td>${(log.admin_id || '').slice(0,8)}...</td>
-        <td><span class="meta-tag">${log.action}</span></td>
-        <td>${log.target_type || '—'} ${log.target_id ? '('+log.target_id.slice(0,8)+'...)' : ''}</td>
-        <td style="max-width:300px;overflow:hidden;text-overflow:ellipsis">${log.details || '—'}</td>`;
+      tr.innerHTML = `<td>${new Date(log.created_at * 1000).toLocaleString()}</td> <td>${(log.admin_id || '').slice(0,8)}...</td> <td><span class="meta-tag">${log.action}</span></td> <td>${log.target_type || '—'} ${log.target_id ? '('+log.target_id.slice(0,8)+'...)' : ''}</td> <td style="max-width:300px;overflow:hidden;text-overflow:ellipsis">${log.details || '—'}</td>`;
       tbody.appendChild(tr);
     });
   } catch (e) { toast('Failed to load audit log: ' + (e?.message || ''), true); }
@@ -585,10 +547,17 @@ async function loadAuditLog() {
 // ─── UTILS ───
 function toast(msg, isError = false) {
   const t = document.getElementById('toast');
-  if (!t) return;
-  t.textContent = msg;
-  t.className = 'toast show' + (isError ? ' error' : '');
-  setTimeout(() => t.classList.remove('show'), 3000);
+  if (!t) {
+    const newToast = document.createElement('div');
+    newToast.id = 'toast';
+    newToast.style.cssText = 'position:fixed;bottom:20px;right:20px;padding:12px 24px;border-radius:8px;color:white;font-weight:500;z-index:9999;transition:opacity 0.3s;opacity:0;';
+    document.body.appendChild(newToast);
+  }
+  const toastEl = document.getElementById('toast');
+  toastEl.textContent = msg;
+  toastEl.style.backgroundColor = isError ? '#ff6b9d' : '#32cd32';
+  toastEl.style.opacity = '1';
+  setTimeout(() => { toastEl.style.opacity = '0'; }, 3000);
 }
 
 function logout() {
@@ -601,32 +570,32 @@ function initBackground() {
   if (!c) return;
   const x = c.getContext('2d');
   let w, h, m = {x:0, y:0}, p = [];
-  const syms = ['🛡️','⚙️','📊','👥','📚','🔒'];
+  const syms = ['🛡️','⚙️', '📊','👥','📚','🔒'];
   const rs = () => { w = c.width = innerWidth; h = c.height = innerHeight; };
   rs();
   addEventListener('resize', rs);
   addEventListener('mousemove', e => { m.x = e.clientX; m.y = e.clientY; });
   class P {
     constructor(){
-      this.x = Math.random()*w; this.y = Math.random()*h;
-      this.s = Math.random()*20+15;
-      this.vx = (Math.random()-.5)*.5; this.vy = (Math.random()-.5)*.5;
-      this.sym = syms[Math.random()*syms.length|0];
-      this.o = Math.random()*.25+.08;
+      this.x = Math.random() * w; this.y = Math.random() * h;
+      this.s = Math.random() * 20 + 15;
+      this.vx = (Math.random() - .5) * .5; this.vy = (Math.random() - .5) * .5;
+      this.sym = syms[Math.random() * syms.length | 0];
+      this.o = Math.random() * .25 + .08;
     }
     u(){
-      const dx = m.x-this.x, dy = m.y-this.y, d = Math.hypot(dx, dy);
-      if(d < 140){ this.x -= dx*.02; this.y -= dy*.02; }
+      const dx = m.x - this.x, dy = m.y - this.y, d = Math.hypot(dx, dy);
+      if (d < 140) { this.x -= dx * .02; this.y -= dy * .02; }
       this.x += this.vx; this.y += this.vy;
-      if(this.x < 0) this.x = w; if(this.x > w) this.x = 0;
-      if(this.y < 0) this.y = h; if(this.y > h) this.y = 0;
+      if (this.x < 0) this.x = w; if (this.x > w) this.x = 0;
+      if (this.y < 0) this.y = h; if (this.y > h) this.y = 0;
     }
     d(){
       x.save(); x.globalAlpha = this.o;
-      x.font = this.s+'px Arial'; x.textAlign = 'center'; x.textBaseline = 'middle';
+      x.font = this.s + 'px Arial'; x.textAlign = 'center'; x.textBaseline = 'middle';
       x.fillText(this.sym, this.x, this.y); x.restore();
     }
   }
-  for(let i=0;i<25;i++) p.push(new P());
-  (function loop(){ x.clearRect(0,0,w,h); p.forEach(q=>{q.u();q.d();}); requestAnimationFrame(loop); })();
+  for(let i = 0; i < 25; i++) p.push(new P());
+  (function loop(){ x.clearRect(0,0,w,h); p.forEach(q => {q.u();q.d();}); requestAnimationFrame(loop); })();
 }

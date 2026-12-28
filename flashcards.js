@@ -1,6 +1,5 @@
 // ============================================================
 // PEER-2-Peer PRO | Flashcard Hub Frontend — PUBLIC MODE
-// No login, no user-type checks. Works from any portal.
 // ============================================================
 
 const API_BASE = "https://p2p-flashcard-worker.buhle-1ce.workers.dev"; // UPDATE THIS
@@ -33,7 +32,6 @@ function populateGrades(ids) {
   });
 }
 
-// No auth headers at all — every request is anonymous.
 async function api(path, options = {}) {
   const r = await fetch(API_BASE + path, options);
   const d = await r.json().catch(() => ({}));

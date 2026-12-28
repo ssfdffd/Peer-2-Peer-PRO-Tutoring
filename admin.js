@@ -3,81 +3,27 @@
 // Credentials are NEVER in this file. Auth via session token.
 // ============================================================
 
-const AUTH_API = "https://auth.peer-2-peer.co.za";
 const ADMIN_API = "https://p2p-admin-worker.buhle-1ce.workers.dev";
 
 let adminSessionToken = null;
 
 // ─── AUTH GATE ───
-function checkAdminAuth() {
-  adminSessionToken = sessionStorage.getItem("p2p_sessionToken");
-  const role = sessionStorage.getItem("p2p_role");
-  if (!adminSessionToken || role !== "admin") {
-    showAdminLoginGate();
-    return false;
-  }
-  hideAdminLoginGate();
-  return true;
-}
+// No login page: the admin key is asked for once and remembered in this browser
+let keyAsked = false;
 
 function showAdminLoginGate() {
-  document.getElementById("adminLoginGate").style.display = "flex";
-  document.querySelector(".admin-layout").style.display = "none";
+  if (keyAsked) return;
+  keyAsked = true;
+  localStorage.removeItem('p2p_adminKey');
+  const key = prompt('Admin key');
+  if (key) { localStorage.setItem('p2p_adminKey', key.trim()); location.reload(); }
 }
 
-function hideAdminLoginGate() {
-  const gate = document.getElementById("adminLoginGate");
-  if (gate) gate.style.display = "none";
-  document.querySelector(".admin-layout").style.display = "";
-}
-
-async function handleAdminLogin(event) {
-  event.preventDefault();
-  const email = document.getElementById("adminLoginEmail").value.trim();
-  const password = document.getElementById("adminLoginPassword").value;
-  const btn = event.target.querySelector('button[type="submit"]');
-  const errEl = document.getElementById("adminLoginError");
-  btn.disabled = true;
-  btn.textContent = "Verifying...";
-  errEl.textContent = "";
-
-  try {
-    const res = await fetch(`${AUTH_API}/api/login`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ identifier: email, password })
-    });
-    const data = await res.json();
-
-    if (res.status === 429) {
-      errEl.textContent = data.error || "Too many attempts. Try again later.";
-      return;
-    }
-    if (!res.ok || !data.success) {
-      errEl.textContent = data.error || "Invalid credentials.";
-      return;
-    }
-    if (data.role !== "admin") {
-      errEl.textContent = "This account is not an administrator.";
-      return;
-    }
-
-    // Store session
-    sessionStorage.setItem("p2p_sessionToken", data.sessionToken);
-    sessionStorage.setItem("p2p_role", "admin");
-    sessionStorage.setItem("p2p_email", data.email);
-    sessionStorage.setItem("p2p_name", data.name);
-    adminSessionToken = data.sessionToken;
-
-    document.querySelector('.sidebar').style.display = '';
-    hideAdminLoginGate();
-    initAdminPortal();
-  } catch (e) {
-    errEl.textContent = "Connection error. Check your network.";
-  } finally {
-    btn.disabled = false;
-    btn.textContent = "Login";
-  }
+function checkAdminAuth() {
+  adminSessionToken = localStorage.getItem('p2p_adminKey');
+  if (adminSessionToken) return true;
+  showAdminLoginGate();
+  return false;
 }
 
 // ─── AUTH HEADERS for admin worker ───
@@ -155,55 +101,11 @@ async function deleteDocument(id) {
   } catch (e) { toast('Failed: ' + e.message, true); }
 }
 
-// ─── UPLOAD WITHOUT LOGIN ───
-function startUploadOnly() {
-  hideAdminLoginGate();
-  document.querySelector('.sidebar').style.display = 'none';
-  document.querySelectorAll('.tab-content').forEach(t => t.classList.toggle('active', t.id === 'upload-tab'));
-}
-
-function addUploadOnlyButton() {
-  const form = document.getElementById('adminLoginForm');
-  if (!form) return;
-  const btn = document.createElement('button');
-  btn.type = 'button';
-  btn.className = 'gate-submit';
-  btn.style.marginTop = '10px';
-  btn.textContent = 'Upload a document without logging in';
-  btn.addEventListener('click', startUploadOnly);
-  form.appendChild(btn);
-}
-
 // ─── INIT ───
 (async function init() {
   initBackground();
   populateGradeDropdowns();
   initUploadZone();
-  addUploadOnlyButton();
-
-  // Bind admin login form
-  document.getElementById("adminLoginForm")?.addEventListener("submit", handleAdminLogin);
-
-  // Show/hide toggle on admin login password
-  document.querySelectorAll("#adminLoginGate .toggle-password").forEach(btn => {
-    btn.addEventListener("click", () => {
-      const wrapper = btn.closest(".password-wrapper");
-      const input = wrapper.querySelector("input");
-      const eye = btn.querySelector(".icon-eye");
-      const eyeOff = btn.querySelector(".icon-eye-off");
-      if (input.type === "password") {
-        input.type = "text";
-        btn.classList.add("active");
-        if (eye) eye.style.display = "none";
-        if (eyeOff) eyeOff.style.display = "block";
-      } else {
-        input.type = "password";
-        btn.classList.remove("active");
-        if (eye) eye.style.display = "block";
-        if (eyeOff) eyeOff.style.display = "none";
-      }
-    });
-  });
 
   if (checkAdminAuth()) {
     initAdminPortal();
@@ -444,7 +346,7 @@ async function revokeTutor(userId) {
 // ─── SECURITY: LOCKED IPs ───
 async function loadLockedIPs() {
   try {
-    const res = await fetch(`${AUTH_API}/api/admin/locked-ips`, { method: 'GET', headers: adminHeaders() });
+    const res = await fetch(`${ADMIN_API}/api/admin/locked-ips`, { method: 'GET', headers: adminHeaders() });
     if (res.status === 401 || res.status === 403) { sessionStorage.clear(); showAdminLoginGate(); return; }
     const data = clean(await readJson(res));
     const tbody = document.getElementById('lockedIpsBody');
@@ -466,7 +368,7 @@ async function loadLockedIPs() {
 async function resetIPAttempts(ip) {
   if (!confirm(`Reset login attempts for ${ip}?`)) return;
   try {
-    const res = await fetch(`${AUTH_API}/api/admin/reset-attempts`, {
+    const res = await fetch(`${ADMIN_API}/api/admin/reset-attempts`, {
       method: 'POST', headers: adminHeaders(), body: JSON.stringify({ ip })
     });
     const data = await readJson(res);
@@ -478,7 +380,7 @@ async function resetIPAttempts(ip) {
 async function resetAllAttempts() {
   if (!confirm('Reset ALL login attempt counters? This unlocks every IP.')) return;
   try {
-    const res = await fetch(`${AUTH_API}/api/admin/reset-attempts`, {
+    const res = await fetch(`${ADMIN_API}/api/admin/reset-attempts`, {
       method: 'POST', headers: adminHeaders(), body: JSON.stringify({ ip: 'all' })
     });
     const data = await readJson(res);
@@ -690,17 +592,8 @@ function toast(msg, isError = false) {
 }
 
 function logout() {
-  const token = sessionStorage.getItem("p2p_sessionToken");
-  const email = sessionStorage.getItem("p2p_email");
-  if (token) {
-    fetch(`${AUTH_API}/api/logout`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
-      body: JSON.stringify({ email, sessionToken: token })
-    }).catch(() => {});
-  }
-  sessionStorage.clear();
-  window.location.href = 'login.html';
+  localStorage.removeItem('p2p_adminKey');
+  location.reload();
 }
 
 function initBackground() {

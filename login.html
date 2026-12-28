@@ -6,32 +6,76 @@
   <meta http-equiv="Content-Security-Policy"
       content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://auth.peer-2-peer.co.za; form-action 'self'; base-uri 'self'; frame-ancestors 'none'">
   <title>Peer-2-Peer PRO | Login & Register</title>
-  
-  <!-- FIX 1: Added Favicon Link -->
+
   <link rel="icon" type="image/png" href="favicon-32x32.png">
   <link rel="stylesheet" href="login.css">
-  
-  <!-- FIX 2: Added styles to ensure the logo image and text align perfectly -->
+
   <style>
+    /* Logo alignment */
     .logo {
       display: flex;
       align-items: center;
       gap: 8px;
       text-decoration: none;
       font-weight: 800;
-      color: inherit; 
+      color: inherit;
     }
-    .logo img {
-      display: block;
+    .logo img { display: block; }
+    .logo .pro-text { color: #32cd32; }
+
+    /* ─── Password show/hide toggle ─── */
+    .password-wrapper {
+      position: relative;
+      display: flex;
+      align-items: center;
     }
-    .logo .pro-text {
-      color: #32cd32; /* Matches your brand's pro-green */
+    .password-wrapper input {
+      width: 100%;
+      padding-right: 48px;
+    }
+    .toggle-password {
+      position: absolute;
+      right: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      background: none;
+      border: none;
+      cursor: pointer;
+      color: #94a3b8;
+      padding: 4px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: color 0.2s;
+    }
+    .toggle-password:hover,
+    .toggle-password.active { color: #32cd32; }
+
+    /* ─── Lockout / delay countdown banner ─── */
+    .lockout-banner {
+      background: #fef2f2;
+      border: 1px solid #fecaca;
+      border-radius: 8px;
+      padding: 14px 18px;
+      margin: 12px 0;
+      color: #991b1b;
+      font-size: 14px;
+      display: none;
+      align-items: center;
+      gap: 10px;
+    }
+    .lockout-banner.visible { display: flex; }
+    .lockout-banner .countdown {
+      font-weight: 700;
+      font-size: 18px;
+      color: #dc2626;
+      min-width: 60px;
+      text-align: right;
     }
   </style>
 </head>
 <body>
 
-  <!-- FIX 3: Updated navbar logo structure to include the image and proper span wrapping -->
   <nav id="navbar">
     <a href="index.html" class="logo">
       <img src="favicon.ico" alt="Brand Logo" width="32" height="32">
@@ -66,7 +110,13 @@
         </div>
         <div class="input-group">
           <label>Password</label>
-          <input type="password" name="password" required placeholder="••••••••" autocomplete="current-password">
+          <div class="password-wrapper">
+            <input type="password" name="password" required placeholder="••••••••" autocomplete="current-password">
+            <button type="button" class="toggle-password" aria-label="Show or hide password" title="Show/Hide">
+              <svg class="icon-eye" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+              <svg class="icon-eye-off" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" style="display:none"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>
+            </button>
+          </div>
         </div>
         <div class="forgot-link"><a href="forgot-password.html">Forgot Password?</a></div>
         <button type="submit" class="auth-btn login-btn">Login</button>
@@ -114,8 +164,26 @@
         <h3>Set Password</h3>
         <p class="pwd-hint">Must be 10+ chars, 2+ capital letters, 2+ numbers, 1+ special character.</p>
         <div class="form-grid">
-          <div class="input-group"><label>Password</label><input type="password" id="stuPwd" name="password" required></div>
-          <div class="input-group"><label>Verify Password</label><input type="password" id="stuPwdVerify" name="passwordVerify" required></div>
+          <div class="input-group">
+            <label>Password</label>
+            <div class="password-wrapper">
+              <input type="password" id="stuPwd" name="password" required autocomplete="new-password">
+              <button type="button" class="toggle-password" aria-label="Show or hide password" title="Show/Hide">
+                <svg class="icon-eye" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                <svg class="icon-eye-off" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" style="display:none"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>
+              </button>
+            </div>
+          </div>
+          <div class="input-group">
+            <label>Verify Password</label>
+            <div class="password-wrapper">
+              <input type="password" id="stuPwdVerify" name="passwordVerify" required autocomplete="new-password">
+              <button type="button" class="toggle-password" aria-label="Show or hide password" title="Show/Hide">
+                <svg class="icon-eye" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                <svg class="icon-eye-off" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" style="display:none"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>
+              </button>
+            </div>
+          </div>
         </div>
         <p id="pwdError" class="error-msg"></p>
 
@@ -138,7 +206,13 @@
         </div>
         <div class="input-group">
           <label>Password</label>
-          <input type="password" name="password" required placeholder="••••••••" autocomplete="current-password">
+          <div class="password-wrapper">
+            <input type="password" name="password" required placeholder="••••••••" autocomplete="current-password">
+            <button type="button" class="toggle-password" aria-label="Show or hide password" title="Show/Hide">
+              <svg class="icon-eye" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+              <svg class="icon-eye-off" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" style="display:none"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>
+            </button>
+          </div>
         </div>
         <div class="forgot-link"><a href="forgot-password.html">Forgot Password?</a></div>
         <button type="submit" class="auth-btn login-btn">Login</button>
@@ -154,7 +228,16 @@
         </div>
         <div class="input-group"><label>Email Address</label><input type="email" name="email" required></div>
         <div class="input-group"><label>ID Number</label><input type="text" name="idNumber" required></div>
-        <div class="input-group"><label>Create Password</label><input type="password" name="password" required></div>
+        <div class="input-group">
+          <label>Create Password</label>
+          <div class="password-wrapper">
+            <input type="password" name="password" required autocomplete="new-password">
+            <button type="button" class="toggle-password" aria-label="Show or hide password" title="Show/Hide">
+              <svg class="icon-eye" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+              <svg class="icon-eye-off" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" style="display:none"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>
+            </button>
+          </div>
+        </div>
 
         <div class="input-group">
           <label>Employment Status</label>
@@ -226,7 +309,13 @@
         </div>
         <div class="input-group">
           <label>Password</label>
-          <input type="password" name="password" required placeholder="••••••••" autocomplete="current-password">
+          <div class="password-wrapper">
+            <input type="password" name="password" required placeholder="••••••••" autocomplete="current-password">
+            <button type="button" class="toggle-password" aria-label="Show or hide password" title="Show/Hide">
+              <svg class="icon-eye" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+              <svg class="icon-eye-off" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" style="display:none"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>
+            </button>
+          </div>
         </div>
         <div class="forgot-link"><a href="forgot-password.html">Forgot Password?</a></div>
         <button type="submit" class="auth-btn login-btn">Login</button>
@@ -266,7 +355,16 @@
           <div class="input-group"><label>Admin Number</label><input type="tel" name="phoneNumber" required></div>
           <div class="input-group"><label>Admin Email</label><input type="email" name="email" required></div>
         </div>
-        <div class="input-group"><label>Create Admin Password</label><input type="password" name="password" required></div>
+        <div class="input-group">
+          <label>Create Admin Password</label>
+          <div class="password-wrapper">
+            <input type="password" name="password" required autocomplete="new-password">
+            <button type="button" class="toggle-password" aria-label="Show or hide password" title="Show/Hide">
+              <svg class="icon-eye" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+              <svg class="icon-eye-off" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" style="display:none"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>
+            </button>
+          </div>
+        </div>
 
         <h3>Academic Profile</h3>
         <div class="input-group">

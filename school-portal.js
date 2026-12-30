@@ -32,11 +32,14 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   initTabs();
+  if (API_BASE.includes("YOUR-SUBDOMAIN")) {
+    showNotification("Set API_BASE in school-portal.js to your Worker URL. Nothing can be saved until then.", "error", "Setup needed");
+    return;
+  }
   loadSchoolPortal(schoolUserId);
   initTeacherSetup();
   initStudentSetup();
   initScheduleForm();
-  initPolicies();
   initPayment();
   initExtras();
 });
@@ -69,7 +72,6 @@ async function loadSchoolPortal(schoolUserId) {
     await loadSchedules(schoolUserId);
     await loadPaymentHistory(schoolUserId);
 
-    if (data.policies) fillPolicies(data.policies);
   } catch (error) {
     console.error("Failed to load school portal:", error);
     showNotification("Failed to connect to server.", "error", "Connection Error");
@@ -127,14 +129,6 @@ function fillStudentInfo(stats) {
     const codeEl = document.getElementById("studentSchoolCode");
     if (codeEl) codeEl.textContent = sessionStorage.getItem("p2p_uniqueId") || "—";
   }
-}
-
-function fillPolicies(p) {
-  if (p.policy_usage) document.getElementById("policyUsage").value = p.policy_usage;
-  if (p.policy_conduct) document.getElementById("policyConduct").value = p.policy_conduct;
-  if (p.policy_assessment) document.getElementById("policyAssessment").value = p.policy_assessment;
-  if (p.policy_parent) document.getElementById("policyParent").value = p.policy_parent;
-  if (p.policy_additional) document.getElementById("policyAdditional").value = p.policy_additional;
 }
 
 function setText(id, value) {
@@ -389,39 +383,6 @@ window.deleteSchedule = async function(id) {
     showNotification("Connection error.", "error", "Error");
   }
 };
-
-// ============================================
-// POLICIES
-// ============================================
-function initPolicies() {
-  document.getElementById("savePolicies")?.addEventListener("click", async () => {
-    const schoolUserId = sessionStorage.getItem("p2p_userId");
-    const policies = {
-      usage: document.getElementById("policyUsage").value,
-      conduct: document.getElementById("policyConduct").value,
-      assessment: document.getElementById("policyAssessment").value,
-      parent: document.getElementById("policyParent").value,
-      additional: document.getElementById("policyAdditional").value
-    };
-
-    try {
-      const res = await authFetch(`${API_BASE}/api/school/save-policies`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ schoolUserId, policies })
-      });
-      const data = await res.json();
-
-      if (data.success) {
-        showNotification("School policies saved successfully!", "success", "Policies Saved");
-      } else {
-        showNotification(data.error || "Failed to save.", "error", "Error");
-      }
-    } catch (e) {
-      showNotification("Connection error.", "error", "Error");
-    }
-  });
-}
 
 // ============================================
 // 💳 PAYMENT

@@ -1,5 +1,5 @@
 // Peer-2-Peer PRO — School Portal
-const API_BASE = "https://auth.peer-2-peer.co.za";
+const API_BASE = "https://schools.buhle-1ce.workers.dev"; // your Worker URL;
 
 // Every school endpoint needs the session token saved at login
 async function authFetch(url, options = {}) {
@@ -38,6 +38,7 @@ document.addEventListener("DOMContentLoaded", () => {
   initScheduleForm();
   initPolicies();
   initPayment();
+  initExtras();
 });
 
 // ============================================
@@ -59,6 +60,9 @@ async function loadSchoolPortal(schoolUserId) {
 
     fillSchoolInfo(data.school, data.user);
     fillStats(data.stats);
+    setText("statStatus", data.user.access === "granted" ? "Active" : "Pending");
+    sessionStorage.setItem("p2p_uniqueId", data.user.uniqueId);
+    document.querySelectorAll('[name="schoolCode"]').forEach(i => i.value = data.user.uniqueId);
     fillStudentInfo(data.stats);
 
     await loadTeachers(schoolUserId);
@@ -145,7 +149,7 @@ async function loadTeachers(schoolUserId) {
   try {
     const res = await authFetch(`${API_BASE}/api/school/get-teachers?schoolUserId=${encodeURIComponent(schoolUserId)}`);
     const data = await res.json();
-    if (data.success) renderTeachers(data.teachers || []);
+    if (data.success) renderTeachers(clean(data.teachers));
   } catch (e) { console.error("Failed to load teachers:", e); }
 }
 
@@ -153,7 +157,7 @@ async function loadSchedules(schoolUserId) {
   try {
     const res = await authFetch(`${API_BASE}/api/school/get-schedules?schoolUserId=${encodeURIComponent(schoolUserId)}`);
     const data = await res.json();
-    if (data.success) renderSchedules(data.schedules || []);
+    if (data.success) renderSchedules(clean(data.schedules));
   } catch (e) { console.error("Failed to load schedules:", e); }
 }
 
@@ -161,7 +165,7 @@ async function loadPaymentHistory(schoolUserId) {
   try {
     const res = await authFetch(`${API_BASE}/api/payment/get-history?schoolUserId=${encodeURIComponent(schoolUserId)}`);
     const data = await res.json();
-    if (data.success) renderPayments(data.payments || []);
+    if (data.success) renderPayments(clean(data.payments));
   } catch (e) { console.error("Failed to load payments:", e); }
 }
 
@@ -462,7 +466,7 @@ async function initiatePayment() {
     const res = await authFetch(`${API_BASE}/api/payment/initialize`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ schoolUserId, learnerCount: learners, ratePerLearner: rate, email })
+      body: JSON.stringify({ schoolUserId, learnerCount: learners, ratePerLearner: rate, email, callbackUrl: location.href.split("?")[0] })
     });
     const data = await res.json();
 
@@ -548,3 +552,96 @@ window.handleLogout = async function() {
   sessionStorage.clear();
   window.location.href = "login.html";
 };
+
+// ============================================
+// UPDATES, RECORDINGS, STATS, POLICY DOCS
+// ============================================
+// Escape stored text before it goes into innerHTML
+function clean(rows) {
+  const esc = v => typeof v === "string" ? v.replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`) : v;
+  return (rows || []).map(r => Object.fromEntries(Object.entries(r).map(([k, v]) => [k, esc(v)])));
+}
+
+async function api(path, options) {
+  const data = await (await authFetch(`${API_BASE}/api/school/${path}`, options)).json();
+  if (!data.success) throw new Error(data.error || "Request failed");
+  return data;
+}
+const post = (path, body) => api(path, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+
+async function uploadForm(form, kind) {
+  const file = form.file.files[0];
+  const button = form.querySelector("button");
+  const label = button.textContent;
+  button.disabled = true;
+  try {
+    const { key, uploadId } = await post("upload/start", { kind, fileName: file.name, type: file.type });
+    const size = 10 * 1024 * 1024;
+    const total = Math.max(1, Math.ceil(file.size / size));
+    const parts = [];
+    for (let n = 1; n <= total; n++) {
+      button.textContent = `Uploading ${Math.round((n - 1) / total * 100)}%`;
+      const q = new URLSearchParams({ key, uploadId, n });
+      parts.push((await api(`upload/part?${q}`, { method: "PUT", body: file.slice((n - 1) * size, n * size) })).part);
+    }
+    const meta = Object.fromEntries(new FormData(form));
+    delete meta.file;
+    await post("upload/finish", { key, uploadId, parts, meta });
+    const code = form.schoolCode.value;
+    form.reset();
+    form.schoolCode.value = code;
+    showNotification("File uploaded.", "success", "Uploaded");
+    await loadExtras();
+  } catch (e) {
+    showNotification(e.message, "error", "Upload failed");
+  } finally {
+    button.disabled = false;
+    button.textContent = label;
+  }
+}
+
+function fillRows(id, rows, cells, empty) {
+  const body = document.getElementById(id);
+  const cols = body.closest("table").querySelectorAll("th").length;
+  body.innerHTML = rows.length
+    ? rows.map(r => `<tr>${cells(r).map(c => `<td>${c}</td>`).join("")}</tr>`).join("")
+    : `<tr><td colspan="${cols}" class="empty">${empty}</td></tr>`;
+}
+
+async function loadExtras() {
+  try {
+    const [u, r, s] = await Promise.all(["get-updates", "get-recordings", "get-stats"].map(p => api(p)));
+    const link = x => `<button class="btn secondary" data-key="${x.file_key}">Open</button>`;
+    fillRows("updatesBody", clean(u.items), x => [new Date(x.created_at * 1000).toLocaleDateString(), x.title, x.school_code, link(x)], "No updates sent yet.");
+    fillRows("recordingsBody", clean(r.items), x => [x.class_date, `${x.start_time} - ${x.end_time}`, x.grade, x.class_name, x.topic, link(x)], "No recordings yet.");
+    const att = clean(s.attendance), prac = clean(s.practice);
+    fillRows("attendanceBody", att, x => [x.grade, x.total, x.classes], "No attendance recorded yet.");
+    fillRows("practiceBody", prac, x => [x.grade, x.total, x.learners], "No practice recorded yet.");
+    const sum = a => a.reduce((t, x) => t + x.total, 0);
+    const top = a => a[0]?.total > 0 ? a[0].grade : "none yet";
+    setText("overallStats", `Attendance: ${sum(att)} (highest: ${top(att)}). Practice sessions: ${sum(prac)} (highest: ${top(prac)}).`);
+  } catch (e) {
+    console.error("Failed to load updates, recordings or stats:", e);
+  }
+}
+
+function initExtras() {
+  for (const [id, kind] of [["updateForm", "updates"], ["recordingForm", "recordings"]]) {
+    document.getElementById(id).addEventListener("submit", e => { e.preventDefault(); uploadForm(e.target, kind); });
+  }
+  document.addEventListener("click", async e => {
+    const doc = e.target.dataset.doc, key = e.target.dataset.key;
+    if (doc) document.getElementById("policyFrame").src = doc;
+    if (key) {
+      const tab = window.open("", "_blank"); // open first so it is not blocked as a popup
+      try { tab.location = (await api(`file-link?key=${encodeURIComponent(key)}`)).url; }
+      catch (err) { tab.close(); showNotification(err.message, "error"); }
+    }
+  });
+  // Hide the site menu and footer inside the embedded policy pages
+  const frame = document.getElementById("policyFrame");
+  const tidy = () => frame.contentDocument?.head?.insertAdjacentHTML("beforeend", "<style>.glass-nav,.footer{display:none!important}</style>");
+  frame.addEventListener("load", tidy);
+  tidy();
+  loadExtras();
+}

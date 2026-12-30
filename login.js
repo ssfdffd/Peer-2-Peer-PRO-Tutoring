@@ -1,4 +1,8 @@
-// Peer-2-Peer PRO login and registration frontend — SECURED v2
+// Peer-2-Peer PRO login and registration frontend — SECURED v2.2
+// Full replacement for login.js
+// Only change vs v2.1: handleLogin now branches on 403 PENDING_APPROVAL to show
+// "Awaiting Approval" instead of "Login Failed", and 401 attempts-remaining
+// message is preserved. Everything else is unchanged.
 const API_BASE = "https://auth.peer-2-peer.co.za";
 
 document.addEventListener("DOMContentLoaded", () => {
@@ -216,7 +220,7 @@ function formatTime(s) {
 }
 
 // ═══════════════════════════════════════════
-// LOGIN HANDLER (with rate limit handling)
+// LOGIN HANDLER (with rate limit + pending-approval handling)
 // ═══════════════════════════════════════════
 async function handleLogin(event) {
   event.preventDefault();
@@ -233,21 +237,20 @@ async function handleLogin(event) {
   try {
     const { response, data } = await postJSON("/api/login", { identifier, password });
 
-    // ─── Handle 429 (rate limited / locked) ───
+    // ─── 429: rate limited / locked ───
     if (response.status === 429) {
       const waitSeconds = data.retry_after || 30;
       if (data.locked) {
-        // 24-hour lockout — show message, disable form
         window.showNotification(data.error, "locked", "Account Locked", {
           onClose: () => showLockoutBanner(form, waitSeconds, data.error)
         });
       } else {
-        // Progressive delay — show countdown
         showLockoutBanner(form, waitSeconds, data.error);
       }
       return;
     }
 
+    // ─── 200: success ───
     if (response.ok && data.success) {
       sessionStorage.setItem("p2p_email", data.email || "");
       sessionStorage.setItem("p2p_name", data.name || "");
@@ -261,7 +264,6 @@ async function handleLogin(event) {
       if (data.grade) sessionStorage.setItem("p2p_grade", data.grade);
       if (data.school) sessionStorage.setItem("p2p_school", data.school);
 
-      // ─── REDIRECT BASED ON ROLE ───
       const role = String(data.role || "").toLowerCase();
       const portals = {
         admin: "admin-portal.html",
@@ -273,7 +275,18 @@ async function handleLogin(event) {
       return;
     }
 
-    // ─── Handle 401 with attempts remaining ───
+    // ─── 403: pending approval (tutor/school) ───
+    if (response.status === 403) {
+      const isPending = data.code === "PENDING_APPROVAL";
+      window.showNotification(
+        data.error || "Access denied.",
+        isPending ? "pending" : "error",
+        isPending ? "Awaiting Approval" : "Login Denied"
+      );
+      return;
+    }
+
+    // ─── 401: bad credentials with attempts remaining ───
     if (response.status === 401 && data.attempts_remaining !== undefined) {
       const msg = data.error + (data.attempts_remaining > 0
         ? ` (${data.attempts_remaining} attempt${data.attempts_remaining !== 1 ? 's' : ''} remaining)`
@@ -287,8 +300,8 @@ async function handleLogin(event) {
 
     window.showNotification(
       data.error || "Login failed.",
-      response.status === 403 ? "pending" : "error",
-      response.status === 403 ? "Awaiting Approval" : "Login Failed"
+      "error",
+      "Login Failed"
     );
   } catch (error) {
     window.showNotification(error.message || "Unable to connect to the server.", "error", "Connection Error");
@@ -299,7 +312,7 @@ async function handleLogin(event) {
 }
 
 // ═══════════════════════════════════════════
-// SIGNUP HANDLERS (unchanged logic)
+// SIGNUP HANDLERS
 // ═══════════════════════════════════════════
 function showAccountCreated(form, result, roleWord) {
   const tab = form.closest(".tab-content");

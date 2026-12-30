@@ -85,6 +85,9 @@
     <button class="portal-tab" data-tab="schedules">📅 Class Schedules</button>
     <button class="portal-tab" data-tab="policies">📜 Policies & Rules</button>
     <button class="portal-tab" data-tab="payment">💳 Make Payment</button>
+    <button class="portal-tab" data-tab="updates">📣 Updates</button>
+    <button class="portal-tab" data-tab="stats">📈 School Stats</button>
+    <button class="portal-tab" data-tab="recordings">🎥 Recordings</button>
   </div>
 
   <main class="portal-content">
@@ -311,6 +314,10 @@
 
         <button class="btn primary" id="savePolicies">💾 Save Policies</button>
       </div>
+    <div class="card"><h3>📘 Platform policies (read only)</h3>
+        <p><button class="btn secondary" data-doc="policies.html">Platform policies</button> <button class="btn secondary" data-doc="privacy.html">Privacy policy</button> <button class="btn secondary" data-doc="terms.html">Terms of service</button></p>
+        <iframe id="policyFrame" src="policies.html" title="Platform policy document" style="width:100%;height:70vh;border:0;margin-top:15px"></iframe>
+      </div>
     </section>
 
     <!-- ============ PAYMENT ============ -->
@@ -359,6 +366,27 @@
           </table>
         </div>
       </div>
+    </section>
+
+  <section class="tab-panel" id="panel-updates">
+      <div class="card"><h3>📣 Send a school update</h3><p class="sub">Upload an image or file for your learners.</p>
+        <form id="updateForm"><div class="form-grid"><div class="input-group"><label>Update name</label><input type="text" name="title" required></div><div class="input-group"><label>School code</label><input type="text" name="schoolCode" required></div><div class="input-group"><label>File</label><input type="file" name="file" required></div></div>
+        <button class="btn primary">Send update</button></form></div>
+      <div class="card"><h3>Sent updates</h3><div class="table-wrap"><table><thead><tr><th>Date</th><th>Name</th><th>School code</th><th>File</th></tr></thead><tbody id="updatesBody"></tbody></table></div></div>
+    </section>
+    <section class="tab-panel" id="panel-stats">
+      <div class="card"><h3>📈 Overall school</h3><p id="overallStats" class="sub">Loading…</p></div>
+      <div class="card"><h3>Attendance by grade</h3><div class="table-wrap"><table><thead><tr><th>Grade</th><th>Learners attended</th><th>Classes</th></tr></thead><tbody id="attendanceBody"></tbody></table></div></div>
+      <div class="card"><h3>Practice by grade</h3><div class="table-wrap"><table><thead><tr><th>Grade</th><th>Practice sessions</th><th>Learners</th></tr></thead><tbody id="practiceBody"></tbody></table></div></div>
+    </section>
+    <section class="tab-panel" id="panel-recordings">
+      <div class="card"><h3>🎥 Upload a class recording</h3>
+        <form id="recordingForm"><div class="form-grid">
+        <div class="input-group"><label>Grade</label><select name="grade" required><option value="">Select grade…</option><option>Grade R</option><option>Grade 1</option><option>Grade 2</option><option>Grade 3</option><option>Grade 4</option><option>Grade 5</option><option>Grade 6</option><option>Grade 7</option><option>Grade 8</option><option>Grade 9</option><option>Grade 10</option><option>Grade 11</option><option>Grade 12</option></select></div>
+        <div class="input-group"><label>Class</label><input type="text" name="className" required></div><div class="input-group"><label>Topic</label><input type="text" name="topic" required></div><div class="input-group"><label>Date</label><input type="date" name="date" required></div><div class="input-group"><label>Start time</label><input type="time" name="startTime" required></div><div class="input-group"><label>End time</label><input type="time" name="endTime" required></div>
+        <div class="input-group"><label>Learners attended</label><input type="number" name="attendance" min="0"></div><div class="input-group"><label>School code</label><input type="text" name="schoolCode" required></div><div class="input-group"><label>Video</label><input type="file" name="file" accept="video/*" required></div>
+        </div><button class="btn primary">Upload recording</button></form></div>
+      <div class="card"><h3>Class history</h3><div class="table-wrap"><table><thead><tr><th>Date</th><th>Time</th><th>Grade</th><th>Class</th><th>Topic</th><th>Video</th></tr></thead><tbody id="recordingsBody"></tbody></table></div></div>
     </section>
 
   </main>

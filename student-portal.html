@@ -1,311 +1,479 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Student Portal | Peer-2-Peer PRO</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#000033">
+  <title>Peer-2-Peer PRO | School Portal</title>
 
-<!-- FIX 1: Added Favicon Link -->
-<link rel="icon" type="image/png" href="favicon-32x32.png">
+  <link rel="icon" type="image/x-icon" href="favicon.ico">
+  <link rel="icon" type="image/png" sizes="32x32" href="favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="favicon-16x16.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
 
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<style>
-:root{
-  --navy:#000033; --green:#32cd32; --sky:#7fdff0; --white:#fff;
-  --bg1:#0a0a3e; --bg2:#1a0a5e; --accent:#ff6b9d;
-}
-*{margin:0;padding:0;box-sizing:border-box}
-body{
-  font-family:'Inter',sans-serif;
-  background:linear-gradient(135deg,var(--bg1) 0%,var(--bg2) 50%,#0f0f4a 100%);
-  color:var(--white);min-height:100vh;overflow-x:hidden;position:relative;
-}
-
-/* ============ ANIMATED BACKGROUND ============ */
-#bgCanvas{position:fixed;top:0;left:0;width:100%;height:100%;z-index:0;pointer-events:none}
-.bg-gradient{
-  position:fixed;top:0;left:0;width:100%;height:100%;z-index:0;
-  background:radial-gradient(ellipse at 20% 50%,rgba(50,205,50,0.15) 0%,transparent 50%),
-             radial-gradient(ellipse at 80% 20%,rgba(127,223,240,0.15) 0%,transparent 50%),
-             radial-gradient(ellipse at 50% 80%,rgba(255,107,157,0.1) 0%,transparent 50%);
-  animation:bgPulse 15s ease-in-out infinite;
-}
-@keyframes bgPulse{0%,100%{opacity:.7}50%{opacity:1}}
-.floating-symbols{position:fixed;top:0;left:0;width:100%;height:100%;z-index:1;pointer-events:none;overflow:hidden}
-.symbol{position:absolute;font-size:2rem;opacity:.15;animation:floatUp linear infinite;filter:drop-shadow(0 0 8px rgba(255,255,255,0.3));}
-@keyframes floatUp{0%{transform:translateY(110vh) rotate(0deg);opacity:0}10%{opacity:.2}90%{opacity:.2}100%{transform:translateY(-10vh) rotate(360deg);opacity:0}}
-
-/* ============ NAVBAR ============ */
-.glass-nav{position:sticky;top:0;z-index:100;background:rgba(0,0,51,0.85);backdrop-filter:blur(20px);border-bottom:2px solid var(--green);box-shadow:0 4px 30px rgba(50,205,50,0.2);}
-.nav-container{max-width:1400px;margin:0 auto;padding:15px 30px;display:flex;justify-content:space-between;align-items:center;gap:20px;}
-
-/* FIX 2: Ensured logo container acts as a clean, clickable link */
-.logo-container{
-  display:flex;
-  align-items:center;
-  gap:12px;
-  text-decoration: none;
-  color: inherit;
-}
-.logo-container img {
-  display: block;
-}
-
-.logo-glow{font-family:'Fredoka',sans-serif;font-size:1.5rem;font-weight:700;color:var(--white);text-shadow:0 0 20px rgba(50,205,50,0.5);}
-.logo-glow .premium{color:var(--green);margin-left:4px}
-.nav-right{display:flex;align-items:center;gap:20px}
-.user-profile{display:flex;align-items:center;gap:12px;background:rgba(255,255,255,0.08);padding:8px 16px;border-radius:50px;border:1px solid rgba(50,205,50,0.3);}
-.avatar-small{width:40px;height:40px;border-radius:50%;background:linear-gradient(135deg,var(--green),var(--sky));display:flex;align-items:center;justify-content:center;font-weight:700;color:var(--navy);font-size:1.1rem;box-shadow:0 0 15px rgba(50,205,50,0.5);}
-.user-info{display:flex;flex-direction:column}
-.user-info span:first-child{font-weight:600;font-size:.95rem}
-.user-role{font-size:.75rem;color:var(--sky);text-transform:uppercase;letter-spacing:1px}
-.logout-minimal{background:transparent;border:1px solid rgba(255,255,255,0.2);color:var(--white);padding:8px 16px;border-radius:50px;cursor:pointer;display:flex;align-items:center;gap:8px;font-size:.9rem;transition:all .3s;}
-.logout-minimal:hover{background:var(--green);color:var(--navy);border-color:var(--green)}
-
-/* ============ HERO ============ */
-.hero-section{position:relative;z-index:2;padding:50px 30px 30px;max-width:1400px;margin:0 auto;}
-.hero-container{background:rgba(255,255,255,0.05);backdrop-filter:blur(20px);border:1px solid rgba(50,205,50,0.3);border-radius:24px;padding:40px;display:flex;justify-content:space-between;align-items:center;gap:40px;box-shadow:0 20px 60px rgba(0,0,0,0.3);}
-.hero-content{flex:1}
-.hero-title{font-family:'Fredoka',sans-serif;font-size:2.8rem;font-weight:700;margin-bottom:15px;line-height:1.2;}
-.hero-highlight{background:linear-gradient(135deg,var(--green),var(--sky));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
-.hero-subtitle{font-size:1.1rem;color:rgba(255,255,255,0.8);margin-bottom:25px;line-height:1.6}
-.student-info-card{display:flex;gap:15px;flex-wrap:wrap;margin-bottom:25px;}
-.info-chip{background:rgba(50,205,50,0.15);border:1px solid rgba(50,205,50,0.4);padding:10px 18px;border-radius:50px;font-size:.9rem;display:flex;align-items:center;gap:8px;}
-.info-chip i{color:var(--green)}
-.hero-cta{background:linear-gradient(135deg,var(--green),#28a428);color:var(--navy);border:none;padding:16px 32px;border-radius:50px;font-size:1.05rem;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:10px;transition:all .3s;box-shadow:0 10px 30px rgba(50,205,50,0.4);}
-.hero-cta:hover{transform:translateY(-3px);box-shadow:0 15px 40px rgba(50,205,50,0.6)}
-.hero-visual{flex-shrink:0;width:280px;height:280px;position:relative;}
-.hero-emoji{position:absolute;font-size:4rem;animation:heroFloat 4s ease-in-out infinite;filter:drop-shadow(0 10px 20px rgba(0,0,0,0.3));}
-.hero-emoji:nth-child(1){top:10%;left:10%;animation-delay:0s}
-.hero-emoji:nth-child(2){top:50%;right:5%;animation-delay:1s}
-.hero-emoji:nth-child(3){bottom:10%;left:30%;animation-delay:2s}
-@keyframes heroFloat{0%,100%{transform:translateY(0) rotate(0deg)}50%{transform:translateY(-20px) rotate(10deg)}}
-
-/* ============ MAIN ============ */
-.main-panel{position:relative;z-index:2;max-width:1400px;margin:0 auto;padding:20px 30px 60px}
-.section-header{display:flex;align-items:center;gap:15px;margin-bottom:30px;padding-bottom:15px;border-bottom:2px solid rgba(50,205,50,0.3);}
-.section-icon{width:50px;height:50px;border-radius:12px;background:linear-gradient(135deg,var(--green),var(--sky));display:flex;align-items:center;justify-content:center;font-size:1.5rem;color:var(--navy);box-shadow:0 5px 20px rgba(50,205,50,0.4);}
-.section-title h2{font-family:'Fredoka',sans-serif;font-size:1.8rem}
-.section-description{color:rgba(255,255,255,0.7);margin-top:5px}
-.features-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:25px;margin-bottom:50px;}
-.feature-card{background:rgba(255,255,255,0.05);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,0.1);border-radius:20px;padding:30px;cursor:pointer;transition:all .4s;position:relative;overflow:hidden;}
-.feature-card::before{content:'';position:absolute;top:0;left:-100%;width:100%;height:100%;background:linear-gradient(90deg,transparent,rgba(50,205,50,0.1),transparent);transition:left .6s;}
-.feature-card:hover::before{left:100%}
-.feature-card:hover{transform:translateY(-8px);border-color:var(--green);box-shadow:0 20px 40px rgba(50,205,50,0.2);}
-.feature-icon-wrapper{position:relative;margin-bottom:20px}
-.feature-icon{width:70px;height:70px;border-radius:16px;background:linear-gradient(135deg,var(--green),var(--sky));display:flex;align-items:center;justify-content:center;font-size:1.8rem;color:var(--navy);box-shadow:0 10px 25px rgba(50,205,50,0.3);}
-.feature-badge{position:absolute;top:-5px;right:-5px;background:var(--accent);color:var(--white);padding:4px 10px;border-radius:20px;font-size:.7rem;font-weight:700;text-transform:uppercase;}
-.feature-badge.live{background:#ff4757}
-.feature-badge.new{background:var(--green);color:var(--navy)}
-.feature-badge.practice{background:#7fdff0;color:var(--navy)}
-.feature-content h3{font-family:'Fredoka',sans-serif;font-size:1.3rem;margin-bottom:10px}
-.feature-content p{color:rgba(255,255,255,0.7);font-size:.95rem;line-height:1.5}
-.feature-cta{display:flex;align-items:center;gap:8px;margin-top:20px;color:var(--green);font-weight:600;font-size:.95rem;}
-
-@media(max-width:768px){
-  .nav-container{padding:12px 20px}
-  .user-info{display:none}
-  .hero-container{flex-direction:column;padding:25px;text-align:center}
-  .hero-title{font-size:2rem}
-  .hero-visual{width:200px;height:200px}
-  .hero-emoji{font-size:3rem}
-  .main-panel{padding:20px}
-  .features-grid{grid-template-columns:1fr}
-}
-::-webkit-scrollbar{width:8px}
-::-webkit-scrollbar-track{background:rgba(0,0,0,0.2)}
-::-webkit-scrollbar-thumb{background:var(--green);border-radius:4px}
-</style>
+  <link rel="stylesheet" href="school-portal.css">
 </head>
 <body>
 
-<div class="bg-gradient"></div>
-<div class="floating-symbols" id="floatingSymbols"></div>
-<canvas id="bgCanvas"></canvas>
-
-<!-- NAVBAR -->
-<nav class="glass-nav">
-  <div class="nav-container">
-    <!-- FIX 3: Replaced placeholder div with actual favicon image and made it a clickable link -->
-    <a href="index.html" class="logo-container">
+  <!-- Navigation Bar -->
+  <nav id="navbar">
+    <a href="index.html" class="logo">
       <img src="favicon.ico" alt="Brand Logo" width="32" height="32">
-      <span class="logo-glow">Peer-2-Peer <span class="premium">PRO</span></span>
+      <span>Peer-2-Peer <span class="pro-text">PRO</span></span>
     </a>
-    
     <div class="nav-right">
-      <div class="user-profile">
-        <div class="avatar-small" id="studentAvatar">S</div>
-        <div class="user-info">
-          <span id="studentNameDisplay">Loading...</span>
-          <span class="user-role" id="studentGradeDisplay">Grade 1</span>
+      <span class="user-badge" id="navUserBadge">🏫 School Admin</span>
+      <button class="logout-btn" onclick="handleLogout()">Logout</button>
+    </div>
+  </nav>
+
+  <!-- School Info Header -->
+  <header class="school-header">
+    <div class="school-header-inner">
+      <div class="school-identity">
+        <div class="school-logo-placeholder">🏫</div>
+        <div>
+          <h1 id="schoolName">Loading…</h1>
+          <p class="school-code">School Code: <strong id="schoolCode">—</strong></p>
         </div>
       </div>
-      <button class="logout-minimal" onclick="logout()"><i class="fas fa-sign-out-alt"></i><span>Logout</span></button>
+      <div class="school-meta">
+        <div class="meta-item">
+          <span class="meta-label">Principal</span>
+          <span class="meta-value" id="principalName">—</span>
+        </div>
+        <div class="meta-item">
+          <span class="meta-label">District</span>
+          <span class="meta-value" id="districtCode">—</span>
+        </div>
+        <div class="meta-item">
+          <span class="meta-label">Location</span>
+          <span class="meta-value" id="schoolLocation">—</span>
+        </div>
+      </div>
+    </div>
+    <div class="admin-strip">
+      <span>👤 Admin: <strong id="adminName">—</strong></span>
+      <span>📧 <a href="#" id="adminEmail">—</a></span>
+      <span>📞 <span id="adminPhone">—</span></span>
+    </div>
+  </header>
+
+  <!-- Portal Tabs -->
+  <div class="portal-tabs" role="tablist">
+    <button class="portal-tab active" data-tab="overview">📊 Overview</button>
+    <button class="portal-tab" data-tab="teachers">🧑‍🏫 Teacher Setup</button>
+    <button class="portal-tab" data-tab="students">🎓 Student Setup</button>
+    <button class="portal-tab" data-tab="schedules">📅 Class Schedules</button>
+    <button class="portal-tab" data-tab="policies">📜 Policies</button>
+    <button class="portal-tab" data-tab="payment">💳 Make Payment</button>
+    <button class="portal-tab" data-tab="updates">📣 Updates</button>
+    <button class="portal-tab" data-tab="stats">📈 School Stats</button>
+    <button class="portal-tab" data-tab="recordings">🎥 Recordings</button>
+  </div>
+
+  <main class="portal-content">
+
+    <!-- ============ OVERVIEW ============ -->
+    <section class="tab-panel active" id="panel-overview">
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-icon">🧑‍🏫</div>
+          <div class="stat-info">
+            <span class="stat-number" id="statTeachers">0</span>
+            <span class="stat-label">Teachers Registered</span>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon">🎓</div>
+          <div class="stat-info">
+            <span class="stat-number" id="statStudents">0</span>
+            <span class="stat-label">Students Enrolled</span>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon">📅</div>
+          <div class="stat-info">
+            <span class="stat-number" id="statClasses">0</span>
+            <span class="stat-label">Scheduled Classes</span>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon">✅</div>
+          <div class="stat-info">
+            <span class="stat-number" id="statStatus">Pending</span>
+            <span class="stat-label">Account Status</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="overview-grid">
+        <div class="card">
+          <h3>🏫 School Details</h3>
+          <dl class="detail-list">
+            <dt>School Name</dt><dd id="ovSchoolName">—</dd>
+            <dt>EMIS Number</dt><dd id="ovEmis">—</dd>
+            <dt>School Type</dt><dd id="ovSchoolType">—</dd>
+            <dt>District Code</dt><dd id="ovDistrict">—</dd>
+            <dt>Physical Address</dt><dd id="ovAddress">—</dd>
+            <dt>District Address</dt><dd id="ovDistrictAddress">—</dd>
+          </dl>
+        </div>
+        <div class="card">
+          <h3>👤 Principal Details</h3>
+          <dl class="detail-list">
+            <dt>Name</dt><dd id="ovPrincipalName">—</dd>
+            <dt>Email</dt><dd id="ovPrincipalEmail">—</dd>
+            <dt>Phone</dt><dd id="ovPrincipalPhone">—</dd>
+          </dl>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ TEACHER SETUP ============ -->
+    <section class="tab-panel" id="panel-teachers">
+      <div class="card">
+        <h3>🧑‍🏫 Register School Teachers</h3>
+        <p class="sub">Add the teachers who will use the Peer-2-Peer PRO platform at your school.</p>
+
+        <div class="form-row">
+          <div class="input-group">
+            <label>Total Teachers to Register</label>
+            <input type="number" id="teacherCount" min="1" max="500" placeholder="e.g. 25">
+          </div>
+          <button class="btn secondary" id="generateTeacherRows">Generate Form</button>
+        </div>
+
+        <div id="teacherFormContainer" class="dynamic-form-container"></div>
+
+        <button class="btn primary" id="saveTeachers" style="display:none;">💾 Save Teachers</button>
+      </div>
+
+      <div class="card">
+        <h3>📋 Registered Teachers</h3>
+        <div class="table-wrap">
+          <table id="teachersTable">
+            <thead>
+              <tr><th>#</th><th>Name</th><th>Surname</th><th>Phone</th><th>Email</th><th>Status</th></tr>
+            </thead>
+            <tbody id="teachersBody">
+              <tr><td colspan="6" class="empty">No teachers registered yet.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ STUDENT SETUP ============ -->
+    <section class="tab-panel" id="panel-students">
+      <div class="card">
+        <h3>🎓 Student Enrollment</h3>
+        <p class="sub">Declare the total number of learners at your school who will use the platform.</p>
+
+        <div class="form-row">
+          <div class="input-group">
+            <label>Total Number of Students</label>
+            <input type="number" id="studentCount" min="1" max="10000" placeholder="e.g. 850">
+          </div>
+          <div class="input-group">
+            <label>Academic Year</label>
+            <select id="academicYear">
+              <option>2026</option><option>2027</option><option>2028</option>
+            </select>
+          </div>
+          <button class="btn primary" id="saveStudents">💾 Save Student Count</button>
+        </div>
+
+        <div class="info-box" id="studentInfoBox" style="display:none;">
+          <span>✅</span>
+          <div>
+            <strong id="studentInfoText">0 students registered</strong>
+            <p>Students can now register using your school code: <strong id="studentSchoolCode">—</strong></p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ CLASS SCHEDULES ============ -->
+    <section class="tab-panel" id="panel-schedules">
+      <div class="card">
+        <h3>📅 Extra Class Schedule</h3>
+        <p class="sub">Set up after-school or weekend extra classes for your learners.</p>
+
+        <form id="scheduleForm">
+          <div class="form-grid">
+            <div class="input-group">
+              <label>Day *</label>
+              <select name="day" required>
+                <option value="">Select day…</option>
+                <option>Monday</option><option>Tuesday</option><option>Wednesday</option>
+                <option>Thursday</option><option>Friday</option><option>Saturday</option><option>Sunday</option>
+              </select>
+            </div>
+            <div class="input-group">
+              <label>Date *</label>
+              <input type="date" name="date" required>
+            </div>
+            <div class="input-group">
+              <label>Start Time *</label>
+              <input type="time" name="startTime" required>
+            </div>
+            <div class="input-group">
+              <label>End Time *</label>
+              <input type="time" name="endTime" required>
+            </div>
+            <div class="input-group">
+              <label>Class / Room *</label>
+              <input type="text" name="classRoom" placeholder="e.g. Room 12B" required>
+            </div>
+            <div class="input-group">
+              <label>Grade *</label>
+              <select name="grade" required>
+                <option value="">Select grade…</option>
+                <option>Grade R</option><option>Grade 1</option><option>Grade 2</option><option>Grade 3</option>
+                <option>Grade 4</option><option>Grade 5</option><option>Grade 6</option><option>Grade 7</option>
+                <option>Grade 8</option><option>Grade 9</option><option>Grade 10</option><option>Grade 11</option><option>Grade 12</option>
+              </select>
+            </div>
+            <div class="input-group">
+              <label>Subject *</label>
+              <input type="text" name="subject" placeholder="e.g. Mathematics" required>
+            </div>
+            <div class="input-group">
+              <label>Topic Expected *</label>
+              <input type="text" name="topic" placeholder="e.g. Quadratic Equations" required>
+            </div>
+          </div>
+          <button type="submit" class="btn primary">➕ Add to Schedule</button>
+        </form>
+      </div>
+
+      <div class="card">
+        <h3>📋 Upcoming Classes</h3>
+        <div class="table-wrap">
+          <table id="schedulesTable">
+            <thead>
+              <tr><th>Day</th><th>Date</th><th>Time</th><th>Class</th><th>Grade</th><th>Subject</th><th>Topic</th><th>Action</th></tr>
+            </thead>
+            <tbody id="schedulesBody">
+              <tr><td colspan="8" class="empty">No classes scheduled yet.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ POLICIES ============ -->
+    <section class="tab-panel" id="panel-policies">
+      <div class="card">
+        <h3>📜 Platform Policies (read-only)</h3>
+        <p class="sub">These documents are fixed by Peer-2-Peer PRO and cannot be edited.</p>
+        <div class="policy-buttons">
+          <button class="btn secondary" data-doc="policies.html">Platform policies</button>
+          <button class="btn secondary" data-doc="privacy.html">Privacy policy</button>
+          <button class="btn secondary" data-doc="terms.html">Terms of service</button>
+        </div>
+        <iframe id="policyFrame" src="about:blank" title="Platform policy document"></iframe>
+      </div>
+    </section>
+
+    <!-- ============ PAYMENT ============ -->
+    <section class="tab-panel" id="panel-payment">
+      <div class="card">
+        <h3>💳 Platform Subscription Payment</h3>
+        <p class="sub">Pay for your school's learners to access Peer-2-Peer PRO. The rate is set by your agreement with Peer-2-Peer PRO.</p>
+
+        <div class="payment-calculator">
+          <div class="form-row">
+            <div class="input-group">
+              <label>Number of Learners *</label>
+              <input type="number" id="paymentLearners" min="1" max="10000" placeholder="e.g. 500">
+            </div>
+            <div class="input-group">
+              <label>Rate per Learner (ZAR)</label>
+              <input type="number" id="paymentRate" min="1" step="0.01" placeholder="Set by agreement" readonly>
+            </div>
+            <div class="input-group">
+              <label>Total Amount (ZAR)</label>
+              <input type="text" id="paymentTotal" readonly>
+            </div>
+          </div>
+          <button class="btn primary" id="initiatePayment">💳 Proceed to Payment</button>
+        </div>
+
+        <div class="info-box" id="paymentInfo" style="display:none; margin-top: 18px;">
+          <span>ℹ️</span>
+          <div>
+            <strong>Payment Instructions</strong>
+            <p>You will be redirected to Paystack's secure payment gateway. After successful payment, your payment status will update automatically.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>📋 Payment History</h3>
+        <div class="table-wrap">
+          <table id="paymentsTable">
+            <thead>
+              <tr><th>Date</th><th>Reference</th><th>Learners</th><th>Rate</th><th>Total</th><th>Status</th></tr>
+            </thead>
+            <tbody id="paymentsBody">
+              <tr><td colspan="6" class="empty">No payments yet.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ UPDATES ============ -->
+    <section class="tab-panel" id="panel-updates">
+      <div class="card">
+        <h3>📣 Send a School Update</h3>
+        <p class="sub">Upload an image or file for your learners to see on their portal.</p>
+        <form id="updateForm">
+          <div class="form-grid">
+            <div class="input-group">
+              <label>Update name *</label>
+              <input type="text" name="title" maxlength="120" required>
+            </div>
+            <div class="input-group">
+              <label>School code *</label>
+              <input type="text" name="schoolCode" required readonly>
+            </div>
+            <div class="input-group">
+              <label>File *</label>
+              <input type="file" name="file" accept="image/*,application/pdf,.doc,.docx,.xls,.xlsx" required>
+            </div>
+          </div>
+          <button class="btn primary" type="submit">📤 Send update</button>
+        </form>
+      </div>
+
+      <div class="card">
+        <h3>📋 Sent Updates</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Date</th><th>Name</th><th>School code</th><th>File</th><th>Open</th></tr>
+            </thead>
+            <tbody id="updatesBody">
+              <tr><td colspan="5" class="empty">No updates sent yet.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ SCHOOL STATS ============ -->
+    <section class="tab-panel" id="panel-stats">
+      <div class="card">
+        <h3>📈 Overall School</h3>
+        <p id="overallStats" class="sub">Loading…</p>
+      </div>
+      <div class="card">
+        <h3>✅ Attendance by Grade</h3>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Grade</th><th>Learners attended</th><th>Classes</th></tr></thead>
+            <tbody id="attendanceBody">
+              <tr><td colspan="3" class="empty">No attendance recorded yet.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <div class="card">
+        <h3>🧠 Practice by Grade</h3>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Grade</th><th>Practice sessions</th><th>Learners</th></tr></thead>
+            <tbody id="practiceBody">
+              <tr><td colspan="3" class="empty">No practice recorded yet.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ RECORDINGS ============ -->
+    <section class="tab-panel" id="panel-recordings">
+      <div class="card">
+        <h3>🎥 Upload a Class Recording</h3>
+        <p class="sub">Live classes are saved for history and reference. Choose the video file and fill in the class details.</p>
+        <form id="recordingForm">
+          <div class="form-grid">
+            <div class="input-group">
+              <label>Grade *</label>
+              <select name="grade" required>
+                <option value="">Select grade…</option>
+                <option>Grade R</option><option>Grade 1</option><option>Grade 2</option><option>Grade 3</option>
+                <option>Grade 4</option><option>Grade 5</option><option>Grade 6</option><option>Grade 7</option>
+                <option>Grade 8</option><option>Grade 9</option><option>Grade 10</option><option>Grade 11</option><option>Grade 12</option>
+              </select>
+            </div>
+            <div class="input-group">
+              <label>Class *</label>
+              <input type="text" name="className" maxlength="80" required>
+            </div>
+            <div class="input-group">
+              <label>Topic *</label>
+              <input type="text" name="topic" maxlength="160" required>
+            </div>
+            <div class="input-group">
+              <label>Date *</label>
+              <input type="date" name="date" required>
+            </div>
+            <div class="input-group">
+              <label>Start time *</label>
+              <input type="time" name="startTime" required>
+            </div>
+            <div class="input-group">
+              <label>End time *</label>
+              <input type="time" name="endTime" required>
+            </div>
+            <div class="input-group">
+              <label>Learners attended</label>
+              <input type="number" name="attendance" min="0" max="10000" placeholder="e.g. 32">
+            </div>
+            <div class="input-group">
+              <label>School code *</label>
+              <input type="text" name="schoolCode" required readonly>
+            </div>
+            <div class="input-group">
+              <label>Video *</label>
+              <input type="file" name="file" accept="video/*" required>
+            </div>
+          </div>
+          <button class="btn primary" type="submit">⬆️ Upload recording</button>
+        </form>
+      </div>
+
+      <div class="card">
+        <h3>📋 Class History</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Date</th><th>Time</th><th>Grade</th><th>Class</th><th>Topic</th><th>Video</th></tr>
+            </thead>
+            <tbody id="recordingsBody">
+              <tr><td colspan="6" class="empty">No recordings yet.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Notification Overlay -->
+  <div class="notification-overlay" id="customNotification">
+    <div class="notification-box">
+      <div class="notification-icon" id="notifIcon">✅</div>
+      <h3 id="notifTitle">Success</h3>
+      <p id="notifMessage">Action completed.</p>
+      <button class="notif-btn" onclick="closeNotification()">OK</button>
     </div>
   </div>
-</nav>
 
-<!-- HERO -->
-<section class="hero-section">
-  <div class="hero-container">
-    <div class="hero-content">
-      <h1 class="hero-title">Welcome back, <span class="hero-highlight" id="dynamicName">Student!</span> 🎉</h1>
-      <p class="hero-subtitle">Your magical learning adventure starts here! Explore fun classes, practice questions, and become a learning superstar! ⭐</p>
-      <div class="student-info-card">
-        <div class="info-chip"><i class="fas fa-id-card"></i> ID: <strong id="studentIdDisplay">ST0000</strong></div>
-        <div class="info-chip"><i class="fas fa-school"></i> School: <strong id="studentSchoolDisplay">My School</strong></div>
-        <div class="info-chip"><i class="fas fa-graduation-cap"></i> Grade: <strong id="studentGradeChip">1</strong></div>
-      </div>
-      <button class="hero-cta" onclick="scrollToFeatures()"><span>Start My Adventure</span><i class="fas fa-rocket"></i></button>
-    </div>
-    <div class="hero-visual">
-      <div class="hero-emoji">📚</div>
-      <div class="hero-emoji">🚀</div>
-      <div class="hero-emoji">⭐</div>
-    </div>
-  </div>
-</section>
-
-<!-- MAIN -->
-<main class="main-panel">
-
-  <!-- LEARNING CORE -->
-  <section class="features-section">
-    <div class="section-header">
-      <div class="section-icon"><i class="fas fa-graduation-cap"></i></div>
-      <div><h2>Learning Core</h2><p class="section-description">Your gateway to knowledge and fun!</p></div>
-    </div>
-    <div class="features-grid">
-      
-      <div class="feature-card" onclick="window.location.href='live-lesson.html'">
-        <div class="feature-icon-wrapper">
-          <div class="feature-icon"><i class="fas fa-video"></i></div>
-          <span class="feature-badge live">LIVE</span>
-        </div>
-        <div class="feature-content">
-          <h3>Live Classes</h3>
-          <p>Join real-time school lessons or private tutoring sessions. Enter your code to start!</p>
-        </div>
-        <div class="feature-cta"><span>Go to Live Lessons</span><i class="fas fa-arrow-right"></i></div>
-      </div>
-
-      <div class="feature-card" onclick="window.location.href='resources.html'">
-        <div class="feature-icon-wrapper">
-          <div class="feature-icon"><i class="fas fa-book-open"></i></div>
-          <span class="feature-badge new">NEW</span>
-        </div>
-        <div class="feature-content">
-          <h3>Academic Resources</h3>
-          <p>Find worksheets, stories, and videos for your grade and subject.</p>
-        </div>
-        <div class="feature-cta"><span>Browse Library</span><i class="fas fa-arrow-right"></i></div>
-      </div>
-
-      <div class="feature-card" onclick="window.location.href='cards.html'">
-        <div class="feature-icon-wrapper">
-          <div class="feature-icon"><i class="fas fa-clone"></i></div>
-        </div>
-        <div class="feature-content">
-          <h3>Flashcards</h3>
-          <p>Flip cards to learn new words, numbers, and facts. Tap to flip!</p>
-        </div>
-        <div class="feature-cta"><span>Start Learning</span><i class="fas fa-arrow-right"></i></div>
-      </div>
-
-      <!-- ✅ NEW: Practice Questions Block -->
-      <div class="feature-card" onclick="window.location.href='practice.html'">
-        <div class="feature-icon-wrapper">
-          <div class="feature-icon"><i class="fas fa-question-circle"></i></div>
-          <span class="feature-badge practice">PRACTICE</span>
-        </div>
-        <div class="feature-content">
-          <h3>Practice Questions</h3>
-          <p>Test your knowledge with grade-specific quizzes and get instant feedback!</p>
-        </div>
-        <div class="feature-cta"><span>Start Quiz</span><i class="fas fa-arrow-right"></i></div>
-      </div>
-
-    </div>
-  </section>
-
-  <!-- STUDY TOOLS -->
-  <section class="features-section">
-    <div class="section-header">
-      <div class="section-icon"><i class="fas fa-tools"></i></div>
-      <div><h2>Study Tools</h2><p class="section-description">Super tools to help you learn better</p></div>
-    </div>
-    <div class="features-grid">
-      
-      <div class="feature-card" onclick="window.location.href='study-timer.html'">
-        <div class="feature-icon-wrapper"><div class="feature-icon"><i class="fas fa-clock"></i></div></div>
-        <div class="feature-content"><h3>Study Timer</h3><p>Focus for 25 minutes, then take a fun break. Beat the clock!</p></div>
-        <div class="feature-cta"><span>Start Timer</span><i class="fas fa-arrow-right"></i></div>
-      </div>
-      
-      <div class="feature-card" onclick="window.location.href='class-scheduler.html'">
-        <div class="feature-icon-wrapper">
-          <div class="feature-icon"><i class="fas fa-calendar-alt"></i></div>
-          <span class="feature-badge new">NEW</span>
-        </div>
-        <div class="feature-content">
-          <h3>Online Session Schedule</h3>
-          <p>See your upcoming live classes and tutoring sessions. Never miss a lesson!</p>
-        </div>
-        <div class="feature-cta"><span>View Schedule</span><i class="fas fa-arrow-right"></i></div>
-      </div>
-
-      <div class="feature-card" onclick="window.location.href='study-planner.html'">
-        <div class="feature-icon-wrapper"><div class="feature-icon"><i class="fas fa-clipboard-list"></i></div></div>
-        <div class="feature-content"><h3>Study Planner</h3><p>Make a to-do list and check off tasks as you complete them!</p></div>
-        <div class="feature-cta"><span>Open Planner</span><i class="fas fa-arrow-right"></i></div>
-      </div>
-
-    </div>
-  </section>
-
-</main>
-
-<script>
-// ============ ANIMATED BACKGROUND ============
-const canvas = document.getElementById('bgCanvas');
-const ctx = canvas.getContext('2d');
-let width, height, mouse = {x:0,y:0}, particles = [];
-const symbols = ['⭐','🚀','📚','✏️','🎓','🏆','📐','🔬','💡','🎨','🌟','📖','🖊️','🎯','🔢','🅰️'];
-function resize(){width=canvas.width=window.innerWidth;height=canvas.height=window.innerHeight}
-resize();
-window.addEventListener('resize',resize);
-window.addEventListener('mousemove',e=>{mouse.x=e.clientX;mouse.y=e.clientY});
-class Particle{
-  constructor(){this.x=Math.random()*width;this.y=Math.random()*height;this.size=Math.random()*20+15;this.speedX=(Math.random()-.5)*.5;this.speedY=(Math.random()-.5)*.5;this.symbol=symbols[Math.floor(Math.random()*symbols.length)];this.opacity=Math.random()*.3+.1;this.rotation=Math.random()*Math.PI*2;this.rotationSpeed=(Math.random()-.5)*.02;}
-  update(){const dx=mouse.x-this.x,dy=mouse.y-this.y;const dist=Math.sqrt(dx*dx+dy*dy);if(dist<150){this.x-=dx*.02;this.y-=dy*.02}this.x+=this.speedX;this.y+=this.speedY;this.rotation+=this.rotationSpeed;if(this.x<0)this.x=width;if(this.x>width)this.x=0;if(this.y<0)this.y=height;if(this.y>height)this.y=0;}
-  draw(){ctx.save();ctx.translate(this.x,this.y);ctx.rotate(this.rotation);ctx.globalAlpha=this.opacity;ctx.font=this.size+'px Arial';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(this.symbol,0,0);ctx.restore();}
-}
-for(let i=0;i<40;i++)particles.push(new Particle());
-function animateBg(){ctx.clearRect(0,0,width,height);particles.forEach(p=>{p.update();p.draw()});requestAnimationFrame(animateBg);}
-animateBg();
-const floatContainer=document.getElementById('floatingSymbols');
-for(let i=0;i<20;i++){const s=document.createElement('div');s.className='symbol';s.textContent=symbols[Math.floor(Math.random()*symbols.length)];s.style.left=Math.random()*100+'%';s.style.animationDuration=(Math.random()*20+15)+'s';s.style.animationDelay=Math.random()*20+'s';s.style.fontSize=(Math.random()*2+1)+'rem';floatContainer.appendChild(s);}
-
-// ============ STUDENT INFO (FROM LOGIN SESSION) ============
-document.addEventListener('DOMContentLoaded', function () {
-    const studentName = sessionStorage.getItem('p2p_name') || 'Student';
-    const studentId = sessionStorage.getItem('p2p_uniqueId') || 'ST0000';
-    const studentGrade = sessionStorage.getItem('p2p_grade') || '1'; 
-    const studentSchool = sessionStorage.getItem('p2p_school') || 'My School';
-
-    document.getElementById('studentNameDisplay').textContent = studentName;
-    document.getElementById('studentGradeDisplay').textContent = 'Grade ' + studentGrade;
-    document.getElementById('studentAvatar').textContent = studentName.charAt(0).toUpperCase();
-    document.getElementById('dynamicName').textContent = studentName + '!';
-    document.getElementById('studentIdDisplay').textContent = studentId;
-    document.getElementById('studentSchoolDisplay').textContent = studentSchool;
-    document.getElementById('studentGradeChip').textContent = studentGrade;
-});
-
-// ============ UTILS ============
-function scrollToFeatures(){document.querySelector('.features-section').scrollIntoView({behavior:'smooth'})}
-function logout(){sessionStorage.clear();window.location.href='login.html'}
-</script>
+  <script src="school-portal.js"></script>
 </body>
 </html>

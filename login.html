@@ -4,7 +4,10 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta http-equiv="Content-Security-Policy"
-      content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://auth.peer-2-peer.co.za; form-action 'self'; base-uri 'self'; frame-ancestors 'none'">
+      content="default-src 'self'; script-src 'self' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://auth.peer-2-peer.co.za https://static.cloudflareinsights.com; form-action 'self'; base-uri 'self'">
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+  <meta http-equiv="Pragma" content="no-cache">
+  <meta http-equiv="Expires" content="0">
   <title>Peer-2-Peer PRO | Login & Register</title>
 
   <link rel="icon" type="image/png" href="favicon-32x32.png">
@@ -23,54 +26,27 @@
     .logo img { display: block; }
     .logo .pro-text { color: #32cd32; }
 
-    /* ─── Password show/hide toggle ─── */
-    .password-wrapper {
-      position: relative;
-      display: flex;
-      align-items: center;
-    }
-    .password-wrapper input {
-      width: 100%;
-      padding-right: 48px;
-    }
+    /* Password show/hide toggle */
+    .password-wrapper { position: relative; display: flex; align-items: center; }
+    .password-wrapper input { width: 100%; padding-right: 48px; }
     .toggle-password {
-      position: absolute;
-      right: 12px;
-      top: 50%;
-      transform: translateY(-50%);
-      background: none;
-      border: none;
-      cursor: pointer;
-      color: #94a3b8;
-      padding: 4px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
+      position: absolute; right: 12px; top: 50%; transform: translateY(-50%);
+      background: none; border: none; cursor: pointer; color: #94a3b8;
+      padding: 4px; display: flex; align-items: center; justify-content: center;
       transition: color 0.2s;
     }
-    .toggle-password:hover,
-    .toggle-password.active { color: #32cd32; }
+    .toggle-password:hover, .toggle-password.active { color: #32cd32; }
 
-    /* ─── Lockout / delay countdown banner ─── */
+    /* Lockout / delay countdown banner */
     .lockout-banner {
-      background: #fef2f2;
-      border: 1px solid #fecaca;
-      border-radius: 8px;
-      padding: 14px 18px;
-      margin: 12px 0;
-      color: #991b1b;
-      font-size: 14px;
-      display: none;
-      align-items: center;
-      gap: 10px;
+      background: #fef2f2; border: 1px solid #fecaca; border-radius: 8px;
+      padding: 14px 18px; margin: 12px 0; color: #991b1b; font-size: 14px;
+      display: none; align-items: center; gap: 10px;
     }
     .lockout-banner.visible { display: flex; }
     .lockout-banner .countdown {
-      font-weight: 700;
-      font-size: 18px;
-      color: #dc2626;
-      min-width: 60px;
-      text-align: right;
+      font-weight: 700; font-size: 18px; color: #dc2626;
+      min-width: 60px; text-align: right;
     }
   </style>
 </head>
@@ -395,7 +371,7 @@
     </div>
   </div>
 
-  <!-- Custom Notification Modal -->
+  <!-- Custom Notification Modal — IDs only, no inline onclick -->
   <div id="customNotification" class="notification-overlay">
     <div class="notification-box">
       <div class="notification-icon" id="notifIcon">✅</div>
@@ -404,12 +380,13 @@
       <div id="notifId" class="id-display">
         <span id="notifIdLabel">Your ID:</span>
         <span id="notifIdValue"></span>
-        <button id="notifCopy" onclick="copyNotifId()">Copy ID</button>
+        <button id="notifCopy" type="button">Copy ID</button>
       </div>
-      <button class="notif-btn" onclick="closeNotification()">Continue</button>
+      <button class="notif-btn" id="notifContinue" type="button">Continue</button>
     </div>
   </div>
 
-  <script src="login.js"></script>
+  <!-- Cache-busting query string forces browsers to fetch the new login.js -->
+  <script src="login.js?v=2.2"></script>
 </body>
 </html>

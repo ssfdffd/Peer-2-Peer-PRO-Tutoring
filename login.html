@@ -3,218 +3,124 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta http-equiv="Content-Security-Policy"
-      content="default-src 'self'; script-src 'self' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://auth.peer-2-peer.co.za https://static.cloudflareinsights.com; form-action 'self'; base-uri 'self'">
-  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
-  <meta http-equiv="Pragma" content="no-cache">
-  <meta http-equiv="Expires" content="0">
   <title>Peer-2-Peer PRO | Login & Register</title>
-
-  <link rel="icon" type="image/png" href="favicon-32x32.png">
-  <link rel="stylesheet" href="login.css">
-
-  <style>
-    /* Logo alignment */
-    .logo {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      text-decoration: none;
-      font-weight: 800;
-      color: inherit;
-    }
-    .logo img { display: block; }
-    .logo .pro-text { color: #32cd32; }
-
-    /* Password show/hide toggle */
-    .password-wrapper { position: relative; display: flex; align-items: center; }
-    .password-wrapper input { width: 100%; padding-right: 48px; }
-    .toggle-password {
-      position: absolute; right: 12px; top: 50%; transform: translateY(-50%);
-      background: none; border: none; cursor: pointer; color: #94a3b8;
-      padding: 4px; display: flex; align-items: center; justify-content: center;
-      transition: color 0.2s;
-    }
-    .toggle-password:hover, .toggle-password.active { color: #32cd32; }
-
-    /* Lockout / delay countdown banner */
-    .lockout-banner {
-      background: #fef2f2; border: 1px solid #fecaca; border-radius: 8px;
-      padding: 14px 18px; margin: 12px 0; color: #991b1b; font-size: 14px;
-      display: none; align-items: center; gap: 10px;
-    }
-    .lockout-banner.visible { display: flex; }
-    .lockout-banner .countdown {
-      font-weight: 700; font-size: 18px; color: #dc2626;
-      min-width: 60px; text-align: right;
-    }
-  </style>
+  <link rel="stylesheet" href="styles.css"> <!-- Ensure your CSS is linked -->
 </head>
 <body>
+  <header class="site-header">
+    <h1>Peer-2-Peer PRO</h1>
+    <nav>
+      <a href="index.html">Home</a>
+      <a href="#support">Support</a>
+    </nav>
+  </header>
 
-  <nav id="navbar">
-    <a href="index.html" class="logo">
-      <img src="favicon.ico" alt="Brand Logo" width="32" height="32">
-      <span>Peer-2-Peer <span class="pro-text">PRO</span></span>
-    </a>
-    <ul class="nav-right">
-      <li><a href="index.html">Home</a></li>
-      <li><a href="#support">Support</a></li>
-    </ul>
-  </nav>
-
-  <div class="auth-container">
-    <!-- Main Role Tabs -->
+  <main class="auth-container">
     <div class="auth-tabs">
       <button class="tab-btn active" data-tab="student">Student</button>
       <button class="tab-btn" data-tab="tutor">Teacher</button>
       <button class="tab-btn" data-tab="school">School</button>
     </div>
 
-    <!-- ==================== STUDENT ==================== -->
-    <div class="tab-content active" id="student-tab">
-      <div class="auth-toggle">
+    <!-- STUDENT TAB -->
+    <div id="student-tab" class="tab-content active">
+      <div class="toggle-container">
         <button class="toggle-btn active" data-mode="login">Login</button>
         <button class="toggle-btn" data-mode="signup">Sign Up</button>
       </div>
 
-      <form id="studentLoginForm" class="form-box active-form">
+      <form id="studentLoginForm" class="active-form">
         <h2>Student Login</h2>
         <div class="input-group">
           <label>Email or Phone Number</label>
-          <input type="text" name="loginIdentifier" required placeholder="Enter email or phone number" autocomplete="username">
+          <input type="text" name="loginIdentifier" required placeholder="e.g. student@email.com or 0821234567">
         </div>
-        <div class="input-group">
+        <div class="input-group password-wrapper">
           <label>Password</label>
-          <div class="password-wrapper">
-            <input type="password" name="password" required placeholder="••••••••" autocomplete="current-password">
-            <button type="button" class="toggle-password" aria-label="Show or hide password" title="Show/Hide">
-              <svg class="icon-eye" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
-              <svg class="icon-eye-off" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" style="display:none"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>
-            </button>
-          </div>
+          <input type="password" name="password" required placeholder="Enter your password">
+          <button type="button" class="toggle-password">
+            <span class="icon-eye">👁️</span>
+            <span class="icon-eye-off" style="display:none;">🙈</span>
+          </button>
         </div>
-        <div class="forgot-link"><a href="forgot-password.html">Forgot Password?</a></div>
-        <button type="submit" class="auth-btn login-btn">Login</button>
+        <div class="form-footer">
+          <a href="forgot-password.html">Forgot Password?</a>
+        </div>
+        <button type="submit">Login</button>
       </form>
 
-      <form id="studentSignupForm" class="form-box">
+      <form id="studentSignupForm">
         <h2>Student Registration</h2>
-        <div class="form-grid">
-          <div class="input-group"><label>First Name</label><input type="text" name="firstName" required></div>
-          <div class="input-group"><label>Surname</label><input type="text" name="lastName" required></div>
-          <div class="input-group"><label>Age</label><input type="number" name="age" min="5" max="25" required></div>
-          <div class="input-group"><label>Phone Number</label><input type="tel" name="phoneNumber" required></div>
-          <div class="input-group"><label>School Name</label><input type="text" name="schoolName" required></div>
-          <div class="input-group"><label>Grade</label><input type="text" name="grade" required></div>
-        </div>
+        <div class="input-group"><label>First Name</label><input type="text" name="firstName" required></div>
+        <div class="input-group"><label>Surname</label><input type="text" name="lastName" required></div>
+        <div class="input-group"><label>Age</label><input type="number" name="age" required></div>
+        <div class="input-group"><label>Phone Number</label><input type="tel" name="phoneNumber" required></div>
+        <div class="input-group"><label>School Name</label><input type="text" name="schoolName" required></div>
+        <div class="input-group"><label>Grade</label><input type="text" name="grade" required></div>
         <div class="input-group"><label>Email Address</label><input type="email" name="email" required></div>
-
+        
         <h3>Parent / Guardian Details</h3>
-        <div class="form-grid">
-          <div class="input-group"><label>Guardian Name</label><input type="text" name="guardianName" required></div>
-          <div class="input-group"><label>Guardian Surname</label><input type="text" name="guardianSurname" required></div>
-          <div class="input-group"><label>Guardian DOB</label><input type="date" name="guardianDob" required></div>
-        </div>
-        <div class="form-grid">
-          <div class="input-group"><label>House Number</label><input type="text" name="guardianHouse" required></div>
-          <div class="input-group"><label>Street Name</label><input type="text" name="guardianStreet" required></div>
-          <div class="input-group"><label>Suburb</label><input type="text" name="guardianSuburb" required></div>
-          <div class="input-group"><label>City/Town</label><input type="text" name="guardianCity" required></div>
-          <div class="input-group"><label>Postal Code</label><input type="text" name="guardianPostal" required></div>
-        </div>
+        <div class="input-group"><label>Guardian Name</label><input type="text" name="guardianName" required></div>
+        <div class="input-group"><label>Guardian Surname</label><input type="text" name="guardianSurname" required></div>
+        <div class="input-group"><label>Guardian DOB</label><input type="date" name="guardianDob" required></div>
+        <div class="input-group"><label>House Number</label><input type="text" name="guardianHouse" required></div>
+        <div class="input-group"><label>Street Name</label><input type="text" name="guardianStreet" required></div>
+        <div class="input-group"><label>Suburb</label><input type="text" name="guardianSuburb" required></div>
+        <div class="input-group"><label>City/Town</label><input type="text" name="guardianCity" required></div>
+        <div class="input-group"><label>Postal Code</label><input type="text" name="guardianPostal" required></div>
 
-        <div class="tc-container">
-          <details>
-            <summary>📜 Platform Use Agreement (Click to Read)</summary>
-            <div class="tc-content">
-              <p>By allowing your child to use Peer-2-Peer PRO, you agree that they will use the platform strictly for educational purposes. You acknowledge that the platform tracks learning progress and may use anonymized data to improve educational outcomes.</p>
-            </div>
-          </details>
+        <div class="checkbox-group">
+          <label><input type="checkbox" name="agreeTerms" required> I agree to the Terms & Conditions of use.</label>
+          <label><input type="checkbox" name="agreePopia" required> I agree to POPIA compliance and the processing of personal data.</label>
+          <label><input type="checkbox" name="agreeCommercial"> I consent to anonymized commercial data use.</label>
         </div>
-
-        <label class="checkbox-label"><input type="checkbox" name="agreeTerms" required> I agree to the Terms & Conditions of use.</label>
-        <label class="checkbox-label"><input type="checkbox" name="agreePopia" required> I agree to POPIA compliance and the processing of personal data.</label>
-        <label class="checkbox-label"><input type="checkbox" name="agreeCommercial" required> I consent to anonymized commercial data use.</label>
 
         <h3>Set Password</h3>
-        <p class="pwd-hint">Must be 10+ chars, 2+ capital letters, 2+ numbers, 1+ special character.</p>
-        <div class="form-grid">
-          <div class="input-group">
-            <label>Password</label>
-            <div class="password-wrapper">
-              <input type="password" id="stuPwd" name="password" required autocomplete="new-password">
-              <button type="button" class="toggle-password" aria-label="Show or hide password" title="Show/Hide">
-                <svg class="icon-eye" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
-                <svg class="icon-eye-off" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" style="display:none"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>
-              </button>
-            </div>
-          </div>
-          <div class="input-group">
-            <label>Verify Password</label>
-            <div class="password-wrapper">
-              <input type="password" id="stuPwdVerify" name="passwordVerify" required autocomplete="new-password">
-              <button type="button" class="toggle-password" aria-label="Show or hide password" title="Show/Hide">
-                <svg class="icon-eye" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
-                <svg class="icon-eye-off" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" style="display:none"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>
-              </button>
-            </div>
-          </div>
-        </div>
-        <p id="pwdError" class="error-msg"></p>
-
-        <button type="submit" class="auth-btn signup-btn">Register Student</button>
+        <p class="field-hint">Must be 10+ chars, 2+ capital letters, 2+ numbers, 1+ special character.</p>
+        <div class="input-group"><label>Password</label><input type="password" id="stuPwd" name="password" required></div>
+        <div class="input-group"><label>Verify Password</label><input type="password" id="stuPwdVerify" name="confirmPassword" required></div>
+        <p id="pwdError" class="error-text"></p>
+        <button type="submit">Register Student</button>
       </form>
     </div>
 
-    <!-- ==================== TEACHER ==================== -->
-    <div class="tab-content" id="tutor-tab">
-      <div class="auth-toggle">
+    <!-- TEACHER/TUTOR TAB -->
+    <div id="tutor-tab" class="tab-content">
+      <div class="toggle-container">
         <button class="toggle-btn active" data-mode="login">Login</button>
         <button class="toggle-btn" data-mode="signup">Sign Up</button>
       </div>
 
-      <form id="tutorLoginForm" class="form-box active-form">
+      <form id="tutorLoginForm">
         <h2>Teacher Login</h2>
         <div class="input-group">
           <label>Email or Phone Number</label>
-          <input type="text" name="loginIdentifier" required placeholder="Enter email or phone number" autocomplete="username">
+          <input type="text" name="loginIdentifier" required placeholder="e.g. tutor@email.com or 0821234567">
         </div>
-        <div class="input-group">
+        <div class="input-group password-wrapper">
           <label>Password</label>
-          <div class="password-wrapper">
-            <input type="password" name="password" required placeholder="••••••••" autocomplete="current-password">
-            <button type="button" class="toggle-password" aria-label="Show or hide password" title="Show/Hide">
-              <svg class="icon-eye" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
-              <svg class="icon-eye-off" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" style="display:none"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>
-            </button>
-          </div>
+          <input type="password" name="password" required placeholder="Enter your password">
+          <button type="button" class="toggle-password">
+            <span class="icon-eye">👁️</span>
+            <span class="icon-eye-off" style="display:none;">🙈</span>
+          </button>
         </div>
-        <div class="forgot-link"><a href="forgot-password.html">Forgot Password?</a></div>
-        <button type="submit" class="auth-btn login-btn">Login</button>
+        <div class="form-footer">
+          <a href="forgot-password.html">Forgot Password?</a>
+        </div>
+        <button type="submit">Login</button>
       </form>
 
-      <form id="tutorSignupForm" class="form-box">
+      <form id="tutorSignupForm">
         <h2>Teacher Registration</h2>
-        <div class="form-grid">
-          <div class="input-group"><label>First Name</label><input type="text" name="firstName" required></div>
-          <div class="input-group"><label>Surname</label><input type="text" name="lastName" required></div>
-          <div class="input-group"><label>Age</label><input type="number" name="age" required></div>
-          <div class="input-group"><label>Phone Number</label><input type="tel" name="phoneNumber" required></div>
-        </div>
+        <div class="input-group"><label>First Name</label><input type="text" name="firstName" required></div>
+        <div class="input-group"><label>Surname</label><input type="text" name="lastName" required></div>
+        <div class="input-group"><label>Age</label><input type="number" name="age" required></div>
+        <div class="input-group"><label>Phone Number</label><input type="tel" name="phoneNumber" required></div>
         <div class="input-group"><label>Email Address</label><input type="email" name="email" required></div>
         <div class="input-group"><label>ID Number</label><input type="text" name="idNumber" required></div>
-        <div class="input-group">
-          <label>Create Password</label>
-          <div class="password-wrapper">
-            <input type="password" name="password" required autocomplete="new-password">
-            <button type="button" class="toggle-password" aria-label="Show or hide password" title="Show/Hide">
-              <svg class="icon-eye" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
-              <svg class="icon-eye-off" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" style="display:none"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>
-            </button>
-          </div>
-        </div>
-
+        <div class="input-group"><label>Create Password</label><input type="password" name="password" required></div>
+        
         <div class="input-group">
           <label>Employment Status</label>
           <select name="employmentStatus" id="empStatus" required>
@@ -228,165 +134,142 @@
         </div>
 
         <h3>Address</h3>
-        <div class="form-grid">
-          <div class="input-group"><label>House Number</label><input type="text" name="addressHouse" required></div>
-          <div class="input-group"><label>Street Name</label><input type="text" name="addressStreet" required></div>
-          <div class="input-group"><label>Suburb</label><input type="text" name="addressSuburb" required></div>
-          <div class="input-group"><label>City/Town</label><input type="text" name="addressCity" required></div>
-          <div class="input-group"><label>Postal Code</label><input type="text" name="addressPostal" required></div>
-        </div>
+        <div class="input-group"><label>House Number</label><input type="text" name="addressHouse" required></div>
+        <div class="input-group"><label>Street Name</label><input type="text" name="addressStreet" required></div>
+        <div class="input-group"><label>Suburb</label><input type="text" name="addressSuburb" required></div>
+        <div class="input-group"><label>City/Town</label><input type="text" name="addressCity" required></div>
+        <div class="input-group"><label>Postal Code</label><input type="text" name="addressPostal" required></div>
 
         <h3>Required Documents</h3>
-        <div class="form-grid">
-          <div class="input-group"><label>SACE Certificate</label><input type="file" name="docSace" accept=".pdf,.jpg,.png" required></div>
-          <div class="input-group"><label>CV</label><input type="file" name="docCv" accept=".pdf,.doc,.docx" required></div>
-          <div class="input-group"><label>Certified ID Copy</label><input type="file" name="docIdCopy" accept=".pdf,.jpg,.png" required></div>
-          <div class="input-group"><label>Police Clearance</label><input type="file" name="docPoliceClearance" accept=".pdf,.jpg,.png" required></div>
-          <div class="input-group"><label>Matric Certificate</label><input type="file" name="docMatric" accept=".pdf,.jpg,.png" required></div>
-          <div class="input-group"><label>Highest Qualification</label><input type="file" name="docHighestQual" accept=".pdf,.jpg,.png" required></div>
-          <div class="input-group"><label>Proof of Bank Account</label><input type="file" name="docBankProof" accept=".pdf,.jpg,.png" required></div>
-          <div class="input-group">
-            <label>Are you a SA Citizen?</label>
-            <select name="isSaCitizen" id="isSaCitizen" required>
-              <option value="true">Yes</option>
-              <option value="false">No</option>
-            </select>
-          </div>
-          <div class="input-group" id="saqaGroup" style="display:none;">
-            <label>SAQA / DBE Evaluation</label>
-            <input type="file" name="docSaqaDbe" accept=".pdf,.jpg,.png">
-          </div>
+        <div class="input-group"><label>SACE Certificate</label><input type="file" name="docSace" required></div>
+        <div class="input-group"><label>CV</label><input type="file" name="docCv" required></div>
+        <div class="input-group"><label>Certified ID Copy</label><input type="file" name="docIdCopy" required></div>
+        <div class="input-group"><label>Police Clearance</label><input type="file" name="docPoliceClearance" required></div>
+        <div class="input-group"><label>Matric Certificate</label><input type="file" name="docMatric" required></div>
+        <div class="input-group"><label>Highest Qualification</label><input type="file" name="docHighestQual" required></div>
+        <div class="input-group"><label>Proof of Bank Account</label><input type="file" name="docBankProof" required></div>
+        
+        <div class="input-group">
+          <label>Are you a SA Citizen?</label>
+          <select name="isSaCitizen" id="isSaCitizen" required>
+            <option value="true">Yes</option>
+            <option value="false">No</option>
+          </select>
+        </div>
+        <div class="input-group" id="saqaGroup" style="display:none;">
+          <label>SAQA / DBE Evaluation</label>
+          <input type="file" name="docSaqaDbe">
         </div>
 
         <h3>Emergency Contact</h3>
-        <div class="form-grid">
-          <div class="input-group"><label>Contact Name</label><input type="text" name="emergencyContactName" required></div>
-          <div class="input-group"><label>Contact Number</label><input type="tel" name="emergencyContactNumber" required></div>
-        </div>
+        <div class="input-group"><label>Contact Name</label><input type="text" name="emergencyContactName" required></div>
+        <div class="input-group"><label>Contact Number</label><input type="tel" name="emergencyContactNumber" required></div>
 
-        <label class="checkbox-label"><input type="checkbox" name="agreeTerms" required> I agree to the legal terms and background check policies.</label>
-        <label class="checkbox-label"><input type="checkbox" name="agreeCommercial" required> I consent to data processing.</label>
-        <button type="submit" class="auth-btn signup-btn">Register Teacher</button>
+        <div class="checkbox-group">
+          <label><input type="checkbox" name="agreeTerms" required> I agree to the legal terms and background check policies.</label>
+          <label><input type="checkbox" name="agreeCommercial" required> I consent to data processing.</label>
+        </div>
+        <button type="submit">Register Teacher</button>
       </form>
     </div>
 
-    <!-- ==================== SCHOOL ==================== -->
-    <div class="tab-content" id="school-tab">
-      <div class="auth-toggle">
+    <!-- SCHOOL TAB -->
+    <div id="school-tab" class="tab-content">
+      <div class="toggle-container">
         <button class="toggle-btn active" data-mode="login">Login</button>
         <button class="toggle-btn" data-mode="signup">Sign Up</button>
       </div>
 
-      <form id="schoolLoginForm" class="form-box active-form">
+      <form id="schoolLoginForm">
         <h2>School Admin Login</h2>
         <div class="input-group">
           <label>Email or Phone Number</label>
-          <input type="text" name="loginIdentifier" required placeholder="Enter email or phone number" autocomplete="username">
+          <input type="text" name="loginIdentifier" required placeholder="e.g. admin@school.com or 0821234567">
         </div>
-        <div class="input-group">
+        <div class="input-group password-wrapper">
           <label>Password</label>
-          <div class="password-wrapper">
-            <input type="password" name="password" required placeholder="••••••••" autocomplete="current-password">
-            <button type="button" class="toggle-password" aria-label="Show or hide password" title="Show/Hide">
-              <svg class="icon-eye" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
-              <svg class="icon-eye-off" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" style="display:none"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>
-            </button>
-          </div>
+          <input type="password" name="password" required placeholder="Enter your password">
+          <button type="button" class="toggle-password">
+            <span class="icon-eye">👁️</span>
+            <span class="icon-eye-off" style="display:none;">🙈</span>
+          </button>
         </div>
-        <div class="forgot-link"><a href="forgot-password.html">Forgot Password?</a></div>
-        <button type="submit" class="auth-btn login-btn">Login</button>
+        <div class="form-footer">
+          <a href="forgot-password.html">Forgot Password?</a>
+        </div>
+        <button type="submit">Login</button>
       </form>
 
-      <form id="schoolSignupForm" class="form-box">
+      <form id="schoolSignupForm">
         <h2>School Registration</h2>
-        <div class="form-grid">
-          <div class="input-group"><label>School Name</label><input type="text" name="schoolName" required></div>
-          <div class="input-group"><label>EMIS Number</label><input type="text" name="emisNumber" required></div>
-          <div class="input-group">
-            <label>School Type</label>
-            <select name="schoolType" required>
-              <option value="public">Public</option>
-              <option value="independent">Independent / Private</option>
-            </select>
-          </div>
-          <div class="input-group"><label>District Code</label><input type="text" name="districtCode" required></div>
+        <div class="input-group"><label>School Name</label><input type="text" name="schoolName" required></div>
+        <div class="input-group"><label>EMIS Number</label><input type="text" name="emisNumber" required></div>
+        <div class="input-group">
+          <label>School Type</label>
+          <select name="schoolType" required>
+            <option value="Public">Public</option>
+            <option value="Independent">Independent / Private</option>
+          </select>
         </div>
-        <div class="form-grid">
-          <div class="input-group"><label>Physical Address</label><input type="text" name="physicalAddress" required></div>
-          <div class="input-group"><label>District Address</label><input type="text" name="districtAddress" required></div>
-        </div>
+        <div class="input-group"><label>District Code</label><input type="text" name="districtCode" required></div>
+        <div class="input-group"><label>Physical Address</label><input type="text" name="physicalAddress" required></div>
+        <div class="input-group"><label>District Address</label><input type="text" name="districtAddress" required></div>
 
         <h3>Principal Details</h3>
-        <div class="form-grid">
-          <div class="input-group"><label>Principal Name</label><input type="text" name="principalName" required></div>
-          <div class="input-group"><label>Principal Email</label><input type="email" name="principalEmail" required></div>
-          <div class="input-group"><label>Principal Number</label><input type="tel" name="principalNumber" required></div>
-          <div class="input-group"><label>Principal SACE Document</label><input type="file" name="docPrincipalSace" accept=".pdf,.jpg,.png" required></div>
-        </div>
+        <div class="input-group"><label>Principal Name</label><input type="text" name="principalName" required></div>
+        <div class="input-group"><label>Principal Email</label><input type="email" name="principalEmail" required></div>
+        <div class="input-group"><label>Principal Number</label><input type="tel" name="principalNumber" required></div>
+        <div class="input-group"><label>Principal SACE Document</label><input type="file" name="docPrincipalSace" required></div>
 
         <h3>Applying School Admin</h3>
-        <div class="form-grid">
-          <div class="input-group"><label>Admin First Name</label><input type="text" name="firstName" required></div>
-          <div class="input-group"><label>Admin Surname</label><input type="text" name="lastName" required></div>
-          <div class="input-group"><label>Admin Number</label><input type="tel" name="phoneNumber" required></div>
-          <div class="input-group"><label>Admin Email</label><input type="email" name="email" required></div>
-        </div>
-        <div class="input-group">
-          <label>Create Admin Password</label>
-          <div class="password-wrapper">
-            <input type="password" name="password" required autocomplete="new-password">
-            <button type="button" class="toggle-password" aria-label="Show or hide password" title="Show/Hide">
-              <svg class="icon-eye" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
-              <svg class="icon-eye-off" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" style="display:none"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>
-            </button>
-          </div>
-        </div>
+        <div class="input-group"><label>Admin First Name</label><input type="text" name="firstName" required></div>
+        <div class="input-group"><label>Admin Surname</label><input type="text" name="lastName" required></div>
+        <div class="input-group"><label>Admin Number</label><input type="tel" name="phoneNumber" required></div>
+        <div class="input-group"><label>Admin Email</label><input type="email" name="email" required></div>
+        <div class="input-group"><label>Create Admin Password</label><input type="password" name="password" required></div>
 
         <h3>Academic Profile</h3>
-        <div class="input-group">
-          <label>Academic Phases Offered</label>
-          <div class="checkbox-group">
-            <label><input type="checkbox" name="phases" value="foundation"> Foundation</label>
-            <label><input type="checkbox" name="phases" value="intermediate"> Intermediate</label>
-            <label><input type="checkbox" name="phases" value="senior"> Senior</label>
-            <label><input type="checkbox" name="phases" value="fet"> FET</label>
-          </div>
+        <div class="checkbox-group">
+          <label>Academic Phases Offered:</label>
+          <label><input type="checkbox" name="phases" value="Foundation"> Foundation</label>
+          <label><input type="checkbox" name="phases" value="Intermediate"> Intermediate</label>
+          <label><input type="checkbox" name="phases" value="Senior"> Senior</label>
+          <label><input type="checkbox" name="phases" value="FET"> FET</label>
         </div>
-        <div class="form-grid">
-          <div class="input-group"><label>Grades to Host</label><input type="text" name="targetGrades" required></div>
-          <div class="input-group"><label>Curriculum Used</label><input type="text" name="curriculum" value="CAPS" required></div>
-          <div class="input-group"><label>Total Learners</label><input type="number" name="totalLearners" required></div>
-        </div>
+        <div class="input-group"><label>Grades to Host</label><input type="text" name="targetGrades" required></div>
+        <div class="input-group"><label>Curriculum Used</label><input type="text" name="curriculum" required></div>
+        <div class="input-group"><label>Total Learners</label><input type="number" name="totalLearners" required></div>
 
         <h3>School Compliance Documents</h3>
-        <div class="form-grid">
-          <div class="input-group"><label>Proof of Registration</label><input type="file" name="docProofRegistration" accept=".pdf,.jpg,.png" required></div>
-          <div class="input-group"><label>SARS Tax Clearance</label><input type="file" name="docSarsTax" accept=".pdf,.jpg,.png" required></div>
-        </div>
+        <div class="input-group"><label>Proof of Registration</label><input type="file" name="docProofRegistration" required></div>
+        <div class="input-group"><label>SARS Tax Clearance</label><input type="file" name="docSarsTax" required></div>
 
-        <label class="checkbox-label"><input type="checkbox" name="agreeTerms" required> I agree to the legal terms and institutional policies.</label>
-        <label class="checkbox-label"><input type="checkbox" name="agreeCommercial" required> I consent to data processing.</label>
-        <button type="submit" class="auth-btn signup-btn">Register School</button>
+        <div class="checkbox-group">
+          <label><input type="checkbox" name="agreeTerms" required> I agree to the legal terms and institutional policies.</label>
+          <label><input type="checkbox" name="agreeCommercial" required> I consent to data processing.</label>
+        </div>
+        <button type="submit">Register School</button>
       </form>
     </div>
-  </div>
+  </main>
 
-  <!-- Custom Notification Modal — IDs only, no inline onclick -->
+  <!-- Custom Notification Overlay -->
   <div id="customNotification" class="notification-overlay">
     <div class="notification-box">
-      <div class="notification-icon" id="notifIcon">✅</div>
-      <h3 id="notifTitle">Success!</h3>
-      <p id="notifMessage">Your action was successful.</p>
-      <div id="notifId" class="id-display">
-        <span id="notifIdLabel">Your ID:</span>
-        <span id="notifIdValue"></span>
-        <button id="notifCopy" type="button">Copy ID</button>
+      <span id="notifIcon">✅</span>
+      <div class="notif-content">
+        <h3 id="notifTitle">Success</h3>
+        <p id="notifMessage">Action completed.</p>
+        <div id="notifId" class="notif-id-box" style="display:none;">
+          <span id="notifIdLabel">Your ID:</span>
+          <strong id="notifIdValue"></strong>
+          <button id="notifCopy" onclick="copyNotifId()">Copy ID</button>
+        </div>
       </div>
-      <button class="notif-btn" id="notifContinue" type="button">Continue</button>
+      <button class="close-btn" onclick="closeNotification()">OK</button>
     </div>
   </div>
 
-  <!-- Cache-busting query string forces browsers to fetch the new login.js -->
-  <script src="login.js?v=2.2"></script>
+  <script src="login.js"></script>
 </body>
 </html>

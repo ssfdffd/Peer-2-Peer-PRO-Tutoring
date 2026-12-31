@@ -657,9 +657,7 @@ function toast(message) {
 }
 
 function logout() {
-  sessionStorage.removeItem("p2p_email");
-  sessionStorage.removeItem("p2p_sessionId");
-  sessionStorage.removeItem("p2p_name");
+  sessionStorage.clear();
   window.location.href = "login.html";
 }
 
@@ -704,3 +702,5 @@ function initBackground() {
     requestAnimationFrame(animate);
   }
   animate();
+
+}

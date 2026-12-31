@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Notifications | Peer-2-Peer PRO</title>
+  <link rel="stylesheet" href="student.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    .notifications-container {
+      max-width: 800px;
+      margin: calc(var(--nav-height-mobile) + 2rem) auto 2rem;
+      padding: 0 var(--container-padding);
+    }
+    @media (min-width: 768px) {
+      .notifications-container {
+        margin-top: calc(var(--nav-height) + 2rem);
+      }
+    }
+    .notif-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 1.5rem;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+    .notif-header h1 {
+      font-size: 1.5rem;
+      color: var(--white);
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+    .notif-list {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+    .notif-item {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius);
+      padding: 1rem;
+      display: flex;
+      align-items: flex-start;
+      gap: 1rem;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+      animation: slideIn 0.4s ease-out forwards;
+      opacity: 0;
+    }
+    .notif-item:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-medium);
+      border-color: var(--pro-green);
+    }
+    .notif-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.1rem;
+      flex-shrink: 0;
+    }
+    .notif-icon.update { background: rgba(59, 130, 246, 0.1); color: #3b82f6; }
+    .notif-icon.recording { background: rgba(239, 68, 68, 0.1); color: #ef4444; }
+    .notif-icon.schedule { background: rgba(50, 205, 50, 0.1); color: var(--pro-green); }
+    
+    .notif-content { flex: 1; }
+    .notif-title { font-weight: 600; color: var(--text-primary); margin-bottom: 0.25rem; }
+    .notif-detail { font-size: 0.875rem; color: var(--text-muted); margin-bottom: 0.5rem; word-break: break-word; }
+    .notif-time { font-size: 0.75rem; color: var(--text-muted); display: flex; align-items: center; gap: 0.25rem; }
+    
+    .empty-state {
+      text-align: center;
+      padding: 3rem 1rem;
+      color: var(--text-muted);
+      background: var(--bg-card);
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--border-color);
+    }
+    .empty-state i { font-size: 3rem; margin-bottom: 1rem; opacity: 0.5; }
+  </style>
+</head>
+<body>
+  <nav class="glass-nav">
+    <div class="nav-container">
+      <div class="logo-container">
+        <span class="logo-glow">Peer-2-Peer <span class="premium">PRO</span></span>
+      </div>
+      <div class="nav-right">
+        <div class="user-profile">
+          <div class="avatar-small" id="studentAvatar">S</div>
+          <div class="user-info">
+            <span id="studentNameDisplay">Loading...</span>
+            <span class="user-role" id="studentRoleDisplay">Student</span>
+          </div>
+        </div>
+        <button class="logout-minimal" onclick="logout()">
+          <i class="fas fa-sign-out-alt"></i> Logout
+        </button>
+      </div>
+      <button class="mobile-menu-toggle" onclick="toggleMobileMenu()">
+        <i class="fas fa-bars"></i>
+      </button>
+    </div>
+  </nav>
+
+  <div class="mobile-menu" id="mobileMenu">
+    <div class="mobile-user">
+      <div class="mobile-avatar" id="mobileAvatar">S</div>
+      <div>
+        <div class="mobile-user-name" id="mobileStudentName">Loading...</div>
+        <div class="mobile-user-role" id="mobileStudentRole">Student</div>
+      </div>
+    </div>
+    <a href="student-portal.html" class="nav-link"><i class="fas fa-home"></i> Dashboard</a>
+    <a href="student-live-classes.html" class="nav-link"><i class="fas fa-video"></i> Live Classes</a>
+    <a href="student-materials.html" class="nav-link"><i class="fas fa-book"></i> Resources</a>
+    <a href="notifications.html" class="nav-link active"><i class="fas fa-bell"></i> Notifications</a>
+    <a href="#" class="nav-link" onclick="logout()"><i class="fas fa-sign-out-alt"></i> Logout</a>
+  </div>
+
+  <main class="notifications-container">
+    <div class="notif-header">
+      <h1><i class="fas fa-bell"></i> Your Notifications</h1>
+      <button class="hero-cta" style="padding: 8px 16px; font-size: 0.875rem;" onclick="window.location.href='student-portal.html'">
+        <i class="fas fa-arrow-left"></i> Back to Dashboard
+      </button>
+    </div>
+    
+    <div id="notifList" class="notif-list">
+      <div class="empty-state">
+        <i class="fas fa-spinner fa-spin"></i>
+        <p>Loading notifications...</p>
+      </div>
+    </div>
+  </main>
+
+  <!-- Reuse existing student JS for auth, logout, and mobile menu -->
+  <script src="student.js"></script>
+  <script>
+    const API_BASE = "https://schools.buhle-1ce.workers.dev";
+
+    async function loadNotifications() {
+      const token = sessionStorage.getItem("p2p_sessionToken");
+      if (!token) {
+        window.location.href = "login.html";
+        return;
+      }
+
+      try {
+        const res = await fetch(`${API_BASE}/api/student/notifications`, {
+          headers: { "Authorization": `Bearer ${token}` }
+        });
+        
+        if (!res.ok) throw new Error("Failed to load notifications");
+        
+        const data = await res.json();
+        const listEl = document.getElementById("notifList");
+        
+        if (!data.items || data.items.length === 0) {
+          listEl.innerHTML = `
+            <div class="empty-state">
+              <i class="fas fa-check-circle" style="color: var(--pro-green)"></i>
+              <p>All caught up! No new notifications from your school.</p>
+            </div>
+          `;
+          return;
+        }
+
+        listEl.innerHTML = data.items.map((item, index) => {
+          let iconClass = "fa-info-circle";
+          let typeClass = "update";
+          let typeLabel = "School Update";
+          
+          if (item.type === "recording") {
+            iconClass = "fa-video";
+            typeClass = "recording";
+            typeLabel = "New Class Recording";
+          } else if (item.type === "schedule") {
+            iconClass = "fa-calendar-alt";
+            typeClass = "schedule";
+            typeLabel = "Upcoming Class";
+          }
+
+          const timeAgo = getTimeAgo(item.sort_time);
+
+          return `
+            <div class="notif-item" style="animation-delay: ${index * 0.05}s">
+              <div class="notif-icon ${typeClass}">
+                <i class="fas ${iconClass}"></i>
+              </div>
+              <div class="notif-content">
+                <div class="notif-title">${typeLabel}: ${escapeHtml(item.title)}</div>
+                <div class="notif-detail">${escapeHtml(item.detail)}</div>
+                <div class="notif-time">
+                  <i class="far fa-clock"></i> ${timeAgo}
+                </div>
+              </div>
+            </div>
+          `;
+        }).join("");
+        
+      } catch (error) {
+        console.error(error);
+        document.getElementById("notifList").innerHTML = `
+          <div class="empty-state">
+            <i class="fas fa-exclamation-triangle" style="color: var(--danger)"></i>
+            <p>Failed to load notifications. Please try again later.</p>
+          </div>
+        `;
+      }
+    }
+
+    function getTimeAgo(timestamp) {
+      if (!timestamp) return "Recently";
+      const ms = timestamp < 10000000000 ? timestamp * 1000 : timestamp;
+      const diff = Date.now() - ms;
+      const minutes = Math.floor(diff / 60000);
+      const hours = Math.floor(diff / 3600000);
+      const days = Math.floor(diff / 86400000);
+
+      if (minutes < 1) return "Just now";
+      if (minutes < 60) return `${minutes} minute${minutes > 1 ? 's' : ''} ago`;
+      if (hours < 24) return `${hours} hour${hours > 1 ? 's' : ''} ago`;
+      return `${days} day${days > 1 ? 's' : ''} ago`;
+    }
+
+    function escapeHtml(text) {
+      if (!text) return "";
+      const div = document.createElement('div');
+      div.textContent = text;
+      return div.innerHTML;
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+      loadNotifications();
+    });
+  </script>
+</body>
+</html>

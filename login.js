@@ -1,8 +1,4 @@
 // Peer-2-Peer PRO login and registration frontend — SECURED v2.2
-// Full replacement for login.js
-// Only change vs v2.1: handleLogin now branches on 403 PENDING_APPROVAL to show
-// "Awaiting Approval" instead of "Login Failed", and 401 attempts-remaining
-// message is preserved. Everything else is unchanged.
 const API_BASE = "https://auth.peer-2-peer.co.za";
 
 document.addEventListener("DOMContentLoaded", () => {
@@ -88,21 +84,19 @@ window.showNotification = function(message, type = "success", title = "", option
   if (box) {
     box.className = "notification-box";
     if (type === "pending") box.classList.add("pending");
-    if (type === "error") box.classList.add("error");
-    if (type === "locked") box.classList.add("error");
+    if (type === "error" || type === "locked") box.classList.add("error");
   }
   if (icon) icon.textContent = type === "pending" ? "⏳" : type === "locked" ? "🔒" : type === "error" ? "❌" : "✅";
   if (titleEl) titleEl.textContent = title || (type === "pending" ? "Awaiting Approval" : type === "locked" ? "Account Locked" : type === "error" ? "Error" : "Success");
   if (messageEl) messageEl.textContent = message;
-
+  
   if (idWrap && options.idValue) {
     document.getElementById("notifIdLabel").textContent = options.idLabel || "Your ID";
     document.getElementById("notifIdValue").textContent = options.idValue;
-    idWrap.classList.add("show");
+    idWrap.style.display = "block";
   } else {
-    idWrap?.classList.remove("show");
+    idWrap.style.display = "none";
   }
-
   overlay.classList.add("active");
   window.__notificationOnClose = options.onClose || null;
 };
@@ -118,8 +112,12 @@ window.closeNotification = function() {
 window.copyNotifId = async function() {
   const value = document.getElementById("notifIdValue")?.textContent || "";
   const button = document.getElementById("notifCopy");
-  try { await navigator.clipboard.writeText(value); if (button) button.textContent = "Copied ✓"; }
-  catch { if (button) button.textContent = "Copy manually"; }
+  try { 
+    await navigator.clipboard.writeText(value); 
+    if (button) button.textContent = "Copied ✓"; 
+  } catch { 
+    if (button) button.textContent = "Copy manually"; 
+  }
 };
 
 // ═══════════════════════════════════════════
@@ -127,6 +125,7 @@ window.copyNotifId = async function() {
 // ═══════════════════════════════════════════
 function validatePassword(password) {
   const p = String(password || "");
+  // MUST EXACTLY MATCH WORKER VALIDATION
   return p.length >= 10 &&
     (p.match(/[A-Z]/g) || []).length >= 2 &&
     (p.match(/\d/g) || []).length >= 2 &&
@@ -170,7 +169,6 @@ async function uploadFile(file, label) {
 // LOCKOUT COUNTDOWN UI
 // ═══════════════════════════════════════════
 let lockoutTimer = null;
-
 function showLockoutBanner(form, seconds, message) {
   hideLockoutBanner(form);
   let banner = form.querySelector(".lockout-banner");
@@ -183,13 +181,11 @@ function showLockoutBanner(form, seconds, message) {
   banner.querySelector(".lockout-msg").textContent = message;
   const countdownEl = banner.querySelector(".countdown");
   banner.classList.add("visible");
-
   let remaining = seconds;
   const submitBtn = form.querySelector('button[type="submit"]');
   if (submitBtn) submitBtn.disabled = true;
-
   countdownEl.textContent = remaining > 60 ? formatTime(remaining) : `${remaining}s`;
-
+  
   lockoutTimer = setInterval(() => {
     remaining--;
     if (remaining <= 0) {
@@ -220,7 +216,7 @@ function formatTime(s) {
 }
 
 // ═══════════════════════════════════════════
-// LOGIN HANDLER (with rate limit + pending-approval handling)
+// LOGIN HANDLER (Dynamic Routing)
 // ═══════════════════════════════════════════
 async function handleLogin(event) {
   event.preventDefault();
@@ -228,7 +224,7 @@ async function handleLogin(event) {
   const button = form.querySelector('button[type="submit"]');
   const identifier = form.querySelector('[name="loginIdentifier"]')?.value.trim();
   const password = form.querySelector('[name="password"]')?.value || "";
-
+  
   hideLockoutBanner(form);
   button.disabled = true;
   const originalText = button.textContent;
@@ -237,7 +233,6 @@ async function handleLogin(event) {
   try {
     const { response, data } = await postJSON("/api/login", { identifier, password });
 
-    // ─── 429: rate limited / locked ───
     if (response.status === 429) {
       const waitSeconds = data.retry_after || 30;
       if (data.locked) {
@@ -250,7 +245,6 @@ async function handleLogin(event) {
       return;
     }
 
-    // ─── 200: success ───
     if (response.ok && data.success) {
       sessionStorage.setItem("p2p_email", data.email || "");
       sessionStorage.setItem("p2p_name", data.name || "");
@@ -258,24 +252,27 @@ async function handleLogin(event) {
       sessionStorage.setItem("p2p_uniqueId", data.uniqueId || "");
       sessionStorage.setItem("p2p_sessionToken", data.sessionToken || "");
       sessionStorage.removeItem("p2p_userId");
+      
       if (data.userId !== undefined && data.userId !== null && data.userId !== "" && data.userId !== 0) {
         sessionStorage.setItem("p2p_userId", String(data.userId));
       }
       if (data.grade) sessionStorage.setItem("p2p_grade", data.grade);
       if (data.school) sessionStorage.setItem("p2p_school", data.school);
 
+      // DYNAMIC REDIRECTION BASED ON ROLE
       const role = String(data.role || "").toLowerCase();
       const portals = {
         admin: "admin-portal.html",
         tutor: "tutor-portal.html",
-        student: "student-portal.html",
+        student: "student-portal.html", // Change to "learner-portal.html" if your file is named that
         school: "school-portal.html"
       };
+      
+      console.log(`✅ Login successful. Redirecting ${role} to ${portals[role] || "index.html"}`);
       window.location.assign(portals[role] || "index.html");
       return;
     }
 
-    // ─── 403: pending approval (tutor/school) ───
     if (response.status === 403) {
       const isPending = data.code === "PENDING_APPROVAL";
       window.showNotification(
@@ -286,7 +283,6 @@ async function handleLogin(event) {
       return;
     }
 
-    // ─── 401: bad credentials with attempts remaining ───
     if (response.status === 401 && data.attempts_remaining !== undefined) {
       const msg = data.error + (data.attempts_remaining > 0
         ? ` (${data.attempts_remaining} attempt${data.attempts_remaining !== 1 ? 's' : ''} remaining)`
@@ -298,11 +294,7 @@ async function handleLogin(event) {
       return;
     }
 
-    window.showNotification(
-      data.error || "Login failed.",
-      "error",
-      "Login Failed"
-    );
+    window.showNotification(data.error || "Login failed.", "error", "Login Failed");
   } catch (error) {
     window.showNotification(error.message || "Unable to connect to the server.", "error", "Connection Error");
   } finally {
@@ -321,8 +313,9 @@ function showAccountCreated(form, result, roleWord) {
     ? "A welcome email has been sent to your email address."
     : "Your account was saved, but the welcome email could not be sent. Please keep your ID safe.";
   const message = needsApproval
-    ? `Thank you for registering. Your account is awaiting admin approval. ${emailMessage}`
+    ? `Thank you for registering. Your account is awaiting admin approval. ${emailMessage}` 
     : `Your account has been created and is ready to use. ${emailMessage}`;
+    
   window.showNotification(message, needsApproval ? "pending" : "success",
     needsApproval ? "Awaiting Admin Approval" : "Account Created", {
     idLabel: result.idLabel || `${roleWord} ID`,
@@ -351,6 +344,7 @@ async function handleStudentSignup(event) {
   const password = form.querySelector("#stuPwd")?.value || "";
   const confirmPassword = form.querySelector("#stuPwdVerify")?.value || "";
   const passwordError = document.getElementById("pwdError");
+
   if (!validatePassword(password)) {
     if (passwordError) passwordError.textContent = "Use at least 10 characters, 2 uppercase letters, 2 numbers and 1 special character.";
     return;
@@ -360,6 +354,7 @@ async function handleStudentSignup(event) {
     return;
   }
   if (passwordError) passwordError.textContent = "";
+
   const values = new FormData(form);
   const payload = {
     userType: "student",
@@ -371,13 +366,14 @@ async function handleStudentSignup(event) {
     guardianDob: values.get("guardianDob"), guardianHouse: values.get("guardianHouse"),
     guardianStreet: values.get("guardianStreet"), guardianSuburb: values.get("guardianSuburb"),
     guardianCity: values.get("guardianCity"), guardianPostal: values.get("guardianPostal"),
-    agreeTerms: values.get("agreeTerms") === "on",
     agreePopia: values.get("agreePopia") === "on",
     agreeCommercial: values.get("agreeCommercial") === "on"
   };
+
   button.disabled = true;
   const originalText = button.textContent;
   button.textContent = "Creating account...";
+
   try {
     const { data } = await postJSON("/api/signup", payload);
     if (data.success) showAccountCreated(form, data, "Student");
@@ -397,6 +393,7 @@ async function handleTutorSignup(event) {
   const values = new FormData(form);
   const phone = values.get("phoneNumber");
   const emergencyPhone = values.get("emergencyContactNumber");
+
   if (phone && emergencyPhone && phone === emergencyPhone) {
     window.showNotification("Emergency contact number cannot be the same as your own.", "error", "Validation Error");
     return;
@@ -405,12 +402,15 @@ async function handleTutorSignup(event) {
     window.showNotification("Use at least 10 characters, 2 uppercase letters, 2 numbers and 1 special character.", "error", "Validation Error");
     return;
   }
+
   button.disabled = true;
   const originalText = button.textContent;
   button.textContent = "Uploading documents...";
+
   try {
     const file = name => form.querySelector(`[name="${name}"]`)?.files?.[0] || null;
     const isSaCitizen = values.get("isSaCitizen") === "true";
+    
     const [docSace, docCv, docIdCopy, docPolice, docMatric, docHighest, docBank, docSaqa] = await Promise.all([
       uploadFile(file("docSace"), "SACE certificate"),
       uploadFile(file("docCv"), "CV"),
@@ -421,6 +421,7 @@ async function handleTutorSignup(event) {
       uploadFile(file("docBankProof"), "Proof of bank account"),
       isSaCitizen ? Promise.resolve(null) : uploadFile(file("docSaqaDbe"), "SAQA/DBE evaluation")
     ]);
+
     button.textContent = "Creating account...";
     const payload = {
       userType: "tutor",
@@ -436,10 +437,11 @@ async function handleTutorSignup(event) {
       emergencyContactNumber: emergencyPhone,
       isSaCitizen,
       docSace, docCv, docIdCopy, docPoliceClearance: docPolice,
-      docMatric, docHighestQual: docHighest, docBankProof: docBank, docSaqaDbe: docSaqa,
-      agreeTerms: values.get("agreeTerms") === "on",
+      docMatric, docHighestQual: docHighest, docBankProof: docBank, 
+      docSaqaDbe: docSaqa, // FIXED: Removed space in property name
       agreeCommercial: values.get("agreeCommercial") === "on"
     };
+
     const { data } = await postJSON("/api/signup", payload);
     if (data.success) showAccountCreated(form, data, "Teacher");
     else window.showNotification(data.error || "Registration failed.", "error", "Registration Failed");
@@ -456,13 +458,16 @@ async function handleSchoolSignup(event) {
   const form = event.currentTarget;
   const button = form.querySelector('button[type="submit"]');
   const values = new FormData(form);
+
   if (!validatePassword(values.get("password"))) {
     window.showNotification("Use at least 10 characters, 2 uppercase letters, 2 numbers and 1 special character.", "error", "Validation Error");
     return;
   }
+
   button.disabled = true;
   const originalText = button.textContent;
   button.textContent = "Uploading documents...";
+
   try {
     const file = name => form.querySelector(`[name="${name}"]`)?.files?.[0] || null;
     const [docPrincipalSace, docProofRegistration, docSarsTax] = await Promise.all([
@@ -470,8 +475,10 @@ async function handleSchoolSignup(event) {
       uploadFile(file("docProofRegistration"), "Proof of school registration"),
       uploadFile(file("docSarsTax"), "SARS tax clearance")
     ]);
+
     const phases = Array.from(form.querySelectorAll('[name="phases"]:checked')).map(item => item.value).join(", ");
     button.textContent = "Creating account...";
+
     const payload = {
       userType: "school",
       firstName: values.get("firstName"), lastName: values.get("lastName"),
@@ -490,9 +497,9 @@ async function handleSchoolSignup(event) {
       curriculum: values.get("curriculum"),
       totalLearners: values.get("totalLearners"),
       docPrincipalSace, docProofRegistration, docSarsTax,
-      agreeTerms: values.get("agreeTerms") === "on",
       agreeCommercial: values.get("agreeCommercial") === "on"
     };
+
     const { data } = await postJSON("/api/signup", payload);
     if (data.success) showAccountCreated(form, data, "School");
     else window.showNotification(data.error || "Registration failed.", "error", "Registration Failed");

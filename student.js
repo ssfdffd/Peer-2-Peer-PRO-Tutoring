@@ -148,6 +148,36 @@ function logout() {
 }
 
 // ============================================
+// FETCH STUDENT PROFILE
+// ============================================
+async function fetchStudentProfile() {
+    try {
+        const token = sessionStorage.getItem("p2p_sessionToken");
+        if (!token) return null;
+        
+        const res = await fetch(`${API_BASE}/api/student/profile`, {
+            headers: { "Authorization": `Bearer ${token}` }
+        });
+        
+        if (res.ok) {
+            const data = await res.json();
+            if (data.success && data.student) {
+                // Store student info in sessionStorage
+                sessionStorage.setItem('p2p_name', data.student.fullName || 'Student');
+                sessionStorage.setItem('p2p_email', data.student.email || '');
+                sessionStorage.setItem('p2p_grade', data.student.grade || 'Learner');
+                sessionStorage.setItem('p2p_userId', data.student.uniqueId || '');
+                sessionStorage.setItem('p2p_school', data.student.schoolCode || '');
+                return data.student;
+            }
+        }
+    } catch (e) {
+        console.error("Failed to fetch student profile", e);
+    }
+    return null;
+}
+
+// ============================================
 // NOTIFICATION CHECK
 // ============================================
 async function checkNotifications() {
@@ -284,8 +314,11 @@ function checkAuthentication() {
 // ============================================
 // DOM READY INITIALIZATION
 // ============================================
-document.addEventListener('DOMContentLoaded', function () {
+document.addEventListener('DOMContentLoaded', async function () {
     if (!checkAuthentication()) return;
+    
+    // Fetch student profile first to ensure we have latest data
+    await fetchStudentProfile();
     
     initializeStudentInfo();
     initializeCardAnimations();

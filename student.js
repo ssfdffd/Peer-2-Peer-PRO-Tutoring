@@ -572,65 +572,124 @@ function checkAuthentication() {
 }
 
 /**
-Moving background decorations (bubbles, stars, rocket, clouds)
+Page background: MicroSlats-style sea (plain WebGL2) plus floating study icons
 */
 function initializeBackgroundFX() {
-const rand = (min, max) => min + Math.random() * (max - min);
-const add = (layer, cls, count, setup) => {
-for (let i = 0; i < count; i++) {
-const el = document.createElement(cls === 'fx-bubble' ? 'span' : 'i');
-el.className = cls;
-el.style.left = rand(0, 95) + '%';
-setup(el, i);
-layer.appendChild(el);
+    const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    document.querySelector('.hero-visual')?.remove();
+    startSlats(still);
+
+    const layer = document.createElement('div');
+    layer.className = 'bg-fx';
+    layer.setAttribute('aria-hidden', 'true');
+    const icons = ['fa-book', 'fa-book-open', 'fa-pencil', 'fa-ruler', 'fa-calculator', 'fa-graduation-cap',
+        'fa-lightbulb', 'fa-flask', 'fa-atom', 'fa-globe', 'fa-microscope', 'fa-palette'];
+    const rand = (a, b) => a + Math.random() * (b - a);
+    for (let i = 0; i < 18; i++) {
+        const el = document.createElement('i');
+        el.className = `fas ${icons[i % icons.length]} fx-toy`;
+        el.style.left = `${(i * 37) % 95}%`;
+        el.style.fontSize = `${rand(1.3, 2.8)}rem`;
+        el.style.animationDuration = `${rand(16, 30)}s`;
+        el.style.animationDelay = `${-rand(0, 30)}s`;
+        layer.appendChild(el);
+    }
+    document.body.prepend(layer);
 }
-};
-const makeLayer = (parent, extra) => {
-const layer = document.createElement('div');
-layer.className = 'bg-fx ' + extra;
-layer.setAttribute('aria-hidden', 'true');
-parent.prepend(layer);
-return layer;
-};
-const bubble = el => {
-const size = rand(16, 55);
-el.style.width = el.style.height = size + 'px';
-el.style.animationDuration = rand(9, 18) + 's';
-el.style.animationDelay = -rand(0, 18) + 's';
-};
-const hero = document.querySelector('.hero-section');
-if (hero) {
-const layer = makeLayer(hero, 'hero');
-add(layer, 'fx-bubble', 12, bubble);
-add(layer, 'fx-star', 18, el => {
-el.classList.add('fas', 'fa-star');
-el.style.top = rand(5, 90) + '%';
-el.style.fontSize = rand(8, 18) + 'px';
-el.style.animationDuration = rand(1.5, 4) + 's';
-el.style.animationDelay = -rand(0, 4) + 's';
-});
-add(layer, 'fx-cloud', 3, (el, i) => {
-el.classList.add('fas', 'fa-cloud');
-el.style.left = '';
-el.style.top = 12 + i * 28 + '%';
-el.style.fontSize = rand(3, 6) + 'rem';
-el.style.animationDuration = rand(30, 55) + 's';
-el.style.animationDelay = -rand(0, 40) + 's';
-});
-add(layer, 'fx-rocket', 1, el => {
-el.classList.add('fas', 'fa-rocket');
-el.style.left = '';
-});
-}
-const page = makeLayer(document.body, 'page');
-const toys = ['fa-book', 'fa-pencil', 'fa-lightbulb', 'fa-shapes', 'fa-puzzle-piece', 'fa-palette'];
-add(page, 'fx-toy', 12, (el, i) => {
-el.classList.add('fas', toys[i % toys.length]);
-el.style.fontSize = rand(1.2, 2.6) + 'rem';
-el.style.animationDuration = rand(14, 28) + 's';
-el.style.animationDelay = -rand(0, 28) + 's';
-});
-add(page, 'fx-bubble', 8, bubble);
+
+function startSlats(still) {
+    const canvas = document.createElement('canvas');
+    canvas.className = 'slats-bg';
+    canvas.setAttribute('aria-hidden', 'true');
+    const gl = canvas.getContext('webgl2');
+    if (!gl) return; // the plain navy background stays
+
+    const vertex = `#version 300 es
+    void main() {
+        vec2 p = vec2((gl_VertexID << 1) & 2, gl_VertexID & 2);
+        gl_Position = vec4(p * 2.0 - 1.0, 0.0, 1.0);
+    }`;
+    const fragment = `#version 300 es
+    precision highp float;
+    uniform vec2 uSize;
+    uniform float uDpr, uTime, uIntro;
+    uniform vec3 uTrail[12];
+    out vec4 color;
+    const vec3 NAVY = vec3(0.0, 0.0, 0.2), GREEN = vec3(0.196, 0.804, 0.196);
+    void main() {
+        vec2 p = vec2(gl_FragCoord.x, uSize.y * uDpr - gl_FragCoord.y) / uDpr;
+        vec2 pitch = vec2(13.0, 28.0);
+        vec2 c = (floor(p / pitch) + 0.5) * pitch;
+        float v = c.y / uSize.y;
+        float depth = 5.0 / (v + 4.0);
+        vec2 world = vec2((c.x - uSize.x * 0.5) / uSize.y * depth, (depth - 1.0) * 9.0) / 1.5;
+        float h = 0.0, total = 0.0;
+        for (int i = 0; i < 4; i++) {
+            float n = float(i);
+            float a = 4.36 + vec4(0.0, -0.95, 0.78, 1.62)[i];
+            float k = 6.283 / vec4(2.6, 1.7, 1.12, 0.76)[i];
+            float amp = 1.0 - n * 0.23;
+            float t = k * dot(world, vec2(cos(a), sin(a))) - sqrt(9.81 * k) * 0.35 * uTime + n * 2.1;
+            h += amp * (cos(t) + 0.25 * cos(2.0 * t));
+            total += amp;
+        }
+        float level = clamp(0.5 + 0.5 * h / total, 0.0, 1.0);
+        float glow = 0.0;
+        for (int i = 0; i < 12; i++) glow = max(glow, uTrail[i].z * exp(-dot(c - uTrail[i].xy, c - uTrail[i].xy) / 3200.0));
+        float light = clamp(pow(level, 1.6) * 0.6 + glow, 0.0, 1.0) * step(v, uIntro);
+        vec3 tint = mix(GREEN, vec3(1.0), smoothstep(0.75, 1.0, level) * 0.5 + glow * 0.3);
+        vec2 q = abs(p - c) - vec2(5.0, 12.5) + 3.75;
+        float d = length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - 3.75;
+        color = vec4(mix(NAVY, tint, light * clamp(0.5 - d, 0.0, 1.0)), 1.0);
+    }`;
+
+    const program = gl.createProgram();
+    [[gl.VERTEX_SHADER, vertex], [gl.FRAGMENT_SHADER, fragment]].forEach(([type, source]) => {
+        const shader = gl.createShader(type);
+        gl.shaderSource(shader, source);
+        gl.compileShader(shader);
+        gl.attachShader(program, shader);
+    });
+    gl.linkProgram(program);
+    if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
+        console.error(gl.getProgramInfoLog(program));
+        return;
+    }
+    gl.useProgram(program);
+    const at = name => gl.getUniformLocation(program, name);
+    const uSize = at('uSize'), uDpr = at('uDpr'), uTime = at('uTime'), uIntro = at('uIntro'), uTrail = at('uTrail');
+    document.body.prepend(canvas);
+
+    const trail = new Float32Array(36);
+    let next = 0;
+    const touch = e => {
+        trail.set([e.clientX, e.clientY, 1], next * 3);
+        next = (next + 1) % 12;
+    };
+    if (!still) {
+        window.addEventListener('pointermove', touch, { passive: true });
+        window.addEventListener('pointerdown', touch, { passive: true });
+    }
+
+    const draw = now => {
+        const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+        const w = window.innerWidth, h = window.innerHeight;
+        if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
+            canvas.width = Math.round(w * dpr);
+            canvas.height = Math.round(h * dpr);
+            gl.viewport(0, 0, canvas.width, canvas.height);
+        }
+        for (let i = 2; i < 36; i += 3) trail[i] *= 0.95;
+        gl.uniform2f(uSize, w, h);
+        gl.uniform1f(uDpr, dpr);
+        gl.uniform1f(uTime, still ? 4 : now * 0.0006);
+        gl.uniform1f(uIntro, still ? 2 : now / 1500);
+        gl.uniform3fv(uTrail, trail);
+        gl.drawArrays(gl.TRIANGLES, 0, 3);
+        if (!still) requestAnimationFrame(draw);
+    };
+    requestAnimationFrame(draw);
+    if (still) window.addEventListener('resize', () => requestAnimationFrame(draw));
 }
 /**
 Fill in the hero name, ID, school and grade

@@ -3,6 +3,8 @@
 // Peer-2-Peer PRO | Mobile-First Design
 // ============================================
 
+const API_BASE = "https://schools.buhle-1ce.workers.dev";
+
 // ============================================
 // UTILITY FUNCTIONS
 // ============================================
@@ -572,6 +574,34 @@ function checkAuthentication() {
 }
 
 // ============================================
+// NOTIFICATION CHECK
+// ============================================
+
+/**
+ * Check for new school notifications and update the badge
+ */
+async function checkNotifications() {
+    try {
+        const token = sessionStorage.getItem("p2p_sessionToken");
+        if (!token) return;
+        
+        const res = await fetch(`${API_BASE}/api/student/notifications`, {
+            headers: { "Authorization": `Bearer ${token}` }
+        });
+        
+        if (res.ok) {
+            const data = await res.json();
+            const badge = document.getElementById("notifBadge");
+            if (badge) {
+                badge.style.display = (data.count > 0) ? "block" : "none";
+            }
+        }
+    } catch (e) {
+        console.error("Failed to check notifications", e);
+    }
+}
+
+// ============================================
 // DOM READY INITIALIZATION
 // ============================================
 
@@ -589,6 +619,9 @@ document.addEventListener('DOMContentLoaded', function () {
     initializeSmoothScroll();
     initializeCardLoadingStates();
     initializeFloatingElements();
+    
+    // Check and update notification badge
+    checkNotifications();
 
     // Add page load animation
     document.body.classList.add('page-loaded');

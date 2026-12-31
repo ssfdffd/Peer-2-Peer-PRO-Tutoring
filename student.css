@@ -1,5 +1,5 @@
 /* ============================================
-   STUDENT PORTAL CSS
+   STUDENT PORTAL CSS — FINAL
 ============================================ */
 :root {
     --primary-color: #000033;
@@ -45,6 +45,21 @@
     --space-8: 2.5rem;
 
     color-scheme: dark;
+
+    /* Dark theme tokens (used by cards, borders, text) */
+    --bg-secondary: #07071c;
+    --bg-primary: #0d0d2b;
+    --bg-card: #11112f;
+    --card-bg: #11112f;
+    --bg-light: #191940;
+    --border-color: #2c2c5a;
+    --border-light: #26264f;
+    --text-primary: #e8e8f5;
+    --text-secondary: #c4c4dc;
+    --text-dark: #e8e8f5;
+    --text-muted: #a9a9c6;
+    --shadow-light: 0 4px 12px rgba(0, 0, 0, 0.45);
+    --shadow-medium: 0 6px 20px rgba(0, 0, 0, 0.6);
 }
 
 @media (min-width: 768px) {
@@ -68,18 +83,23 @@
     padding: 0;
 }
 
+/* Base color lives on <html>, so the fixed canvas (z-index:-1 child of body)
+   paints ABOVE html's background but BELOW body's content. */
 html {
     scroll-behavior: smooth;
     -webkit-text-size-adjust: 100%;
+    background-color: #07071c;
 }
 
+/* body is transparent + a stacking context, so its z-index:-1 child works */
 body {
     font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-    background-color: var(--bg-secondary);
+    background-color: transparent;
     color: var(--text-primary);
     line-height: 1.6;
     min-height: 100vh;
     overflow-x: hidden;
+    isolation: isolate;
 }
 
 /* ========== NAVIGATION ========== */
@@ -93,7 +113,6 @@ body {
     background: var(--navy-bg);
     border-bottom: 3px solid var(--pro-green);
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
-    backdrop-filter: blur(0px);
     transition: all 0.3s ease;
 }
 
@@ -292,10 +311,11 @@ body {
 .hero-section {
     padding-top: calc(var(--nav-height-mobile) + var(--space-4));
     padding-bottom: var(--space-6);
+    /* Semi-transparent navy so the sea canvas shows through behind hero */
     background: linear-gradient(135deg,
-        rgba(0, 0, 51, 0.86) 0%,
-        rgba(10, 10, 58, 0.82) 50%,
-        rgba(26, 26, 77, 0.86) 100%);
+        rgba(0, 0, 51, 0.55) 0%,
+        rgba(10, 10, 58, 0.50) 50%,
+        rgba(26, 26, 77, 0.55) 100%);
     position: relative;
     overflow: hidden;
     min-height: 65vh;
@@ -376,7 +396,7 @@ body {
     line-height: 1.2;
     margin-bottom: var(--space-3);
     color: var(--white);
-    text-shadow: 0 2px 20px rgba(0, 0, 0, 0.3);
+    text-shadow: 0 2px 20px rgba(0, 0, 0, 0.6);
     animation: titleGlow 2s ease-in-out infinite alternate;
 }
 
@@ -517,7 +537,7 @@ body {
 }
 
 .features-section {
-    background: var(--bg-card);
+    background: rgba(17, 17, 47, 0.92);
     border: 1px solid var(--border-color);
     border-radius: var(--radius-lg);
     padding: var(--space-4);
@@ -526,6 +546,7 @@ body {
     animation: cardReveal 0.6s ease-out forwards;
     opacity: 0;
     transform: translateY(30px);
+    backdrop-filter: blur(4px);
 }
 
 .features-section:nth-child(1) { animation-delay: 0.1s; }
@@ -603,7 +624,7 @@ body {
 .feature-card {
     display: flex;
     flex-direction: column;
-    background: var(--bg-card);
+    background: rgba(13, 13, 43, 0.78);
     border: 1px solid var(--border-color);
     border-radius: var(--radius);
     padding: var(--space-4);
@@ -612,6 +633,7 @@ body {
     height: 100%;
     position: relative;
     overflow: hidden;
+    backdrop-filter: blur(6px);
 }
 
 .feature-card::before {
@@ -732,23 +754,6 @@ body {
     }
 }
 
-/* ========== DARK MODE ========== */
-:root {
-    --bg-secondary: #07071c;
-    --bg-primary: #0d0d2b;
-    --bg-card: #11112f;
-    --card-bg: #11112f;
-    --bg-light: #191940;
-    --border-color: #2c2c5a;
-    --border-light: #26264f;
-    --text-primary: #e8e8f5;
-    --text-secondary: #c4c4dc;
-    --text-dark: #e8e8f5;
-    --text-muted: #a9a9c6;
-    --shadow-light: 0 4px 12px rgba(0, 0, 0, 0.45);
-    --shadow-medium: 0 6px 20px rgba(0, 0, 0, 0.6);
-}
-
 /* ========== BACKGROUND LAYERS (BEHIND CONTENT) ========== */
 .slats-bg {
     position: fixed;
@@ -778,12 +783,6 @@ body {
 
 @keyframes fxRise {
     to { transform: translate(40px, -115vh) rotate(360deg); }
-}
-
-/* Page content sits above the background layers */
-body > *:not(.slats-bg):not(.bg-fx) {
-    position: relative;
-    z-index: 1;
 }
 
 /* ========== NOTIFICATION BADGE ========== */

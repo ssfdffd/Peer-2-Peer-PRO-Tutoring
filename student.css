@@ -1,5 +1,5 @@
 /* ============================================
-STUDENT PORTAL CSS - LIGHT MODE
+STUDENT PORTAL CSS - LIGHT MODE (fully preserved)
 ============================================ */
 :root {
   --primary-color: #000033;
@@ -69,6 +69,7 @@ body {
   background: var(--navy-bg);
   border-bottom: 3px solid var(--pro-green);
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+  backdrop-filter: blur(0px);
   transition: all 0.3s ease;
 }
 @media (min-width: 768px) { .glass-nav { height: var(--nav-height); } }
@@ -112,16 +113,16 @@ body {
 }
 
 /* Notification Badge Styles */
+.notification-btn {
+  position: relative; color: white; font-size: 1.2rem;
+  margin-right: 1rem; text-decoration: none; transition: transform 0.2s;
+}
+.notification-btn:hover { transform: scale(1.1); }
 .notif-badge {
-  position: absolute;
-  top: -5px;
-  right: -8px;
-  width: 10px;
-  height: 10px;
-  background: #ff3b30;
-  border-radius: 50%;
-  border: 2px solid var(--navy-bg);
-  box-shadow: 0 0 4px rgba(255, 59, 48, 0.6);
+  position: absolute; top: -5px; right: -8px;
+  width: 10px; height: 10px; background: #ff3b30;
+  border-radius: 50%; border: 2px solid var(--navy-bg);
+  box-shadow: 0 0 4px rgba(255, 59, 48, 0.6); display: none;
 }
 
 .mobile-menu-toggle {
@@ -165,7 +166,7 @@ body {
   background: rgba(50, 205, 50, 0.15); color: var(--pro-green); border-left-color: var(--pro-green);
 }
 
-/* ========== HERO SECTION ========== */
+/* ========== NEXT-LEVEL HERO SECTION ========== */
 .hero-section {
   padding-top: calc(var(--nav-height-mobile) + var(--space-4));
   padding-bottom: var(--space-6);
@@ -175,13 +176,33 @@ body {
 @media (min-width: 768px) {
   .hero-section { padding-top: calc(var(--nav-height) + var(--space-8)); padding-bottom: var(--space-8); min-height: 70vh; }
 }
+
 .hero-section::before {
   content: ''; position: absolute; top: 0; left: 0; right: 0; bottom: 0;
   background: radial-gradient(circle at 20% 50%, rgba(50, 205, 50, 0.15) 0%, transparent 50%),
               radial-gradient(circle at 80% 80%, rgba(50, 205, 50, 0.1) 0%, transparent 60%);
   animation: pulseGlow 4s ease-in-out infinite alternate; pointer-events: none;
 }
-@keyframes pulseGlow { 0% { opacity: 0.4; transform: scale(1); } 100% { opacity: 1; transform: scale(1.05); } }
+@keyframes pulseGlow {
+  0% { opacity: 0.4; transform: scale(1); }
+  100% { opacity: 1; transform: scale(1.05); }
+}
+
+.hero-section::after {
+  content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+  background-image:
+    radial-gradient(circle at 10% 20%, rgba(50, 205, 50, 0.2) 1px, transparent 1px),
+    radial-gradient(circle at 30% 70%, rgba(50, 205, 50, 0.15) 1px, transparent 1px),
+    radial-gradient(circle at 70% 40%, rgba(50, 205, 50, 0.2) 1px, transparent 1px),
+    radial-gradient(circle at 90% 85%, rgba(50, 205, 50, 0.1) 1px, transparent 1px);
+  background-size: 60px 60px, 80px 80px, 100px 100px, 70px 70px;
+  background-repeat: repeat;
+  animation: floatParticles 20s linear infinite; pointer-events: none; opacity: 0.5;
+}
+@keyframes floatParticles {
+  0% { background-position: 0 0, 0 0, 0 0, 0 0; }
+  100% { background-position: 200px 200px, -150px 150px, 300px -100px, -200px -200px; }
+}
 
 .hero-container {
   display: flex; flex-direction: column; align-items: center; text-align: center;
@@ -194,6 +215,11 @@ body {
 .hero-title {
   font-size: 2rem; font-weight: 800; line-height: 1.2; margin-bottom: var(--space-3);
   color: var(--white); text-shadow: 0 2px 20px rgba(0, 0, 0, 0.3);
+  animation: titleGlow 2s ease-in-out infinite alternate;
+}
+@keyframes titleGlow {
+  from { text-shadow: 0 0 20px rgba(50, 205, 50, 0.3); }
+  to { text-shadow: 0 0 35px rgba(50, 205, 50, 0.6); }
 }
 @media (min-width: 768px) { .hero-title { font-size: 3.5rem; margin-bottom: var(--space-4); } }
 
@@ -207,6 +233,7 @@ body {
   font-size: 1rem; color: rgba(255, 255, 255, 0.95); margin-bottom: var(--space-6);
   max-width: 600px; margin-left: auto; margin-right: auto; line-height: 1.5;
   animation: fadeInUp 0.8s ease-out 0.2s forwards; opacity: 0; transform: translateY(20px);
+  animation-fill-mode: forwards;
 }
 @keyframes fadeInUp { to { opacity: 1; transform: translateY(0); } }
 @media (min-width: 768px) { .hero-subtitle { font-size: 1.2rem; margin-bottom: var(--space-8); } }
@@ -218,7 +245,7 @@ body {
   font-weight: 700; font-size: 1rem; transition: all 0.3s ease;
   border: none; cursor: pointer; box-shadow: 0 4px 20px rgba(50, 205, 50, 0.4);
   animation: bounceSoft 2s ease-in-out infinite, fadeInUp 0.8s ease-out 0.4s forwards;
-  opacity: 0; transform: translateY(20px);
+  opacity: 0; transform: translateY(20px); animation-fill-mode: forwards;
 }
 @keyframes bounceSoft { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
 .hero-cta:hover {

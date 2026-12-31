@@ -749,6 +749,5 @@ function trackEvent(category, action, label) {
     // Add your event tracking code here
     console.log(`Event tracked: ${category} - ${action} - ${label}`);
 }
-
 // Track initial page view
 trackPageView('Student Portal Dashboard');

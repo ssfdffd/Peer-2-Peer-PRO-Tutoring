@@ -4,6 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Notifications | Peer-2-Peer PRO</title>
+  <link rel="icon" href="favicon.ico" type="image/x-icon">
   <link rel="stylesheet" href="student.css">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
   <style>
@@ -12,57 +13,33 @@
       margin: calc(var(--nav-height-mobile) + 2rem) auto 2rem;
       padding: 0 var(--container-padding);
     }
-    @media (min-width: 768px) {
-      .notifications-container {
-        margin-top: calc(var(--nav-height) + 2rem);
-      }
-    }
+    @media (min-width: 768px) { .notifications-container { margin-top: calc(var(--nav-height) + 2rem); } }
+    
     .notif-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 1.5rem;
-      flex-wrap: wrap;
-      gap: 1rem;
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 1.5rem; flex-wrap: wrap; gap: 1rem;
     }
     .notif-header h1 {
-      font-size: 1.5rem;
-      color: var(--white);
-      display: flex;
-      align-items: center;
-      gap: 0.75rem;
+      font-size: 1.5rem; color: var(--primary-color);
+      display: flex; align-items: center; gap: 0.75rem;
     }
-    .notif-list {
-      display: flex;
-      flex-direction: column;
-      gap: 1rem;
-    }
+    .notif-list { display: flex; flex-direction: column; gap: 1rem; }
+    
     .notif-item {
-      background: var(--bg-card);
-      border: 1px solid var(--border-color);
-      border-radius: var(--radius);
-      padding: 1rem;
-      display: flex;
-      align-items: flex-start;
-      gap: 1rem;
+      background: var(--bg-card); border: 1px solid var(--border-color);
+      border-radius: var(--radius); padding: 1rem;
+      display: flex; align-items: flex-start; gap: 1rem;
       transition: transform 0.2s ease, box-shadow 0.2s ease;
-      animation: slideIn 0.4s ease-out forwards;
-      opacity: 0;
+      animation: slideInItem 0.4s ease-out forwards;
+      opacity: 0; transform: translateX(-15px);
     }
     .notif-item:hover {
-      transform: translateY(-2px);
-      box-shadow: var(--shadow-medium);
-      border-color: var(--pro-green);
+      transform: translateY(-2px); box-shadow: var(--shadow-medium); border-color: var(--pro-green);
     }
     .notif-icon {
-      width: 40px;
-      height: 40px;
-      border-radius: 50%;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 1.1rem;
-      flex-shrink: 0;
+      width: 40px; height: 40px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.1rem; flex-shrink: 0;
     }
     .notif-icon.update { background: rgba(59, 130, 246, 0.1); color: #3b82f6; }
     .notif-icon.recording { background: rgba(239, 68, 68, 0.1); color: #ef4444; }
@@ -74,11 +51,8 @@
     .notif-time { font-size: 0.75rem; color: var(--text-muted); display: flex; align-items: center; gap: 0.25rem; }
     
     .empty-state {
-      text-align: center;
-      padding: 3rem 1rem;
-      color: var(--text-muted);
-      background: var(--bg-card);
-      border-radius: var(--radius-lg);
+      text-align: center; padding: 3rem 1rem; color: var(--text-muted);
+      background: var(--bg-card); border-radius: var(--radius-lg);
       border: 1px solid var(--border-color);
     }
     .empty-state i { font-size: 3rem; margin-bottom: 1rem; opacity: 0.5; }
@@ -126,7 +100,7 @@
   <main class="notifications-container">
     <div class="notif-header">
       <h1><i class="fas fa-bell"></i> Your Notifications</h1>
-      <button class="hero-cta" style="padding: 8px 16px; font-size: 0.875rem;" onclick="window.location.href='student-portal.html'">
+      <button class="hero-cta" style="padding: 8px 16px; font-size: 0.875rem; animation: none; opacity: 1; transform: none;" onclick="window.location.href='student-portal.html'">
         <i class="fas fa-arrow-left"></i> Back to Dashboard
       </button>
     </div>
@@ -139,23 +113,16 @@
     </div>
   </main>
 
-  <!-- Reuse existing student JS for auth, logout, and mobile menu -->
   <script src="student.js"></script>
   <script>
-    const API_BASE = "https://schools.buhle-1ce.workers.dev";
-
     async function loadNotifications() {
       const token = sessionStorage.getItem("p2p_sessionToken");
-      if (!token) {
-        window.location.href = "login.html";
-        return;
-      }
+      if (!token) { window.location.href = "login.html"; return; }
 
       try {
         const res = await fetch(`${API_BASE}/api/student/notifications`, {
           headers: { "Authorization": `Bearer ${token}` }
         });
-        
         if (!res.ok) throw new Error("Failed to load notifications");
         
         const data = await res.json();
@@ -166,52 +133,33 @@
             <div class="empty-state">
               <i class="fas fa-check-circle" style="color: var(--pro-green)"></i>
               <p>All caught up! No new notifications from your school.</p>
-            </div>
-          `;
+            </div>`;
           return;
         }
 
         listEl.innerHTML = data.items.map((item, index) => {
-          let iconClass = "fa-info-circle";
-          let typeClass = "update";
-          let typeLabel = "School Update";
-          
-          if (item.type === "recording") {
-            iconClass = "fa-video";
-            typeClass = "recording";
-            typeLabel = "New Class Recording";
-          } else if (item.type === "schedule") {
-            iconClass = "fa-calendar-alt";
-            typeClass = "schedule";
-            typeLabel = "Upcoming Class";
-          }
+          let iconClass = "fa-info-circle", typeClass = "update", typeLabel = "School Update";
+          if (item.type === "recording") { iconClass = "fa-video"; typeClass = "recording"; typeLabel = "New Class Recording"; } 
+          else if (item.type === "schedule") { iconClass = "fa-calendar-alt"; typeClass = "schedule"; typeLabel = "Upcoming Class"; }
 
           const timeAgo = getTimeAgo(item.sort_time);
-
           return `
             <div class="notif-item" style="animation-delay: ${index * 0.05}s">
-              <div class="notif-icon ${typeClass}">
-                <i class="fas ${iconClass}"></i>
-              </div>
+              <div class="notif-icon ${typeClass}"><i class="fas ${iconClass}"></i></div>
               <div class="notif-content">
                 <div class="notif-title">${typeLabel}: ${escapeHtml(item.title)}</div>
                 <div class="notif-detail">${escapeHtml(item.detail)}</div>
-                <div class="notif-time">
-                  <i class="far fa-clock"></i> ${timeAgo}
-                </div>
+                <div class="notif-time"><i class="far fa-clock"></i> ${timeAgo}</div>
               </div>
-            </div>
-          `;
+            </div>`;
         }).join("");
-        
       } catch (error) {
         console.error(error);
         document.getElementById("notifList").innerHTML = `
           <div class="empty-state">
             <i class="fas fa-exclamation-triangle" style="color: var(--danger)"></i>
             <p>Failed to load notifications. Please try again later.</p>
-          </div>
-        `;
+          </div>`;
       }
     }
 
@@ -222,7 +170,6 @@
       const minutes = Math.floor(diff / 60000);
       const hours = Math.floor(diff / 3600000);
       const days = Math.floor(diff / 86400000);
-
       if (minutes < 1) return "Just now";
       if (minutes < 60) return `${minutes} minute${minutes > 1 ? 's' : ''} ago`;
       if (hours < 24) return `${hours} hour${hours > 1 ? 's' : ''} ago`;
@@ -236,9 +183,7 @@
       return div.innerHTML;
     }
 
-    document.addEventListener("DOMContentLoaded", () => {
-      loadNotifications();
-    });
+    document.addEventListener("DOMContentLoaded", loadNotifications);
   </script>
 </body>
 </html>

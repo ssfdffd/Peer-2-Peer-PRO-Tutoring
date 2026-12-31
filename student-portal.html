@@ -4,6 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Student Portal | Peer-2-Peer PRO</title>
+  <link rel="icon" href="favicon.ico" type="image/x-icon">
   <link rel="stylesheet" href="student.css">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 </head>
@@ -15,9 +16,9 @@
       </div>
       <div class="nav-right">
         <!-- Notification Bell -->
-        <a href="notifications.html" class="notification-btn" style="position: relative; color: white; font-size: 1.2rem; margin-right: 1rem; text-decoration: none; transition: transform 0.2s;" onmouseover="this.style.transform='scale(1.1)'" onmouseout="this.style.transform='scale(1)'">
+        <a href="notifications.html" class="notification-btn" title="Notifications">
           <i class="fas fa-bell"></i>
-          <span id="notifBadge" class="notif-badge" style="display: none;"></span>
+          <span id="notifBadge" class="notif-badge"></span>
         </a>
 
         <div class="user-profile">
@@ -50,6 +51,10 @@
     <a href="student-materials.html" class="nav-link"><i class="fas fa-book"></i> Resources</a>
     <a href="notifications.html" class="nav-link"><i class="fas fa-bell"></i> Notifications</a>
     <a href="#" class="nav-link" onclick="logout()"><i class="fas fa-sign-out-alt"></i> Logout</a>
+    <a href="student-tests.html" class="nav-link"><i class="fas fa-clipboard-check"></i> Practice</a>
+    <a href="student-groups.html" class="nav-link"><i class="fas fa-users"></i> Study Groups</a>
+    <a href="forum.html" class="nav-link"><i class="fas fa-comments"></i> Forum</a>
+    <a href="student-progress.html" class="nav-link"><i class="fas fa-chart-line"></i> Progress</a>
   </div>
 
   <main class="main-panel">
@@ -113,6 +118,7 @@
           <div class="feature-card" onclick="openPracticeTests()">
             <div class="feature-icon-wrapper">
               <div class="feature-icon"><i class="fas fa-clipboard-check"></i></div>
+              <span class="feature-badge">PRACTICE</span>
             </div>
             <div class="feature-content">
               <h3>Practice Questions</h3>

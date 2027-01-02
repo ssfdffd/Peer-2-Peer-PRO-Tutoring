@@ -72,6 +72,13 @@
     .notif-filter-btn.active {
       background: rgba(50, 205, 50, 0.15); border-color: var(--pro-green); color: var(--pro-green);
     }
+
+    .notif-meta {
+      font-size: 0.75rem; color: var(--text-muted);
+      margin-bottom: 1rem; padding: 0.5rem 0.75rem;
+      background: rgba(255, 255, 255, 0.04); border-radius: 8px;
+      border: 1px solid var(--border-light);
+    }
   </style>
 </head>
 <body>
@@ -109,6 +116,8 @@
     <a href="student-portal.html" class="nav-link"><i class="fas fa-home"></i> Dashboard</a>
     <a href="live-lesson.html" class="nav-link"><i class="fas fa-video"></i> Live Classes</a>
     <a href="resources.html" class="nav-link"><i class="fas fa-book"></i> Resources</a>
+    <a href="cards.html" class="nav-link"><i class="fas fa-clone"></i> Flashcards</a>
+    <a href="practice.html" class="nav-link"><i class="fas fa-clipboard-check"></i> Practice</a>
     <a href="notifications.html" class="nav-link active"><i class="fas fa-bell"></i> Notifications</a>
     <a href="#" class="nav-link" onclick="logout()"><i class="fas fa-sign-out-alt"></i> Logout</a>
   </div>
@@ -120,6 +129,8 @@
         <i class="fas fa-arrow-left"></i> Back to Dashboard
       </button>
     </div>
+
+    <div class="notif-meta" id="notifMeta" style="display:none;"></div>
 
     <div class="notif-filters" id="notifFilters">
       <button class="notif-filter-btn active" data-filter="all">All</button>
@@ -138,27 +149,46 @@
 
   <script src="student.js"></script>
   <script>
+    // NOTE: API_BASE is already declared in student.js as a global const.
+    // Do NOT re-declare it here — that would throw a SyntaxError.
+
     let allItems = [];
     let currentFilter = 'all';
 
     async function loadNotifications() {
       const token = sessionStorage.getItem('p2p_sessionToken');
-      if (!token) { window.location.href = 'login.html'; return; }
+      if (!token) {
+        window.location.href = 'login.html';
+        return;
+      }
 
       try {
         const res = await fetch(`${API_BASE}/api/student/notifications`, {
           headers: { 'Authorization': `Bearer ${token}` }
         });
-        if (!res.ok) throw new Error('Failed to load notifications');
+        if (!res.ok) {
+          const text = await res.text().catch(() => '');
+          throw new Error(`HTTP ${res.status}: ${text}`);
+        }
         const data = await res.json();
+        console.log('[notifications] API response:', data);
+
         allItems = data.items || [];
+
+        // Show which school these are from
+        const meta = document.getElementById('notifMeta');
+        if (meta && data.schoolCode) {
+          meta.style.display = 'block';
+          meta.innerHTML = `<i class="fas fa-school"></i> School: <strong>${escapeHtml(data.schoolName || data.schoolCode)}</strong> · Code: <strong>${escapeHtml(data.schoolCode)}</strong>`;
+        }
+
         renderNotifications();
       } catch (error) {
-        console.error(error);
+        console.error('[notifications] load failed:', error);
         document.getElementById('notifList').innerHTML = `
           <div class="empty-state">
             <i class="fas fa-exclamation-triangle" style="color: var(--danger)"></i>
-            <p>Failed to load notifications. Please try again later.</p>
+            <p>Failed to load notifications: ${escapeHtml(error.message || 'unknown error')}</p>
           </div>`;
       }
     }
@@ -216,7 +246,10 @@
     }
 
     document.addEventListener('DOMContentLoaded', () => {
-      initializeStudentInfo();
+      // student.js already handles auth and profile fetch, but just to be safe:
+      const token = sessionStorage.getItem('p2p_sessionToken');
+      if (!token) { window.location.href = 'login.html'; return; }
+
       loadNotifications();
 
       document.querySelectorAll('.notif-filter-btn').forEach(btn => {
@@ -227,6 +260,9 @@
           renderNotifications();
         });
       });
+
+      // Refresh every 30s so new uploads appear without reload
+      setInterval(loadNotifications, 30000);
     });
   </script>
 </body>

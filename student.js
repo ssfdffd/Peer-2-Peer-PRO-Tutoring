@@ -601,7 +601,6 @@ window.addEventListener('error', function (e) {
 // ============================================
 // ANALYTICS
 // ============================================
-
 function trackPageView(pageName) { console.log(`Page view tracked: ${pageName}`); }
 function trackEvent(category, action, label) { console.log(`Event tracked: ${category} - ${action} - ${label}`); }
 trackPageView('Student Portal Dashboard');

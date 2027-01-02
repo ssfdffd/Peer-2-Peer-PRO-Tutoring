@@ -540,7 +540,6 @@ function initExtras() {
   });
   loadExtras();
 }
-
 function tidyFrame() {
   const frame = document.getElementById("policyFrame");
   try {

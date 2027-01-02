@@ -306,6 +306,24 @@ body {
     border-left-color: var(--pro-green);
 }
 
+/* Mobile menu ID row */
+.mobile-id-row {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    margin-top: 0.5rem;
+    font-size: 0.78rem;
+    color: rgba(255, 255, 255, 0.75);
+}
+.mobile-id-row span { display: flex; align-items: center; gap: 0.4rem; }
+.mobile-id-row i { color: var(--pro-green); font-size: 0.85rem; }
+.mobile-id-row span span {
+    color: #fff;
+    font-weight: 600;
+    font-family: 'Inter', monospace;
+    letter-spacing: 0.3px;
+}
+
 /* ========== HERO ========== */
 .hero-section {
     padding-top: calc(var(--nav-height-mobile) + var(--space-4));

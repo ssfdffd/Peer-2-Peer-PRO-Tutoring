@@ -46,7 +46,7 @@
 
     color-scheme: dark;
 
-    /* Dark theme tokens (used by cards, borders, text) */
+    /* Dark theme tokens */
     --bg-secondary: #07071c;
     --bg-primary: #0d0d2b;
     --bg-card: #11112f;
@@ -83,15 +83,14 @@
     padding: 0;
 }
 
-/* Base color lives on <html>, so the fixed canvas (z-index:-1 child of body)
-   paints ABOVE html's background but BELOW body's content. */
+/* Base color on <html> so the fixed canvas at z-index:-1 shows through body */
 html {
     scroll-behavior: smooth;
     -webkit-text-size-adjust: 100%;
     background-color: #07071c;
 }
 
-/* body is transparent + a stacking context, so its z-index:-1 child works */
+/* body is transparent + stacking context so its z-index:-1 child works */
 body {
     font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
     background-color: transparent;
@@ -311,7 +310,6 @@ body {
 .hero-section {
     padding-top: calc(var(--nav-height-mobile) + var(--space-4));
     padding-bottom: var(--space-6);
-    /* Semi-transparent navy so the sea canvas shows through behind hero */
     background: linear-gradient(135deg,
         rgba(0, 0, 51, 0.55) 0%,
         rgba(10, 10, 58, 0.50) 50%,
@@ -523,6 +521,70 @@ body {
 .element-3 { bottom: 15%; left: 20%;  animation-delay: 2s; }
 .element-4 { top: 40%;    right: 30%; animation-delay: 3s; }
 
+/* ========== STUDENT ID STRIP ========== */
+.student-id-strip {
+    display: flex;
+    gap: 0.75rem;
+    justify-content: center;
+    flex-wrap: wrap;
+    margin-bottom: 1.5rem;
+}
+
+.id-chip {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 0.5rem 0.9rem;
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(50, 205, 50, 0.35);
+    backdrop-filter: blur(8px);
+    color: #fff;
+    min-width: 150px;
+    transition: all 0.3s ease;
+}
+
+.id-chip:hover {
+    border-color: var(--pro-green);
+    background: rgba(50, 205, 50, 0.12);
+    transform: translateY(-2px);
+}
+
+.id-chip > i {
+    color: var(--pro-green);
+    font-size: 1.1rem;
+    filter: drop-shadow(0 0 6px rgba(50, 205, 50, 0.5));
+    flex-shrink: 0;
+}
+
+.id-chip-text {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.2;
+    text-align: left;
+}
+
+.id-chip-label {
+    font-size: 0.65rem;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: rgba(255, 255, 255, 0.65);
+    font-weight: 600;
+}
+
+.id-chip-value {
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: #fff;
+    font-family: 'Inter', monospace;
+    letter-spacing: 0.3px;
+}
+
+@media (max-width: 480px) {
+    .id-chip { min-width: 130px; padding: 0.45rem 0.7rem; }
+    .id-chip-value { font-size: 0.85rem; }
+}
+
 /* ========== MAIN PANEL & FEATURES ========== */
 .main-panel {
     max-width: 1280px;
@@ -654,6 +716,18 @@ body {
     box-shadow: var(--shadow-medium);
     border-color: var(--pro-green);
 }
+
+/* Anchor-card support */
+a.feature-card,
+a.feature-card:visited,
+a.feature-card:link {
+    color: inherit;
+    text-decoration: none;
+}
+
+a.feature-card:hover { text-decoration: none; }
+
+a.feature-card .feature-content h3 { color: var(--white); }
 
 .feature-icon-wrapper {
     display: flex;

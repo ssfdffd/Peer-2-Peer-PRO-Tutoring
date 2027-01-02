@@ -45,14 +45,15 @@
       </div>
     </div>
     <a href="student-portal.html" class="nav-link active"><i class="fas fa-home"></i> Dashboard</a>
-    <a href="student-live-classes.html" class="nav-link"><i class="fas fa-video"></i> Live Classes</a>
-    <a href="student-materials.html" class="nav-link"><i class="fas fa-book"></i> Resources</a>
+    <a href="live-lesson.html" class="nav-link"><i class="fas fa-video"></i> Live Classes</a>
+    <a href="resources.html" class="nav-link"><i class="fas fa-book"></i> Resources</a>
+    <a href="cards.html" class="nav-link"><i class="fas fa-clone"></i> Flashcards</a>
+    <a href="practice.html" class="nav-link"><i class="fas fa-clipboard-check"></i> Practice</a>
+    <a href="study-timer.html" class="nav-link"><i class="fas fa-stopwatch"></i> Study Timer</a>
+    <a href="class-scheduler.html" class="nav-link"><i class="fas fa-calendar-alt"></i> Session Schedule</a>
+    <a href="study-planner.html" class="nav-link"><i class="fas fa-calendar-check"></i> Study Planner</a>
     <a href="notifications.html" class="nav-link"><i class="fas fa-bell"></i> Notifications</a>
     <a href="#" class="nav-link" onclick="logout()"><i class="fas fa-sign-out-alt"></i> Logout</a>
-    <a href="student-tests.html" class="nav-link"><i class="fas fa-clipboard-check"></i> Practice</a>
-    <a href="student-groups.html" class="nav-link"><i class="fas fa-users"></i> Study Groups</a>
-    <a href="forum.html" class="nav-link"><i class="fas fa-comments"></i> Forum</a>
-    <a href="student-progress.html" class="nav-link"><i class="fas fa-chart-line"></i> Progress</a>
   </div>
 
   <main class="main-panel">
@@ -61,10 +62,28 @@
         <div class="hero-content">
           <h1 class="hero-title">Welcome back, <span class="hero-highlight" id="heroStudentName">Student</span>! 🎉</h1>
           <p class="hero-subtitle">Your magical learning adventure starts here! Explore fun classes, practice questions, and become a learning superstar! ⭐</p>
-          <div style="display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap; margin-bottom: 1.5rem; color: rgba(255,255,255,0.8); font-size: 0.9rem;">
-            <span><i class="fas fa-id-card"></i> ID: <span id="studentIdDisplay">ST0000</span></span>
-            <span><i class="fas fa-school"></i> School: <span id="studentSchoolDisplay">My School</span></span>
-            <span><i class="fas fa-graduation-cap"></i> Grade: <span id="studentGradeDisplay">1</span></span>
+          <div class="student-id-strip">
+            <div class="id-chip">
+              <i class="fas fa-id-card"></i>
+              <div class="id-chip-text">
+                <span class="id-chip-label">Student Number</span>
+                <span class="id-chip-value" id="studentIdDisplay">—</span>
+              </div>
+            </div>
+            <div class="id-chip">
+              <i class="fas fa-school"></i>
+              <div class="id-chip-text">
+                <span class="id-chip-label">School Code</span>
+                <span class="id-chip-value" id="studentSchoolDisplay">—</span>
+              </div>
+            </div>
+            <div class="id-chip">
+              <i class="fas fa-graduation-cap"></i>
+              <div class="id-chip-text">
+                <span class="id-chip-label">Grade</span>
+                <span class="id-chip-value" id="studentGradeDisplay">—</span>
+              </div>
+            </div>
           </div>
           <button class="hero-cta" onclick="openLiveClasses()">
             Start My Adventure <i class="fas fa-arrow-right"></i>
@@ -82,16 +101,19 @@
     </section>
 
     <section class="features-container">
+
+      <!-- ========== LEARNING CORE ========== -->
       <div class="features-section">
         <div class="section-header">
           <div class="section-title">
             <div class="section-icon"><i class="fas fa-book-open"></i></div>
-            <h2>Learning Core</h2>
+            <h2>📚 Learning Core</h2>
           </div>
           <p class="section-description">Your gateway to knowledge and fun!</p>
         </div>
         <div class="features-grid">
-          <div class="feature-card" onclick="openLiveClasses()">
+
+          <a href="live-lesson.html" class="feature-card">
             <div class="feature-icon-wrapper">
               <div class="feature-icon"><i class="fas fa-video"></i></div>
               <span class="feature-badge live">LIVE</span>
@@ -101,8 +123,9 @@
               <p>Join real-time school lessons or private tutoring sessions. Enter your code to start!</p>
             </div>
             <div class="feature-cta">Go to Live Lessons <i class="fas fa-arrow-right"></i></div>
-          </div>
-          <div class="feature-card" onclick="openStudyMaterials()">
+          </a>
+
+          <a href="resources.html" class="feature-card">
             <div class="feature-icon-wrapper">
               <div class="feature-icon"><i class="fas fa-folder-open"></i></div>
               <span class="feature-badge new">NEW</span>
@@ -112,8 +135,21 @@
               <p>Find worksheets, stories, and videos for your grade and subject.</p>
             </div>
             <div class="feature-cta">Browse Library <i class="fas fa-arrow-right"></i></div>
-          </div>
-          <div class="feature-card" onclick="openPracticeTests()">
+          </a>
+
+          <a href="cards.html" class="feature-card">
+            <div class="feature-icon-wrapper">
+              <div class="feature-icon"><i class="fas fa-clone"></i></div>
+              <span class="feature-badge">CARDS</span>
+            </div>
+            <div class="feature-content">
+              <h3>Flashcards</h3>
+              <p>Study smarter with flip cards. Memorise key facts, formulas, and vocabulary fast!</p>
+            </div>
+            <div class="feature-cta">Open Flashcards <i class="fas fa-arrow-right"></i></div>
+          </a>
+
+          <a href="practice.html" class="feature-card">
             <div class="feature-icon-wrapper">
               <div class="feature-icon"><i class="fas fa-clipboard-check"></i></div>
               <span class="feature-badge">PRACTICE</span>
@@ -123,51 +159,58 @@
               <p>Test your knowledge with grade-specific quizzes and get instant feedback!</p>
             </div>
             <div class="feature-cta">Start Quiz <i class="fas fa-arrow-right"></i></div>
-          </div>
+          </a>
+
         </div>
       </div>
 
+      <!-- ========== STUDY TOOLS ========== -->
       <div class="features-section">
         <div class="section-header">
           <div class="section-title">
             <div class="section-icon"><i class="fas fa-tools"></i></div>
-            <h2>Study Tools</h2>
+            <h2>🛠️ Study Tools</h2>
           </div>
           <p class="section-description">Super tools to help you learn better</p>
         </div>
         <div class="features-grid">
-          <div class="feature-card" onclick="openStudyGroups()">
+
+          <a href="study-timer.html" class="feature-card">
             <div class="feature-icon-wrapper">
-              <div class="feature-icon"><i class="fas fa-users"></i></div>
+              <div class="feature-icon"><i class="fas fa-stopwatch"></i></div>
             </div>
             <div class="feature-content">
-              <h3>Study Groups</h3>
-              <p>Collaborate with classmates and share knowledge.</p>
+              <h3>Study Timer</h3>
+              <p>Stay focused with Pomodoro-style timers. Track your study sessions and take smart breaks.</p>
             </div>
-            <div class="feature-cta">Join Group <i class="fas fa-arrow-right"></i></div>
-          </div>
-          <div class="feature-card" onclick="openForum()">
+            <div class="feature-cta">Start Timer <i class="fas fa-arrow-right"></i></div>
+          </a>
+
+          <a href="class-scheduler.html" class="feature-card">
             <div class="feature-icon-wrapper">
-              <div class="feature-icon"><i class="fas fa-comments"></i></div>
+              <div class="feature-icon"><i class="fas fa-calendar-alt"></i></div>
             </div>
             <div class="feature-content">
-              <h3>Student Forum</h3>
-              <p>Ask questions, share ideas, and help each other out.</p>
+              <h3>Online Session Schedule</h3>
+              <p>See and manage all your upcoming live classes and tutoring sessions in one place.</p>
             </div>
-            <div class="feature-cta">Open Forum <i class="fas fa-arrow-right"></i></div>
-          </div>
-          <div class="feature-card" onclick="openProgressTracker()">
+            <div class="feature-cta">View Schedule <i class="fas fa-arrow-right"></i></div>
+          </a>
+
+          <a href="study-planner.html" class="feature-card">
             <div class="feature-icon-wrapper">
-              <div class="feature-icon"><i class="fas fa-chart-line"></i></div>
+              <div class="feature-icon"><i class="fas fa-calendar-check"></i></div>
             </div>
             <div class="feature-content">
-              <h3>Progress Tracker</h3>
-              <p>See how far you've come and what to focus on next.</p>
+              <h3>Study Planner</h3>
+              <p>Plan your week, set goals, and keep track of what to study next.</p>
             </div>
-            <div class="feature-cta">View Progress <i class="fas fa-arrow-right"></i></div>
-          </div>
+            <div class="feature-cta">Open Planner <i class="fas fa-arrow-right"></i></div>
+          </a>
+
         </div>
       </div>
+
     </section>
   </main>
 

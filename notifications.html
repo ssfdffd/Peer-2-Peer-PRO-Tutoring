@@ -183,7 +183,8 @@
         const get = path => fetch(API_BASE + path, { headers: { 'Authorization': `Bearer ${token}` } });
         let res = await get('/api/student/feed');
         // Worker not updated yet: still list items (without file viewing)
-        if (res.status === 403 || res.status === 404) res = await get('/api/student/notifications');
+        const noLinks = res.status === 403 || res.status === 404;
+        if (noLinks) res = await get('/api/student/notifications');
 
         if (res.status === 401) {
           sessionStorage.clear();
@@ -210,6 +211,11 @@
         if (meta && data.schoolCode) {
           meta.style.display = 'block';
           meta.innerHTML = `<i class="fas fa-school"></i> School: <strong>${escapeHtml(data.schoolName || data.schoolCode)}</strong> · Code: <strong>${escapeHtml(data.schoolCode)}</strong>`;
+        }
+
+        if (noLinks && meta) {
+          meta.style.display = 'block';
+          meta.textContent = 'File viewing is unavailable: the server has not been updated with /api/student/feed.';
         }
 
         const shown = JSON.stringify(allItems.map(i => [i.type, i.id, i.title, i.detail]));

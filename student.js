@@ -487,6 +487,11 @@ async function apiGet(path) {
     if (!token) return null;
     try {
         const res = await fetch(API_BASE + path, { headers: { Authorization: `Bearer ${token}` } });
+        if (res.status === 401) {
+            sessionStorage.clear();
+            window.location.replace('login.html');
+            return null;
+        }
         return res.ok ? await res.json() : null;
     } catch (e) {
         console.error('Request failed:', path, e);
@@ -509,11 +514,11 @@ async function fetchStudentProfile() {
 
     const schoolCode = st.schoolCode || st.school_code || '';
 
-    sessionStorage.setItem('p2p_name',   st.fullName || `${st.firstName || ''} ${st.lastName || ''}`.trim() || 'Student');
-    sessionStorage.setItem('p2p_email',  st.email || '');
-    sessionStorage.setItem('p2p_grade',  st.grade || '');
-    sessionStorage.setItem('p2p_userId', studentNumber);
-    sessionStorage.setItem('p2p_school', schoolCode);
+    sessionStorage.setItem('p2p_name',       st.fullName || `${st.firstName || ''} ${st.lastName || ''}`.trim() || 'Student');
+    sessionStorage.setItem('p2p_email',      st.email || '');
+    sessionStorage.setItem('p2p_grade',      st.grade || '');
+    sessionStorage.setItem('p2p_userId',     studentNumber);
+    sessionStorage.setItem('p2p_school',     schoolCode);
     sessionStorage.setItem('p2p_schoolName', st.schoolName || '');
 
     initializeStudentInfo();
@@ -521,9 +526,13 @@ async function fetchStudentProfile() {
 }
 
 async function checkNotifications() {
+    // Skip on the notifications page — it loads its own list
+    if (location.pathname.endsWith('notifications.html')) return;
     const data = await apiGet('/api/student/notifications');
     const badge = document.getElementById('notifBadge');
-    if (data && badge) badge.style.display = data.count > 0 ? 'block' : 'none';
+    if (data && data.success && badge) {
+        badge.style.display = (data.count || 0) > 0 ? 'block' : 'none';
+    }
 }
 
 // ============================================
@@ -601,6 +610,7 @@ window.addEventListener('error', function (e) {
 // ============================================
 // ANALYTICS
 // ============================================
+
 function trackPageView(pageName) { console.log(`Page view tracked: ${pageName}`); }
 function trackEvent(category, action, label) { console.log(`Event tracked: ${category} - ${action} - ${label}`); }
 trackPageView('Student Portal Dashboard');

@@ -95,86 +95,37 @@ function showMessage(message, type = "info") {
 
 function openLiveClasses() {
     showMessage("Opening Live Classes...", "info");
-    setTimeout(() => { window.location.href = "student-live-classes.html"; }, 500);
+    setTimeout(() => { window.location.href = "live-lesson.html"; }, 400);
 }
+
 function openStudyMaterials() {
-    showMessage("Loading Study Materials...", "info");
-    setTimeout(() => { window.location.href = "student-materials.html"; }, 500);
+    showMessage("Loading Academic Resources...", "info");
+    setTimeout(() => { window.location.href = "resources.html"; }, 400);
 }
+
+function openFlashcards() {
+    showMessage("Opening Flashcards...", "info");
+    setTimeout(() => { window.location.href = "cards.html"; }, 400);
+}
+
 function openPracticeTests() {
-    showMessage("Launching Practice Tests...", "info");
-    setTimeout(() => { window.location.href = "student-tests.html"; }, 500);
-}
-function openStudyGroups() {
-    showMessage("Joining Study Groups...", "info");
-    setTimeout(() => { window.location.href = "student-groups.html"; }, 500);
-}
-function openForum() {
-    showMessage("Opening Student Forum...", "info");
-    setTimeout(() => { window.location.href = "forum.html"; }, 500);
-}
-function openShareNotes() {
-    showMessage("Opening Note Sharing...", "info");
-    setTimeout(() => { window.location.href = "student-upload.html"; }, 500);
-}
-function openProgressTracker() {
-    showMessage("Loading Progress Tracker...", "info");
-    setTimeout(() => { window.location.href = "student-progress.html"; }, 500);
-}
-function openTutoringRequests() {
-    showMessage("Opening Tutoring Requests...", "info");
-    setTimeout(() => { window.location.href = "student-tutoring.html"; }, 500);
-}
-function openResourceLibrary() {
-    showMessage("Accessing Resource Library...", "info");
-    setTimeout(() => { window.location.href = "student-library.html"; }, 500);
+    showMessage("Launching Practice Questions...", "info");
+    setTimeout(() => { window.location.href = "practice.html"; }, 400);
 }
 
-// ============================================
-// QUICK ACTION FUNCTIONS
-// ============================================
-
-function quickJoinClass() {
-    showMessage("Finding available classes...", "info");
-    setTimeout(() => {
-        const availableRooms = ["P2P-Live-Math101", "P2P-Live-Science202"];
-        if (availableRooms.length > 0) {
-            window.location.href = `student-live.html?room=${availableRooms[0]}`;
-        } else {
-            showMessage("No classes available at the moment", "error");
-        }
-    }, 1000);
+function openStudyTimer() {
+    showMessage("Starting Study Timer...", "info");
+    setTimeout(() => { window.location.href = "study-timer.html"; }, 400);
 }
 
-function quickUpload() {
-    const fileInput = document.createElement('input');
-    fileInput.type = 'file';
-    fileInput.accept = '.pdf,.doc,.docx,.txt,.jpg,.png';
-    fileInput.onchange = (e) => {
-        const file = e.target.files[0];
-        if (file) showMessage(`Uploading ${file.name}...`, "info");
-    };
-    fileInput.click();
+function openSessionSchedule() {
+    showMessage("Opening Session Schedule...", "info");
+    setTimeout(() => { window.location.href = "class-scheduler.html"; }, 400);
 }
 
-function quickAsk() {
-    const question = prompt("What would you like to ask?");
-    if (question && question.trim()) showMessage("Question posted to forum!", "success");
-}
-
-function quickSchedule() {
-    showMessage("Opening tutor scheduling...", "info");
-    setTimeout(() => { window.location.href = "student-schedule.html"; }, 500);
-}
-
-function quickGrades() {
-    showMessage("Loading your grades...", "info");
-    setTimeout(() => { showMessage("Average: 85% | Top Subject: Mathematics (92%)", "success"); }, 1500);
-}
-
-function quickDownload() {
-    showMessage("Preparing all resources for download...", "info");
-    setTimeout(() => { showMessage("Download started!", "success"); }, 2000);
+function openStudyPlanner() {
+    showMessage("Opening Study Planner...", "info");
+    setTimeout(() => { window.location.href = "study-planner.html"; }, 400);
 }
 
 // ============================================
@@ -272,6 +223,30 @@ function initializeStudentInfo() {
     });
 }
 
+function initializeHeroDetails() {
+    const set = (id, value) => {
+        const el = document.getElementById(id);
+        if (el) el.textContent = value || '—';
+    };
+
+    const studentId   = sessionStorage.getItem('p2p_userId') || '';
+    const schoolCode  = sessionStorage.getItem('p2p_school') || '';
+    const grade       = sessionStorage.getItem('p2p_grade')  || '';
+    const studentName = sessionStorage.getItem('p2p_name')   || '';
+
+    set('studentIdDisplay',     studentId);
+    set('studentSchoolDisplay', schoolCode);
+    set('studentGradeDisplay',  grade);
+
+    const heroName = document.getElementById('heroStudentName');
+    if (heroName && studentName) heroName.textContent = studentName;
+
+    const mobileId = document.getElementById('mobileStudentId');
+    const mobileSchool = document.getElementById('mobileSchoolCode');
+    if (mobileId) mobileId.textContent = studentId || '—';
+    if (mobileSchool) mobileSchool.textContent = schoolCode || '—';
+}
+
 function initializeCardAnimations() {
     const cards = document.querySelectorAll('.feature-card, .quick-action-card, .activity-item');
     cards.forEach(card => {
@@ -341,7 +316,7 @@ function initializeSmoothScroll() {
 }
 
 function initializeCardLoadingStates() {
-    document.querySelectorAll('.feature-card[onclick]').forEach(card => {
+    document.querySelectorAll('a.feature-card, .feature-card[onclick]').forEach(card => {
         card.addEventListener('click', function () {
             this.style.pointerEvents = 'none';
             this.style.opacity = '0.7';
@@ -502,21 +477,6 @@ function startSlats(still) {
 }
 
 // ============================================
-// HERO DETAILS
-// ============================================
-
-function initializeHeroDetails() {
-    const set = (id, value) => {
-        const el = document.getElementById(id);
-        if (el && value) el.textContent = value;
-    };
-    set('heroStudentName', sessionStorage.getItem('p2p_name'));
-    set('studentIdDisplay', sessionStorage.getItem('p2p_userId'));
-    set('studentSchoolDisplay', sessionStorage.getItem('p2p_school'));
-    set('studentGradeDisplay', sessionStorage.getItem('p2p_grade'));
-}
-
-// ============================================
 // API
 // ============================================
 
@@ -536,13 +496,26 @@ async function apiGet(path) {
 
 async function fetchStudentProfile() {
     const data = await apiGet('/api/student/profile');
-    if (!data || !data.success || !data.student) return;
+    if (!data || !data.success || !data.student) {
+        initializeHeroDetails();
+        return;
+    }
+
     const st = data.student;
-    sessionStorage.setItem('p2p_name', st.fullName || 'Student');
-    sessionStorage.setItem('p2p_email', st.email || '');
-    sessionStorage.setItem('p2p_grade', st.grade || 'Learner');
-    sessionStorage.setItem('p2p_userId', st.uniqueId || '');
-    sessionStorage.setItem('p2p_school', st.schoolCode || '');
+
+    const studentNumber = st.studentNumber
+        || st.uniqueId
+        || (st.id != null ? `ST${String(st.id).padStart(4, '0')}` : '');
+
+    const schoolCode = st.schoolCode || st.school_code || '';
+
+    sessionStorage.setItem('p2p_name',   st.fullName || `${st.firstName || ''} ${st.lastName || ''}`.trim() || 'Student');
+    sessionStorage.setItem('p2p_email',  st.email || '');
+    sessionStorage.setItem('p2p_grade',  st.grade || '');
+    sessionStorage.setItem('p2p_userId', studentNumber);
+    sessionStorage.setItem('p2p_school', schoolCode);
+    sessionStorage.setItem('p2p_schoolName', st.schoolName || '');
+
     initializeStudentInfo();
     initializeHeroDetails();
 }

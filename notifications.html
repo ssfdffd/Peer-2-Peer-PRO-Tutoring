@@ -14,6 +14,7 @@
       padding: 0 var(--container-padding);
     }
     @media (min-width: 768px) { .notifications-container { margin-top: calc(var(--nav-height) + 2rem); } }
+
     .notif-header {
       display: flex; align-items: center; justify-content: space-between;
       margin-bottom: 1.5rem; flex-wrap: wrap; gap: 1rem;
@@ -148,33 +149,42 @@
 
   <script src="student.js"></script>
   <script>
-    // NOTE: API_BASE is already declared in student.js as a global const.
-    // Do NOT re-declare it here — that would throw a SyntaxError.
+    // API_BASE is defined in student.js as a global const — do NOT re-declare it.
 
     let allItems = [];
     let currentFilter = 'all';
+    let pollTimer = null;
 
     async function loadNotifications() {
       const token = sessionStorage.getItem('p2p_sessionToken');
-      if (!token) {
-        window.location.href = 'login.html';
-        return;
-      }
+      if (!token) { window.location.href = 'login.html'; return; }
 
       try {
         const res = await fetch(`${API_BASE}/api/student/notifications`, {
           headers: { 'Authorization': `Bearer ${token}` }
         });
-        if (!res.ok) {
-          const text = await res.text().catch(() => '');
-          throw new Error(`HTTP ${res.status}: ${text}`);
+
+        if (res.status === 401) {
+          sessionStorage.clear();
+          if (pollTimer) clearInterval(pollTimer);
+          window.location.href = 'login.html';
+          return;
         }
+
+        if (!res.ok) {
+          const errText = await res.text().catch(() => '');
+          throw new Error(`HTTP ${res.status}: ${errText}`);
+        }
+
         const data = await res.json();
-        console.log('[notifications] API response:', data);
+        if (!data.success) {
+          allItems = [];
+          renderEmpty(data.message || 'No notifications yet.');
+          return;
+        }
 
         allItems = data.items || [];
 
-        // Show which school these are from
         const meta = document.getElementById('notifMeta');
         if (meta && data.schoolCode) {
           meta.style.display = 'block';
@@ -184,12 +194,18 @@
         renderNotifications();
       } catch (error) {
         console.error('[notifications] load failed:', error);
-        document.getElementById('notifList').innerHTML = `
-          <div class="empty-state">
-            <i class="fas fa-exclamation-triangle" style="color: var(--danger)"></i>
-            <p>Failed to load notifications: ${escapeHtml(error.message || 'unknown error')}</p>
-          </div>`;
+        renderEmpty('Failed to load notifications: ' + (error.message || 'unknown error'), true);
       }
+    }
+
+    function renderEmpty(msg, isError = false) {
+      const listEl = document.getElementById('notifList');
+      listEl.innerHTML = `
+        <div class="empty-state">
+          <i class="fas ${isError ? 'fa-exclamation-triangle' : 'fa-check-circle'}"
+             style="color: ${isError ? 'var(--danger)' : 'var(--pro-green)'}"></i>
+          <p>${escapeHtml(msg)}</p>
+        </div>`;
     }
 
     function renderNotifications() {
@@ -199,11 +215,8 @@
         : allItems.filter(i => i.type === currentFilter);
 
       if (!filtered.length) {
-        listEl.innerHTML = `
-          <div class="empty-state">
-            <i class="fas fa-check-circle" style="color: var(--pro-green)"></i>
-            <p>${allItems.length ? 'No notifications in this category.' : 'All caught up! No new notifications from your school.'}</p>
-          </div>`;
+        renderEmpty(allItems.length ? 'No notifications in this category.'
+                                    : 'All caught up! No new notifications from your school.');
         return;
       }
 
@@ -245,10 +258,10 @@
     }
 
     document.addEventListener('DOMContentLoaded', () => {
-      // student.js already handles auth and profile fetch, but just to be safe:
       const token = sessionStorage.getItem('p2p_sessionToken');
       if (!token) { window.location.href = 'login.html'; return; }
 
+      initializeStudentInfo();
       loadNotifications();
 
       document.querySelectorAll('.notif-filter-btn').forEach(btn => {
@@ -260,8 +273,11 @@
         });
       });
 
-      // Refresh every 30s so new uploads appear without reload
-      setInterval(loadNotifications, 30000);
+      pollTimer = setInterval(loadNotifications, 30000);
+
+      document.addEventListener('visibilitychange', () => {
+        if (!document.hidden) loadNotifications();
+      });
     });
   </script>
 </body>

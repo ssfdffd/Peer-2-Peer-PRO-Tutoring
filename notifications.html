@@ -79,6 +79,19 @@
       background: rgba(255, 255, 255, 0.04); border-radius: 8px;
       border: 1px solid var(--border-light);
     }
+    @keyframes slideInItem { to { opacity: 1; transform: translateX(0); } }
+    .notif-item[data-file] { cursor: pointer; }
+    .notif-open { font-size: 0.8rem; font-weight: 600; color: var(--pro-green); margin-top: 0.4rem; }
+    .file-viewer {
+      width: min(900px, 94vw); max-height: 90vh; margin: auto; padding: 1rem;
+      background: rgb(17, 17, 47); color: var(--text-primary);
+      border: 1px solid var(--border-color); border-radius: var(--radius);
+    }
+    .file-viewer::backdrop { background: rgba(0, 0, 0, 0.75); }
+    .file-viewer video, .file-viewer img { display: block; max-width: 100%; max-height: 65vh; margin: 0.75rem auto; }
+    .file-viewer iframe { width: 100%; height: 65vh; border: 0; margin: 0.75rem 0; }
+    .file-viewer p { margin: 0.75rem 0; word-break: break-word; }
+    .file-viewer a { color: var(--pro-green); margin-right: 1rem; }
   </style>
 </head>
 <body>
@@ -147,6 +160,12 @@
     </div>
   </main>
 
+  <dialog class="file-viewer" id="fileViewer">
+    <button class="notif-filter-btn" id="viewerClose">Close</button>
+    <h3 id="viewerTitle"></h3>
+    <div id="viewerBody"></div>
+  </dialog>
+
   <script src="student.js"></script>
   <script>
     // API_BASE is defined in student.js as a global const — do NOT re-declare it.
@@ -154,15 +173,17 @@
     let allItems = [];
     let currentFilter = 'all';
     let pollTimer = null;
+    let lastShown = '';
 
     async function loadNotifications() {
       const token = sessionStorage.getItem('p2p_sessionToken');
       if (!token) { window.location.href = 'login.html'; return; }
 
       try {
-        const res = await fetch(`${API_BASE}/api/student/notifications`, {
-          headers: { 'Authorization': `Bearer ${token}` }
-        });
+        const get = path => fetch(API_BASE + path, { headers: { 'Authorization': `Bearer ${token}` } });
+        let res = await get('/api/student/feed');
+        // Worker not updated yet: still list items (without file viewing)
+        if (res.status === 403 || res.status === 404) res = await get('/api/student/notifications');
 
         if (res.status === 401) {
           sessionStorage.clear();
@@ -191,7 +212,8 @@
           meta.innerHTML = `<i class="fas fa-school"></i> School: <strong>${escapeHtml(data.schoolName || data.schoolCode)}</strong> · Code: <strong>${escapeHtml(data.schoolCode)}</strong>`;
         }
 
-        renderNotifications();
+        const shown = JSON.stringify(allItems.map(i => [i.type, i.id, i.title, i.detail]));
+        if (shown !== lastShown) { lastShown = shown; renderNotifications(); }
       } catch (error) {
         console.error('[notifications] load failed:', error);
         renderEmpty('Failed to load notifications: ' + (error.message || 'unknown error'), true);
@@ -199,6 +221,7 @@
     }
 
     function renderEmpty(msg, isError = false) {
+      if (isError) lastShown = '';
       const listEl = document.getElementById('notifList');
       listEl.innerHTML = `
         <div class="empty-state">
@@ -226,15 +249,29 @@
         else if (item.type === 'schedule') { iconClass = 'fa-calendar-alt'; typeClass = 'schedule'; typeLabel = 'Upcoming Class'; }
 
         return `
-          <div class="notif-item" style="animation-delay: ${index * 0.05}s">
+          <div class="notif-item" ${item.url ? `data-file="${allItems.indexOf(item)}" tabindex="0"` : ''} style="animation-delay: ${index * 0.05}s">
             <div class="notif-icon ${typeClass}"><i class="fas ${iconClass}"></i></div>
             <div class="notif-content">
               <div class="notif-title">${typeLabel}: ${escapeHtml(item.title)}</div>
               <div class="notif-detail">${escapeHtml(item.detail)}</div>
-              <div class="notif-time"><i class="far fa-clock"></i> ${getTimeAgo(item.sort_time)}</div>
+              <div class="notif-time"><i class="far fa-clock"></i> ${item.type === 'schedule' ? 'Scheduled' : getTimeAgo(item.sort_time)}</div>
+              ${item.url ? `<div class="notif-open"><i class="fas fa-eye"></i> ${item.type === 'recording' ? 'Watch recording' : 'View file'}</div>` : ''}
             </div>
           </div>`;
       }).join('');
+    }
+
+    function openFile(item) {
+      const name = item.file_name || '';
+      const url = escapeHtml(item.url).replace(/"/g, '&quot;');
+      let media = '<p>No preview for this file type. Use the link below.</p>';
+      if (item.type === 'recording') media = `<video src="${url}" controls playsinline></video>`;
+      else if (/\.(png|jpe?g|gif|webp)$/i.test(name)) media = `<img src="${url}" alt="">`;
+      else if (/\.pdf$/i.test(name)) media = `<iframe src="${url}" title="File preview"></iframe>`;
+      document.getElementById('viewerTitle').textContent = item.title;
+      document.getElementById('viewerBody').innerHTML =
+        `${media}<p>${escapeHtml(name)}</p><a href="${url}" target="_blank" rel="noopener">Open in new tab</a>`;
+      document.getElementById('fileViewer').showModal();
     }
 
     function getTimeAgo(timestamp) {
@@ -272,6 +309,17 @@
           renderNotifications();
         });
       });
+
+      const viewer = document.getElementById('fileViewer');
+      document.getElementById('viewerClose').addEventListener('click', () => viewer.close());
+      viewer.addEventListener('close', () => { document.getElementById('viewerBody').innerHTML = ''; });
+      const pick = e => {
+        const card = e.target.closest('[data-file]');
+        if (card) openFile(allItems[card.dataset.file]);
+      };
+      const list = document.getElementById('notifList');
+      list.addEventListener('click', pick);
+      list.addEventListener('keydown', e => { if (e.key === 'Enter') pick(e); });
 
       pollTimer = setInterval(loadNotifications, 30000);
 

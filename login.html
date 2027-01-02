@@ -55,7 +55,8 @@
         <div class="input-group"><label>Surname</label><input type="text" name="lastName" required></div>
         <div class="input-group"><label>Age</label><input type="number" name="age" required></div>
         <div class="input-group"><label>Phone Number</label><input type="tel" name="phoneNumber" required></div>
-        <div class="input-group"><label>School Name</label><input type="text" name="schoolName" required></div>
+        <div class="input-group"><label>School / Organization Name</label><input type="text" name="schoolName" required placeholder="e.g. High School or Private Tutoring Centre"></div>
+        <div class="input-group"><label>School / Organization Code</label><input type="text" name="schoolCode" required placeholder="e.g. Code provided by your school or program"></div>
         <div class="input-group"><label>Grade</label><input type="text" name="grade" required></div>
         <div class="input-group"><label>Email Address</label><input type="email" name="email" required></div>
         
@@ -129,8 +130,8 @@
           </select>
         </div>
         <div class="input-group" id="affiliatedSchoolGroup" style="display:none;">
-          <label>School / Institution Affiliated With</label>
-          <input type="text" name="affiliatedInstitution">
+          <label>School / Organization Affiliated With</label>
+          <input type="text" name="affiliatedInstitution" placeholder="e.g. School Name or Private Programme Name">
         </div>
 
         <h3>Address</h3>
@@ -201,25 +202,26 @@
       </form>
 
       <form id="schoolSignupForm">
-        <h2>School Registration</h2>
-        <div class="input-group"><label>School Name</label><input type="text" name="schoolName" required></div>
-        <div class="input-group"><label>EMIS Number</label><input type="text" name="emisNumber" required></div>
+        <h2>School / Organization Registration</h2>
+        <div class="input-group"><label>School / Organization Name</label><input type="text" name="schoolName" required placeholder="e.g. High School or Private Tutoring Programme"></div>
+        <div class="input-group"><label>EMIS / Registration Number</label><input type="text" name="emisNumber" required placeholder="EMIS Number or Company Registration Number"></div>
         <div class="input-group">
-          <label>School Type</label>
+          <label>School / Organization Type</label>
           <select name="schoolType" required>
-            <option value="Public">Public</option>
-            <option value="Independent">Independent / Private</option>
+            <option value="Public">Public School</option>
+            <option value="Independent">Independent / Private School</option>
+            <option value="Private Programme">Private Tutoring Programme / Organisation</option>
           </select>
         </div>
-        <div class="input-group"><label>District Code</label><input type="text" name="districtCode" required></div>
+        <div class="input-group"><label>District Code</label><input type="text" name="districtCode" required placeholder="Leave N/A if private programme"></div>
         <div class="input-group"><label>Physical Address</label><input type="text" name="physicalAddress" required></div>
-        <div class="input-group"><label>District Address</label><input type="text" name="districtAddress" required></div>
+        <div class="input-group"><label>District Address</label><input type="text" name="districtAddress" required placeholder="Or main operational address"></div>
 
-        <h3>Principal Details</h3>
-        <div class="input-group"><label>Principal Name</label><input type="text" name="principalName" required></div>
-        <div class="input-group"><label>Principal Email</label><input type="email" name="principalEmail" required></div>
-        <div class="input-group"><label>Principal Number</label><input type="tel" name="principalNumber" required></div>
-        <div class="input-group"><label>Principal SACE Document</label><input type="file" name="docPrincipalSace" required></div>
+        <h3>Principal / Director Details</h3>
+        <div class="input-group"><label>Principal / Director Name</label><input type="text" name="principalName" required></div>
+        <div class="input-group"><label>Principal / Director Email</label><input type="email" name="principalEmail" required></div>
+        <div class="input-group"><label>Principal / Director Number</label><input type="tel" name="principalNumber" required></div>
+        <div class="input-group"><label>Principal / Director SACE Document (if applicable)</label><input type="file" name="docPrincipalSace" required></div>
 
         <h3>Applying School Admin</h3>
         <div class="input-group"><label>Admin First Name</label><input type="text" name="firstName" required></div>
@@ -237,18 +239,18 @@
           <label><input type="checkbox" name="phases" value="FET"> FET</label>
         </div>
         <div class="input-group"><label>Grades to Host</label><input type="text" name="targetGrades" required></div>
-        <div class="input-group"><label>Curriculum Used</label><input type="text" name="curriculum" required></div>
+        <div class="input-group"><label>Curriculum Used</label><input type="text" name="curriculum" required placeholder="e.g. CAPS, IEB, Cambridge, or Custom Programme"></div>
         <div class="input-group"><label>Total Learners</label><input type="number" name="totalLearners" required></div>
 
-        <h3>School Compliance Documents</h3>
-        <div class="input-group"><label>Proof of Registration</label><input type="file" name="docProofRegistration" required></div>
+        <h3>School / Organization Compliance Documents</h3>
+        <div class="input-group"><label>Proof of Registration</label><input type="file" name="docProofRegistration" required placeholder="Department of Education or CIPC Registration"></div>
         <div class="input-group"><label>SARS Tax Clearance</label><input type="file" name="docSarsTax" required></div>
 
         <div class="checkbox-group">
           <label><input type="checkbox" name="agreeTerms" required> I agree to the legal terms and institutional policies.</label>
           <label><input type="checkbox" name="agreeCommercial" required> I consent to data processing.</label>
         </div>
-        <button type="submit">Register School</button>
+        <button type="submit">Register School / Organization</button>
       </form>
     </div>
   </main>

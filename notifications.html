@@ -14,24 +14,25 @@
       padding: 0 var(--container-padding);
     }
     @media (min-width: 768px) { .notifications-container { margin-top: calc(var(--nav-height) + 2rem); } }
-    
+
     .notif-header {
       display: flex; align-items: center; justify-content: space-between;
       margin-bottom: 1.5rem; flex-wrap: wrap; gap: 1rem;
     }
     .notif-header h1 {
-      font-size: 1.5rem; color: var(--primary-color);
+      font-size: 1.5rem; color: var(--white);
       display: flex; align-items: center; gap: 0.75rem;
     }
     .notif-list { display: flex; flex-direction: column; gap: 1rem; }
-    
+
     .notif-item {
-      background: var(--bg-card); border: 1px solid var(--border-color);
+      background: rgba(17, 17, 47, 0.92); border: 1px solid var(--border-color);
       border-radius: var(--radius); padding: 1rem;
       display: flex; align-items: flex-start; gap: 1rem;
       transition: transform 0.2s ease, box-shadow 0.2s ease;
       animation: slideInItem 0.4s ease-out forwards;
       opacity: 0; transform: translateX(-15px);
+      backdrop-filter: blur(4px);
     }
     .notif-item:hover {
       transform: translateY(-2px); box-shadow: var(--shadow-medium); border-color: var(--pro-green);
@@ -44,18 +45,33 @@
     .notif-icon.update { background: rgba(59, 130, 246, 0.1); color: #3b82f6; }
     .notif-icon.recording { background: rgba(239, 68, 68, 0.1); color: #ef4444; }
     .notif-icon.schedule { background: rgba(50, 205, 50, 0.1); color: var(--pro-green); }
-    
+
     .notif-content { flex: 1; }
     .notif-title { font-weight: 600; color: var(--text-primary); margin-bottom: 0.25rem; }
     .notif-detail { font-size: 0.875rem; color: var(--text-muted); margin-bottom: 0.5rem; word-break: break-word; }
     .notif-time { font-size: 0.75rem; color: var(--text-muted); display: flex; align-items: center; gap: 0.25rem; }
-    
+
     .empty-state {
       text-align: center; padding: 3rem 1rem; color: var(--text-muted);
-      background: var(--bg-card); border-radius: var(--radius-lg);
+      background: rgba(17, 17, 47, 0.92); border-radius: var(--radius-lg);
       border: 1px solid var(--border-color);
+      backdrop-filter: blur(4px);
     }
     .empty-state i { font-size: 3rem; margin-bottom: 1rem; opacity: 0.5; }
+
+    .notif-filters {
+      display: flex; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 1rem;
+    }
+    .notif-filter-btn {
+      padding: 0.4rem 0.9rem; border-radius: 9999px;
+      background: rgba(255, 255, 255, 0.06); border: 1px solid var(--border-color);
+      color: var(--text-muted); font-size: 0.8rem; font-weight: 600;
+      cursor: pointer; transition: all 0.2s;
+    }
+    .notif-filter-btn:hover { border-color: var(--pro-green); color: var(--pro-green); }
+    .notif-filter-btn.active {
+      background: rgba(50, 205, 50, 0.15); border-color: var(--pro-green); color: var(--pro-green);
+    }
   </style>
 </head>
 <body>
@@ -91,20 +107,27 @@
       </div>
     </div>
     <a href="student-portal.html" class="nav-link"><i class="fas fa-home"></i> Dashboard</a>
-    <a href="student-live-classes.html" class="nav-link"><i class="fas fa-video"></i> Live Classes</a>
-    <a href="student-materials.html" class="nav-link"><i class="fas fa-book"></i> Resources</a>
+    <a href="live-lesson.html" class="nav-link"><i class="fas fa-video"></i> Live Classes</a>
+    <a href="resources.html" class="nav-link"><i class="fas fa-book"></i> Resources</a>
     <a href="notifications.html" class="nav-link active"><i class="fas fa-bell"></i> Notifications</a>
     <a href="#" class="nav-link" onclick="logout()"><i class="fas fa-sign-out-alt"></i> Logout</a>
   </div>
 
   <main class="notifications-container">
     <div class="notif-header">
-      <h1><i class="fas fa-bell"></i> Your Notifications</h1>
+      <h1><i class="fas fa-bell"></i> Your School Notifications</h1>
       <button class="hero-cta" style="padding: 8px 16px; font-size: 0.875rem; animation: none; opacity: 1; transform: none;" onclick="window.location.href='student-portal.html'">
         <i class="fas fa-arrow-left"></i> Back to Dashboard
       </button>
     </div>
-    
+
+    <div class="notif-filters" id="notifFilters">
+      <button class="notif-filter-btn active" data-filter="all">All</button>
+      <button class="notif-filter-btn" data-filter="update">Updates</button>
+      <button class="notif-filter-btn" data-filter="recording">Recordings</button>
+      <button class="notif-filter-btn" data-filter="schedule">Schedules</button>
+    </div>
+
     <div id="notifList" class="notif-list">
       <div class="empty-state">
         <i class="fas fa-spinner fa-spin"></i>
@@ -115,47 +138,24 @@
 
   <script src="student.js"></script>
   <script>
+    let allItems = [];
+    let currentFilter = 'all';
+
     async function loadNotifications() {
-      const token = sessionStorage.getItem("p2p_sessionToken");
-      if (!token) { window.location.href = "login.html"; return; }
+      const token = sessionStorage.getItem('p2p_sessionToken');
+      if (!token) { window.location.href = 'login.html'; return; }
 
       try {
         const res = await fetch(`${API_BASE}/api/student/notifications`, {
-          headers: { "Authorization": `Bearer ${token}` }
+          headers: { 'Authorization': `Bearer ${token}` }
         });
-        if (!res.ok) throw new Error("Failed to load notifications");
-        
+        if (!res.ok) throw new Error('Failed to load notifications');
         const data = await res.json();
-        const listEl = document.getElementById("notifList");
-        
-        if (!data.items || data.items.length === 0) {
-          listEl.innerHTML = `
-            <div class="empty-state">
-              <i class="fas fa-check-circle" style="color: var(--pro-green)"></i>
-              <p>All caught up! No new notifications from your school.</p>
-            </div>`;
-          return;
-        }
-
-        listEl.innerHTML = data.items.map((item, index) => {
-          let iconClass = "fa-info-circle", typeClass = "update", typeLabel = "School Update";
-          if (item.type === "recording") { iconClass = "fa-video"; typeClass = "recording"; typeLabel = "New Class Recording"; } 
-          else if (item.type === "schedule") { iconClass = "fa-calendar-alt"; typeClass = "schedule"; typeLabel = "Upcoming Class"; }
-
-          const timeAgo = getTimeAgo(item.sort_time);
-          return `
-            <div class="notif-item" style="animation-delay: ${index * 0.05}s">
-              <div class="notif-icon ${typeClass}"><i class="fas ${iconClass}"></i></div>
-              <div class="notif-content">
-                <div class="notif-title">${typeLabel}: ${escapeHtml(item.title)}</div>
-                <div class="notif-detail">${escapeHtml(item.detail)}</div>
-                <div class="notif-time"><i class="far fa-clock"></i> ${timeAgo}</div>
-              </div>
-            </div>`;
-        }).join("");
+        allItems = data.items || [];
+        renderNotifications();
       } catch (error) {
         console.error(error);
-        document.getElementById("notifList").innerHTML = `
+        document.getElementById('notifList').innerHTML = `
           <div class="empty-state">
             <i class="fas fa-exclamation-triangle" style="color: var(--danger)"></i>
             <p>Failed to load notifications. Please try again later.</p>
@@ -163,27 +163,71 @@
       }
     }
 
+    function renderNotifications() {
+      const listEl = document.getElementById('notifList');
+      const filtered = currentFilter === 'all'
+        ? allItems
+        : allItems.filter(i => i.type === currentFilter);
+
+      if (!filtered.length) {
+        listEl.innerHTML = `
+          <div class="empty-state">
+            <i class="fas fa-check-circle" style="color: var(--pro-green)"></i>
+            <p>${allItems.length ? 'No notifications in this category.' : 'All caught up! No new notifications from your school.'}</p>
+          </div>`;
+        return;
+      }
+
+      listEl.innerHTML = filtered.map((item, index) => {
+        let iconClass = 'fa-info-circle', typeClass = 'update', typeLabel = 'School Update';
+        if (item.type === 'recording') { iconClass = 'fa-video'; typeClass = 'recording'; typeLabel = 'New Class Recording'; }
+        else if (item.type === 'schedule') { iconClass = 'fa-calendar-alt'; typeClass = 'schedule'; typeLabel = 'Upcoming Class'; }
+
+        return `
+          <div class="notif-item" style="animation-delay: ${index * 0.05}s">
+            <div class="notif-icon ${typeClass}"><i class="fas ${iconClass}"></i></div>
+            <div class="notif-content">
+              <div class="notif-title">${typeLabel}: ${escapeHtml(item.title)}</div>
+              <div class="notif-detail">${escapeHtml(item.detail)}</div>
+              <div class="notif-time"><i class="far fa-clock"></i> ${getTimeAgo(item.sort_time)}</div>
+            </div>
+          </div>`;
+      }).join('');
+    }
+
     function getTimeAgo(timestamp) {
-      if (!timestamp) return "Recently";
+      if (!timestamp) return 'Recently';
       const ms = timestamp < 10000000000 ? timestamp * 1000 : timestamp;
       const diff = Date.now() - ms;
       const minutes = Math.floor(diff / 60000);
       const hours = Math.floor(diff / 3600000);
       const days = Math.floor(diff / 86400000);
-      if (minutes < 1) return "Just now";
+      if (minutes < 1) return 'Just now';
       if (minutes < 60) return `${minutes} minute${minutes > 1 ? 's' : ''} ago`;
       if (hours < 24) return `${hours} hour${hours > 1 ? 's' : ''} ago`;
       return `${days} day${days > 1 ? 's' : ''} ago`;
     }
 
     function escapeHtml(text) {
-      if (!text) return "";
+      if (!text) return '';
       const div = document.createElement('div');
       div.textContent = text;
       return div.innerHTML;
     }
 
-    document.addEventListener("DOMContentLoaded", loadNotifications);
+    document.addEventListener('DOMContentLoaded', () => {
+      initializeStudentInfo();
+      loadNotifications();
+
+      document.querySelectorAll('.notif-filter-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.notif-filter-btn').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          currentFilter = btn.dataset.filter;
+          renderNotifications();
+        });
+      });
+    });
   </script>
 </body>
 </html>

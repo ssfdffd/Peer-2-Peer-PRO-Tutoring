@@ -5,36 +5,19 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#000033">
   <title>Peer-2-Peer PRO | School Portal</title>
-  
-  <!-- ============================================
-       FAVICON SETUP - Complete Coverage
-       ============================================ -->
   <link rel="icon" type="image/x-icon" href="favicon.ico">
   <link rel="icon" type="image/png" sizes="32x32" href="favicon-32x32.png">
   <link rel="icon" type="image/png" sizes="16x16" href="favicon-16x16.png">
   <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
-  
   <link rel="stylesheet" href="school-portal.css">
-  
-  <!-- FIX: Added styles to ensure the logo image and text align perfectly -->
   <style>
-    .logo {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      text-decoration: none;
-      color: inherit;
-    }
-    .logo img {
-      display: block;
-    }
+    .logo { display: flex; align-items: center; gap: 8px; text-decoration: none; color: inherit; }
+    .logo img { display: block; }
   </style>
 </head>
 <body>
 
-  <!-- Navigation Bar -->
   <nav id="navbar">
-    <!-- FIX: Updated logo image with proper alt text and dimensions -->
     <a href="index.html" class="logo">
       <img src="favicon.ico" alt="Brand Logo" width="32" height="32">
       <span>Peer-2-Peer <span class="pro-text">PRO</span></span>
@@ -45,7 +28,6 @@
     </div>
   </nav>
 
-  <!-- School Info Header -->
   <header class="school-header">
     <div class="school-header-inner">
       <div class="school-identity">
@@ -77,7 +59,6 @@
     </div>
   </header>
 
-  <!-- Portal Tabs -->
   <div class="portal-tabs">
     <button class="portal-tab active" data-tab="overview">📊 Overview</button>
     <button class="portal-tab" data-tab="teachers">🧑‍🏫 Teacher Setup</button>
@@ -92,7 +73,6 @@
 
   <main class="portal-content">
 
-    <!-- ============ OVERVIEW ============ -->
     <section class="tab-panel active" id="panel-overview">
       <div class="stats-grid">
         <div class="stat-card">
@@ -148,7 +128,6 @@
       </div>
     </section>
 
-    <!-- ============ TEACHER SETUP ============ -->
     <section class="tab-panel" id="panel-teachers">
       <div class="card">
         <h3>🧑‍🏫 Register School Teachers</h3>
@@ -182,7 +161,6 @@
       </div>
     </section>
 
-    <!-- ============ STUDENT SETUP ============ -->
     <section class="tab-panel" id="panel-students">
       <div class="card">
         <h3>🎓 Student Enrollment</h3>
@@ -212,7 +190,6 @@
       </div>
     </section>
 
-    <!-- ============ CLASS SCHEDULES ============ -->
     <section class="tab-panel" id="panel-schedules">
       <div class="card">
         <h3>📅 Extra Class Schedule</h3>
@@ -281,7 +258,6 @@
       </div>
     </section>
 
-    <!-- ============ POLICIES & RULES ============ -->
     <section class="tab-panel" id="panel-policies">
       <div class="card"><h3>📘 Platform policies (read only)</h3>
         <p><button class="btn secondary" data-doc="policies.html">Platform policies</button> <button class="btn secondary" data-doc="privacy.html">Privacy policy</button> <button class="btn secondary" data-doc="terms.html">Terms of service</button></p>
@@ -289,7 +265,6 @@
       </div>
     </section>
 
-    <!-- ============ PAYMENT ============ -->
     <section class="tab-panel" id="panel-payment">
       <div class="card">
         <h3>💳 Platform Subscription Payment</h3>
@@ -337,17 +312,19 @@
       </div>
     </section>
 
-  <section class="tab-panel" id="panel-updates">
+    <section class="tab-panel" id="panel-updates">
       <div class="card"><h3>📣 Send a school update</h3><p class="sub">Upload an image or file for your learners.</p>
         <form id="updateForm"><div class="form-grid"><div class="input-group"><label>Update name</label><input type="text" name="title" required></div><div class="input-group"><label>School code</label><input type="text" name="schoolCode" required></div><div class="input-group"><label>File</label><input type="file" name="file" required></div></div>
         <button class="btn primary">Send update</button></form></div>
-      <div class="card"><h3>Sent updates</h3><div class="table-wrap"><table><thead><tr><th>Date</th><th>Name</th><th>School code</th><th>File</th></tr></thead><tbody id="updatesBody"></tbody></table></div></div>
+      <div class="card"><h3>Sent updates</h3><div class="table-wrap"><table><thead><tr><th>Date</th><th>Name</th><th>School code</th><th>File</th><th>Action</th></tr></thead><tbody id="updatesBody"></tbody></table></div></div>
     </section>
+
     <section class="tab-panel" id="panel-stats">
       <div class="card"><h3>📈 Overall school</h3><p id="overallStats" class="sub">Loading…</p></div>
       <div class="card"><h3>Attendance by grade</h3><div class="table-wrap"><table><thead><tr><th>Grade</th><th>Learners attended</th><th>Classes</th></tr></thead><tbody id="attendanceBody"></tbody></table></div></div>
       <div class="card"><h3>Practice by grade</h3><div class="table-wrap"><table><thead><tr><th>Grade</th><th>Practice sessions</th><th>Learners</th></tr></thead><tbody id="practiceBody"></tbody></table></div></div>
     </section>
+
     <section class="tab-panel" id="panel-recordings">
       <div class="card"><h3>🎥 Upload a class recording</h3>
         <form id="recordingForm"><div class="form-grid">
@@ -360,7 +337,6 @@
 
   </main>
 
-  <!-- Notification Overlay -->
   <div class="notification-overlay" id="customNotification">
     <div class="notification-box">
       <div class="notification-icon" id="notifIcon">✅</div>
